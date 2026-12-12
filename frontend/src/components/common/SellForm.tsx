@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { CROP_IDS, LOCATION_IDS, SELL_DAY_OPTIONS } from '@/config/catalog'
+import { ANALYTICS_CROP_IDS, LOCATION_IDS, SELL_DAY_OPTIONS, isAnalyticsCropId } from '@/config/catalog'
 import { findNavItem } from '@/config/navigation'
 import { loadPreferences, saveLastSellRequest } from '@/lib/preferences'
 import { sellRequestToParams, validateSellForm, type FieldError, type SellFormErrors, type SellFormInput, type SellRequest } from '@/lib/validation'
@@ -22,7 +22,7 @@ export function SellForm({ initial, onSubmitted }: { initial?: SellRequest; onSu
   const [values, setValues] = useState<SellFormInput>(() => {
     if (initial) return { crop: initial.crop, quantity: String(initial.quantity), market: initial.market, days: String(initial.days) }
     const prefs = loadPreferences()
-    return { crop: prefs.crops[0] ?? '', quantity: prefs.usualQuantity ? String(prefs.usualQuantity) : '', market: prefs.homeMarket ?? '', days: '0' }
+    return { crop: prefs.crops.find(isAnalyticsCropId) ?? 'tomato', quantity: prefs.usualQuantity ? String(prefs.usualQuantity) : '', market: prefs.homeMarket ?? '', days: '0' }
   })
   const [errors, setErrors] = useState<SellFormErrors>({})
   const tErr = (e?: FieldError) => (e ? t(e.key, e.params ?? {}) : undefined)
@@ -56,7 +56,7 @@ export function SellForm({ initial, onSubmitted }: { initial?: SellRequest; onSu
           {(aria) => (
             <NativeSelect {...aria} value={values.crop} onChange={(e) => update('crop')(e.target.value)}>
               <option value="">{t('sellForm.cropPlaceholder')}</option>
-              {CROP_IDS.map((c) => (
+              {ANALYTICS_CROP_IDS.map((c) => (
                 <option key={c} value={c}>
                   {t(`crops.${c}`)}
                 </option>

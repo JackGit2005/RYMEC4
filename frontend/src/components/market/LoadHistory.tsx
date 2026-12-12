@@ -11,7 +11,20 @@ import { formatNumber } from '@/lib/format'
  * Loads past official prices for one crop in one state (data.gov.in variety-wise dataset),
  * so forecasts and trend charts have history. Real records only; nothing is generated.
  */
-export function LoadHistoryButton({ cropId, stateCode, stateName }: { cropId: string; stateCode: string | null; stateName: string }) {
+export function LoadHistoryButton({
+  cropId,
+  stateCode,
+  stateName,
+  marketKey,
+  marketName,
+}: {
+  cropId: string
+  stateCode: string | null
+  stateName: string
+  /** When given, only this mandi's history is downloaded (a few pages instead of a whole state). */
+  marketKey?: string | null
+  marketName?: string | null
+}) {
   const { t } = useTranslation()
   const { cropName, bumpData } = useMarket()
   const [busy, setBusy] = useState(false)
@@ -24,7 +37,7 @@ export function LoadHistoryButton({ cropId, stateCode, stateName }: { cropId: st
     setError(null)
     setDone(null)
     try {
-      const run = await api.syncNow({ source: 'ogd_variety', crop_id: cropId, state_code: stateCode })
+      const run = await api.syncNow({ source: 'ogd_variety', crop_id: cropId, state_code: stateCode, market_key: marketKey ?? null })
       setDone({ fetched: run.fetched, inserted: run.inserted })
       bumpData()
     } catch (e) {
@@ -37,7 +50,9 @@ export function LoadHistoryButton({ cropId, stateCode, stateName }: { cropId: st
   return (
     <div className="flex flex-col items-start gap-2">
       <Button onClick={load} disabled={busy}>
-        <History className={busy ? 'animate-pulse' : undefined} /> {t('prediction.needsHistory.load', { crop: cropName(cropId), state: stateName })}
+        <History className={busy ? 'animate-pulse' : undefined} /> {marketKey && marketName
+          ? t('prediction.needsHistory.loadMarket', { crop: cropName(cropId), market: marketName })
+          : t('prediction.needsHistory.load', { crop: cropName(cropId), state: stateName })}
       </Button>
       {busy && <p className="text-muted-foreground text-xs">{t('prediction.needsHistory.loading')}</p>}
       {done && (
@@ -51,7 +66,7 @@ export function LoadHistoryButton({ cropId, stateCode, stateName }: { cropId: st
 }
 
 /** Shown instead of an error when a forecast is impossible only because history is short. */
-export function NeedsHistory({ error, cropId, row }: { error: ApiErrorInfo; cropId: string; row: { state_code: string | null; state: string } }) {
+export function NeedsHistory({ error, cropId, row }: { error: ApiErrorInfo; cropId: string; row: { state_code: string | null; state: string; market_key?: string; market?: string | null } }) {
   const { t } = useTranslation()
   const d = (error.details ?? {}) as { days_available?: number; days_needed?: number }
   return (
@@ -60,7 +75,7 @@ export function NeedsHistory({ error, cropId, row }: { error: ApiErrorInfo; crop
       {d.days_needed !== undefined && (
         <p className="text-sm">{t('prediction.needsHistory.body', { needed: d.days_needed, available: d.days_available ?? 0 })}</p>
       )}
-      <LoadHistoryButton cropId={cropId} stateCode={row.state_code} stateName={row.state} />
+      <LoadHistoryButton cropId={cropId} stateCode={row.state_code} stateName={row.state} marketKey={row.market_key} marketName={row.market} />
     </div>
   )
 }

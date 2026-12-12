@@ -213,7 +213,11 @@ export function MandiPricesPage() {
           cropId={cropId}
           keys={selected}
           names={names}
-          loadFor={selectedRows[0] ? { stateCode: selectedRows[0].state_code, stateName: selectedRows[0].state } : undefined}
+          loadFor={
+            selectedRows[0]
+              ? { stateCode: selectedRows[0].state_code, stateName: selectedRows[0].state, marketKey: selectedRows[0].market_key, marketName: selectedRows[0].market }
+              : undefined
+          }
         />
       )}
       {cropId && selectedRows.length > 0 && <NetRevenuePanel key={selected.join('|')} cropId={cropId} rows={selectedRows} />}

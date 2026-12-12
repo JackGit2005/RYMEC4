@@ -2,13 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowRight, BarChart3, Bell, CalendarClock, LineChart, MapPin, Siren, Store, Truck, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { TrendChart } from '@/components/charts/Charts'
+import { StateRangeChart, TrendChart } from '@/components/charts/Charts'
 import { FarmerAvatar } from '@/components/common/Illustrations'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { NoDataYet } from '@/components/common/NoDataYet'
 import { EmptyState } from '@/components/common/StateViews'
 import { CropSelect, DataKindBadge, FreshnessBadge } from '@/components/market/HubBits'
+import { LoadHistoryButton } from '@/components/market/LoadHistory'
 import { SignalCard } from '@/components/market/SignalCard'
 import { Button } from '@/components/ui/button'
 import { findNavItem, type NavKey } from '@/config/navigation'
@@ -136,7 +137,9 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
           subtitle={t('dashboard.priceTrend.subtitle')}
           actions={crop ? <MoreLink to="mandiPrices" query={`crop=${crop}`}>{t('common.viewAll')}</MoreLink> : null}
         >
-          {o.price_trend?.length ? (
+          {crop && (o.price_trend?.length ?? 0) === 1 ? (
+            <OneDayTrend cropId={crop} />
+          ) : o.price_trend?.length ? (
             <TrendChart kind="line" data={o.price_trend.map((p) => ({ date: p.date, value: p.median_price }))} name={t('dashboard.priceTrend.series')} label={t('dashboard.priceTrend.title', { crop: cropName(crop) })} />
           ) : (
             <p className="text-muted-foreground text-sm">{t('dashboard.noTrend')}</p>
@@ -274,6 +277,34 @@ export function HomePage() {
           )
         }
       </QueryView>
+    </div>
+  )
+}
+
+/**
+ * Only one day is stored, so a trend line would be a single dot. Show what that day does tell us
+ * (prices across states, from the same records) and offer to load the official history.
+ */
+function OneDayTrend({ cropId }: { cropId: string }) {
+  const { t } = useTranslation()
+  const { cropName, location, regions, dataVersion } = useMarket()
+  const q = useApiQuery(() => api.marketPrices({ crop_id: cropId, limit: 500 }), [cropId, dataVersion])
+  const rows = q.data?.rows ?? []
+  const mine = location.market_key ? rows.find((r) => r.market_key === location.market_key) : undefined
+  const stateCode = mine?.state_code ?? location.state_code ?? rows[0]?.state_code ?? null
+  const stateName = mine?.state ?? regions.find((r) => r.code === stateCode)?.name ?? rows[0]?.state ?? ''
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">
+        <p>{t('prediction.needsHistory.oneDay')}</p>
+        <LoadHistoryButton cropId={cropId} stateCode={stateCode} stateName={stateName} marketKey={mine?.market_key} marketName={mine?.market} />
+      </div>
+      {(q.data?.by_state?.length ?? 0) > 1 && (
+        <div>
+          <p className="mb-1 text-sm font-semibold">{t('mandi.byState.title', { crop: cropName(cropId) })}</p>
+          <StateRangeChart rows={q.data!.by_state!} label={t('mandi.byState.title', { crop: cropName(cropId) })} />
+        </div>
+      )}
     </div>
   )
 }

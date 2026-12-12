@@ -10,6 +10,8 @@ import type {
   CompareResult,
   CropDetail,
   CropList,
+  DistanceRequest,
+  DistanceResult,
   HistorySeries,
   ImportResult,
   Mandi,
@@ -101,6 +103,8 @@ export const api = {
   marketSignals: (f: AreaFilter) => get<SignalsResult>('/market-data/signals', f),
   marketForecast: (crop_id: string, market_key: string, horizon = 7) =>
     get<MarketForecast>('/market-data/forecast', { crop_id, market_key, horizon }),
+  marketDistances: async (body: DistanceRequest) =>
+    (await apiClient.post<DistanceResult>('/market-data/distances', clean({ ...body }), { timeout: 120_000 })).data,
   marketCompare: async (body: CompareRequest) => (await apiClient.post<CompareResult>('/market-data/compare', body)).data,
   marketSimulate: async (body: SimulateRequest) => (await apiClient.post<SimulateResult>('/market-data/simulate', body)).data,
   overview: (f: AreaFilter) => get<Overview>('/market-data/overview', f),
@@ -112,7 +116,15 @@ export const api = {
   sources: () => get<SourcesResult>('/sources'),
   syncRuns: () => get<{ runs: SyncRun[] }>('/sources/runs'),
   // A history load can page through tens of thousands of official records: allow up to 15 minutes.
-  syncNow: async (body: { source?: string; state?: string; state_code?: string | null; crop_id?: string | null; commodity?: string; force?: boolean }) =>
+  syncNow: async (body: {
+    source?: string
+    state?: string
+    state_code?: string | null
+    crop_id?: string | null
+    commodity?: string
+    market_key?: string | null
+    force?: boolean
+  }) =>
     (await apiClient.post<SyncRun>('/sources/sync', clean(body), { timeout: 900_000 })).data,
   importRecords: async (file: File, meta: { data_kind: 'observed' | 'synthetic'; source_note: string; price_unit: 'quintal' | 'kg' }) => {
     const fd = new FormData()

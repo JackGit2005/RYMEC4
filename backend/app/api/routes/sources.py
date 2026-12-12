@@ -137,6 +137,9 @@ class SyncBody(BaseModel):
     commodity: str | None = Field(None, max_length=120)
     crop_id: str | None = Field(None, max_length=60, pattern=r"^[a-z0-9_]+$")
     state_code: str | None = Field(None, max_length=3, pattern=r"^[A-Z]{2,3}$")
+    # Variety-wise dataset only: narrow a history download to one district / one mandi (much faster).
+    district: str | None = Field(None, max_length=80)
+    market_key: str | None = Field(None, max_length=200)
     arrival_date: str | None = Field(
         None, pattern=r"^\d{2}/\d{2}/\d{4}$", description="dd/mm/yyyy (variety-wise dataset)"
     )
@@ -166,15 +169,34 @@ def manual_sync(db: DbSession, settings: SettingsDep, request: Request, body: Sy
         if not variety:
             raise ValidationFailedError("A date filter is only available for the variety-wise dataset.")
         filters["Arrival_Date"] = body.arrival_date
+    narrower: list[tuple[str, dict[str, str]]] = []
+    if variety and (body.market_key or body.district):
+        mandi = rec_repo.mandi(db, body.market_key) if body.market_key else None
+        district = body.district or (mandi.district if mandi else None)
+        if mandi:
+            narrower.append(("market", {**filters, "District": mandi.district, "Market": mandi.name}))
+        if district:
+            narrower.append(("district", {**filters, "District": district}))
+    elif body.market_key or body.district:
+        raise ValidationFailedError(
+            "A district or mandi filter is only available for the variety-wise dataset."
+        )
+    # Try the narrowest slice first (one mandi), widening only if the source has nothing for it.
     # Filtered requests fetch a different slice, so they are not blocked by the cache of the full sync.
-    return sync.sync_ogd(
-        db,
-        settings,
-        trigger="manual",
-        force=body.force or bool(filters),
-        filters=filters or None,
-        resource=body.source,
-    )
+    result: dict = {}
+    for i, (scope, f) in enumerate([*narrower, ("request", filters)]):
+        result = sync.sync_ogd(
+            db,
+            settings,
+            trigger="manual",
+            force=body.force or bool(f),
+            filters=f or None,
+            resource=body.source,
+        )
+        result = {**result, "scope": scope}
+        if result.get("fetched") or i == len(narrower):
+            break
+    return result
 
 
 @router.post("/sources/import", status_code=201, summary="Import an Agmarknet / data.gov.in CSV export")

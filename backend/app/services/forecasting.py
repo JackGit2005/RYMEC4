@@ -15,6 +15,7 @@ Method
 """
 
 import logging
+import os
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -167,6 +168,10 @@ def _arrival_pressure(a: pd.Series) -> np.ndarray:
     return out.to_numpy()
 
 
+# Trees are built on threads (same results as one thread: each tree has its own fixed seed).
+_RF_JOBS = max(1, min(4, os.cpu_count() or 1))
+
+
 def _random_forest(p: pd.Series, a: pd.Series, h: int) -> np.ndarray:
     from sklearn.ensemble import RandomForestRegressor
 
@@ -179,9 +184,10 @@ def _random_forest(p: pd.Series, a: pd.Series, h: int) -> np.ndarray:
     X = [_rf_features(logp, pressure, cal, t) for t in range(start, len(logp))]
     y = [logp[t] - logp[t - 1] for t in range(start, len(logp))]
     model = RandomForestRegressor(
-        n_estimators=120, min_samples_leaf=5, max_features=0.6, random_state=0, n_jobs=1
+        n_estimators=60, min_samples_leaf=5, max_features=0.6, random_state=0, n_jobs=_RF_JOBS
     )
     model.fit(np.array(X), np.array(y))
+    trees = model.estimators_
     # Recursive forecast. Future arrivals are unknown: arrival pressure is held at its last value.
     lp = list(logp)
     pr = list(pressure) + [pressure[-1]] * h
@@ -189,7 +195,10 @@ def _random_forest(p: pd.Series, a: pd.Series, h: int) -> np.ndarray:
     for i in range(h):
         t = len(logp) + i
         feats = _rf_features(np.array(lp), np.array(pr), cal, t)
-        step = float(model.predict(np.array([feats]))[0])
+        # Same as model.predict (mean of the trees), without its per-call validation and thread start-up,
+        # which dominated the run time for one-row predictions.
+        x = np.asarray([feats], dtype=np.float32)
+        step = float(np.mean([tree.predict(x, check_input=False)[0] for tree in trees]))
         lp.append(lp[-1] + step)
         out.append(np.exp(lp[-1]))
     return np.array(out)

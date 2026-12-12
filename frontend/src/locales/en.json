@@ -223,7 +223,8 @@
       "load": "Load past prices for {{crop}} in {{state}}",
       "loading": "Loading past prices… this can take a few minutes.",
       "done": "Loaded {{fetched}} past records ({{inserted}} new).",
-      "oneDay": "Only one day of prices is stored so far, so there is no trend line yet."
+      "oneDay": "Only one day of prices is stored so far, so there is no trend line yet.",
+      "loadMarket": "Load past prices for {{crop}} at {{market}}"
     }
   },
   "bestMarket": {
@@ -276,7 +277,16 @@
     "highest": "Highest",
     "lowest": "Lowest",
     "alerts": "Supply and price alerts",
-    "noAlerts": "No unusual arrivals or price moves in this area."
+    "noAlerts": "No unusual arrivals or price moves in this area.",
+    "printDoc": {
+      "kicker": "Mandi price report",
+      "perQtl": "₹ per quintal",
+      "chartNote": "Dot: median mandi price in each state. Line: lowest to highest mandi. Unusual prices are left out.",
+      "table": "Prices by mandi",
+      "flagNote": "* Unusual price (more than 10× from the day's median): shown as reported, left out of the summary.",
+      "footer": "Prices as reported by mandis; latest report per mandi. These are reported prices, not forecasts.",
+      "synthetic": "Includes SYNTHETIC test records — not real market data."
+    }
   },
   "settings": {
     "languageTitle": "Language",
@@ -694,7 +704,26 @@
         "no_recent_price": "No recent price",
         "variety_not_reported": "Variety not reported"
       },
-      "beforeTransport": "before transport"
+      "beforeTransport": "before transport",
+      "auto": {
+        "fromDevice": "Distances are estimated from your current location.",
+        "fromPlace": "Distances are estimated from {{place}} (your location in the top bar).",
+        "noOrigin": "Choose your location in the top bar, or use your current location, to fill in distances automatically.",
+        "finding": "finding distances…",
+        "useDevice": "Use my current location",
+        "asking": "Getting location…",
+        "denied": "Location permission was refused. Allow it in the browser, or choose your location in the top bar.",
+        "unavailable": "Your device location is not available. Choose your location in the top bar instead.",
+        "yours": "your distance",
+        "estMandi": "≈ estimated road km",
+        "estDistrict": "≈ estimated (district centre)",
+        "method": "Automatic distances are estimates: straight-line distance × {{factor}} for roads. Mandis without a known location are measured from their district centre (post offices in the official India Pincode Directory). Type a distance to use your own.",
+        "reasons": {
+          "no_coordinates": "Location unknown — enter distance",
+          "same_district": "Same district — enter distance",
+          "unknown_mandi": "Not in the directory — enter distance"
+        }
+      }
     },
     "forecast": {
       "title": "7-day forecast",

@@ -205,3 +205,243 @@
     break-inside: avoid;
   }
 }
+
+/* ---- Printed report (Reports page): a quiet document layout, not a print of the screen. ---- */
+.print-report {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm;
+    @bottom-left {
+      content: "AGRI INTELLIGENCE";
+      font: 600 7pt/1 system-ui, sans-serif;
+      letter-spacing: 0.12em;
+      color: #94a3b8;
+    }
+    @bottom-right {
+      content: counter(page) " / " counter(pages);
+      font: 7.5pt/1 system-ui, sans-serif;
+      color: #94a3b8;
+    }
+  }
+  body:has(.print-report) > #root {
+    display: none !important;
+  }
+  body:has(.print-report) {
+    background: #fff !important;
+  }
+  .print-report {
+    display: block;
+    color: #1e293b;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .pr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 8pt;
+    border-bottom: 0.75pt solid #e2e8f0;
+  }
+  .pr-brand {
+    display: flex;
+    align-items: center;
+    gap: 6pt;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #0f7a55;
+  }
+  .pr-mark {
+    width: 9pt;
+    height: 9pt;
+    border-radius: 0 50% 0 50%;
+    background: #0f7a55;
+  }
+  .pr-meta {
+    font-size: 8pt;
+    color: #64748b;
+  }
+  .pr-kicker {
+    margin-top: 18pt;
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .pr-title {
+    margin-top: 2pt;
+    font-size: 24pt;
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+  }
+  .pr-sub {
+    margin-top: 3pt;
+    font-size: 10pt;
+    color: #475569;
+  }
+  .pr-warn {
+    margin-top: 6pt;
+    padding: 4pt 7pt;
+    border-left: 2pt solid #7c3aed;
+    font-size: 8.5pt;
+    color: #4c1d95;
+  }
+  .pr-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8pt;
+    margin-top: 16pt;
+  }
+  .pr-kpi {
+    padding: 8pt 10pt;
+    border: 0.75pt solid #e2e8f0;
+    border-radius: 6pt;
+  }
+  .pr-kpi-accent {
+    border-color: #0f7a55;
+    box-shadow: inset 0 2pt 0 #0f7a55;
+  }
+  .pr-kpi-label {
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .pr-kpi-value {
+    margin-top: 3pt;
+    font-size: 15pt;
+    font-weight: 700;
+    color: #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pr-kpi-note {
+    margin-top: 1pt;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  .print-report section.pr-block {
+    margin-top: 18pt;
+    break-inside: auto;
+  }
+  .pr-h2 {
+    break-after: avoid;
+  }
+  .pr-h2 {
+    margin-bottom: 6pt;
+    padding-bottom: 4pt;
+    border-bottom: 0.75pt solid #e2e8f0;
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .pr-chart {
+    width: 100%;
+    height: auto;
+    break-inside: avoid;
+  }
+  .pr-label {
+    font-size: 9px;
+    fill: #334155;
+  }
+  .pr-value {
+    font-size: 9px;
+    font-weight: 600;
+    fill: #0f172a;
+  }
+  .pr-axis {
+    font-size: 8px;
+    fill: #94a3b8;
+  }
+  .pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .pr-table thead {
+    display: table-header-group;
+  }
+  .pr-table th {
+    padding: 4pt 6pt;
+    border-bottom: 1pt solid #0f172a;
+    text-align: left;
+    font-size: 7pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #475569;
+  }
+  .pr-table td {
+    padding: 4pt 6pt;
+    border-bottom: 0.5pt solid #eef2f0;
+    vertical-align: top;
+  }
+  .pr-table tr {
+    break-inside: avoid;
+  }
+  .pr-table .n {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .pr-table .strong {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .pr-muted {
+    color: #64748b;
+    font-weight: 400;
+  }
+  .pr-flag {
+    color: #b45309;
+    font-weight: 700;
+  }
+  .pr-note {
+    margin-top: 5pt;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+  .pr-alerts {
+    list-style: none;
+    padding: 0;
+  }
+  .pr-alerts li {
+    display: flex;
+    gap: 8pt;
+    padding: 5pt 0;
+    border-bottom: 0.5pt solid #eef2f0;
+    break-inside: avoid;
+  }
+  .pr-sev {
+    flex: none;
+    width: 42pt;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .pr-sev-high {
+    color: #b91c1c;
+  }
+  .pr-sev-medium {
+    color: #b45309;
+  }
+  .pr-sev-low {
+    color: #475569;
+  }
+  .pr-foot {
+    margin-top: 20pt;
+    padding-top: 6pt;
+    border-top: 0.75pt solid #e2e8f0;
+    font-size: 7.5pt;
+    color: #64748b;
+  }
+}

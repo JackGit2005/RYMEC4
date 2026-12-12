@@ -195,3 +195,18 @@ class SyncRun(Base):
     source_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     params: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class DistrictCentre(Base):
+    """Approximate centre of a district, from the post offices listed for it in the official
+    India Pincode Directory (median of their latitude/longitude). Used only for estimated distances."""
+
+    __tablename__ = "district_centres"
+
+    key: Mapped[str] = mapped_column(String(200), primary_key=True)  # "STATE|district", lower case
+    state: Mapped[str] = mapped_column(String(80))
+    district: Mapped[str] = mapped_column(String(80))
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lon: Mapped[float | None] = mapped_column(Float, nullable=True)
+    offices: Mapped[int] = mapped_column(Integer, default=0)
+    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

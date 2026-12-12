@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Calculator, History, LineChart } from 'lucide-react'
+import { Calculator, History, LineChart, LocateFixed, MapPin } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { MultiSeriesChart, PriceForecastChart } from '@/components/charts/Charts'
 import { ApiErrorView } from '@/components/common/ApiErrorView'
@@ -18,7 +18,7 @@ import { useApiQuery } from '@/hooks/useApiQuery'
 import { api, describeError, type ApiErrorInfo } from '@/lib/api'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { Language } from '@/i18n'
-import type { CompareResult, MarketForecast, PriceRow } from '@/types/market'
+import type { CompareResult, DistanceRequest, DistanceRow, MarketForecast, PriceRow } from '@/types/market'
 
 /** Panels shared by Mandi Prices, Best Market and Price Prediction (all crops, all mandis). */
 
@@ -32,7 +32,7 @@ export function HistoryPanel({
   keys: string[]
   names: Record<string, string>
   /** State to offer a "load past prices" button for when there is only one day of history. */
-  loadFor?: { stateCode: string | null; stateName: string }
+  loadFor?: { stateCode: string | null; stateName: string; marketKey?: string; marketName?: string | null }
 }) {
   const { t } = useTranslation()
   const { dataVersion } = useMarket()
@@ -90,7 +90,13 @@ export function HistoryPanel({
               {points.length <= 1 && (
                 <div className="mt-2 flex flex-col gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">
                   <p>{t('prediction.needsHistory.oneDay')}</p>
-                  {loadFor && <LoadHistoryButton cropId={cropId} stateCode={loadFor.stateCode} stateName={loadFor.stateName} />}
+                  {loadFor && <LoadHistoryButton
+                      cropId={cropId}
+                      stateCode={loadFor.stateCode}
+                      stateName={loadFor.stateName}
+                      marketKey={loadFor.marketKey}
+                      marketName={loadFor.marketName}
+                    />}
                 </div>
               )}
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
@@ -173,6 +179,40 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
   const [error, setError] = useState<ApiErrorInfo | null>(null)
   const [busy, setBusy] = useState(false)
 
+  // Automatic distances: from the device location (if the farmer allows it) or the location chosen
+  // in the top bar. Estimated, labelled, and always overridable by typing a distance.
+  const { location } = useMarket()
+  const [gps, setGps] = useState<{ lat: number; lon: number } | null>(null)
+  const [gpsState, setGpsState] = useState<'idle' | 'asking' | 'denied' | 'unavailable'>('idle')
+  const origin: Omit<DistanceRequest, 'market_keys'> | null = gps
+    ? { origin_lat: gps.lat, origin_lon: gps.lon }
+    : location.market_key
+      ? { origin_market_key: location.market_key, origin_state_code: location.state_code, origin_district: location.district }
+      : location.state_code && location.district
+        ? { origin_state_code: location.state_code, origin_district: location.district }
+        : null
+  const marketKeys = markets.map((m) => m.market_key)
+  const dq = useApiQuery(origin ? () => api.marketDistances({ market_keys: marketKeys, ...origin }) : null, [JSON.stringify(origin), marketKeys.join('|')])
+  const auto = useMemo(() => new Map((dq.data?.markets ?? []).map((d) => [d.market_key, d])), [dq.data])
+  const typed = (key: string) => distances[key] !== undefined && distances[key] !== ''
+  const effective = (key: string): number | null => {
+    if (typed(key)) return Number(distances[key])
+    const a = auto.get(key)
+    return a?.available && a.road_km_estimate !== undefined ? a.road_km_estimate : null
+  }
+  function locateMe() {
+    if (!('geolocation' in navigator)) return setGpsState('unavailable')
+    setGpsState('asking')
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        setGps({ lat: Number(p.coords.latitude.toFixed(4)), lon: Number(p.coords.longitude.toFixed(4)) })
+        setGpsState('idle')
+      },
+      (e) => setGpsState(e.code === e.PERMISSION_DENIED ? 'denied' : 'unavailable'),
+      { enableHighAccuracy: false, timeout: 15_000, maximumAge: 600_000 },
+    )
+  }
+
   const quantity = Number(qty)
   const valid = quantity > 0 && Number(rate) >= 0 && Number(other) >= 0 && Number(maxAge) >= 0
 
@@ -188,7 +228,7 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
         max_price_age_days: Number(maxAge),
         markets: markets.map((m) => ({
           market_key: m.market_key,
-          distance_km: distances[m.market_key] === undefined || distances[m.market_key] === '' ? null : Number(distances[m.market_key]),
+          distance_km: effective(m.market_key),
         })),
       })
       setResult(res)
@@ -205,7 +245,7 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
   useLayoutEffect(() => {
     runRef.current = run
   })
-  const inputsKey = JSON.stringify([cropId, qty, rate, other, maxAge, distances, markets.map((m) => m.market_key)])
+  const inputsKey = JSON.stringify([cropId, qty, rate, other, maxAge, markets.map((m) => [m.market_key, effective(m.market_key)])])
   useEffect(() => {
     if (!valid || !markets.length) return
     const id = window.setTimeout(() => void runRef.current(), 450)
@@ -233,7 +273,27 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
           <Input id="net-age" type="number" inputMode="numeric" min={0} value={maxAge} onChange={(e) => setMaxAge(e.target.value)} />
         </div>
       </div>
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-4 flex flex-col gap-2 rounded-xl bg-white/70 p-3 text-sm text-slate-900 sm:flex-row sm:items-center sm:justify-between">
+        <p className="flex items-start gap-2">
+          <MapPin className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+          <span>
+            {gps
+              ? t('mandi.net.auto.fromDevice')
+              : origin
+                ? t('mandi.net.auto.fromPlace', { place: location.market_name || location.district || '' })
+                : t('mandi.net.auto.noOrigin')}
+            {dq.loading && origin && <span className="text-muted-foreground"> · {t('mandi.net.auto.finding')}</span>}
+          </span>
+        </p>
+        <Button variant="outline" size="sm" onClick={locateMe} disabled={gpsState === 'asking'}>
+          <LocateFixed /> {gpsState === 'asking' ? t('mandi.net.auto.asking') : t('mandi.net.auto.useDevice')}
+        </Button>
+      </div>
+      {(gpsState === 'denied' || gpsState === 'unavailable') && (
+        <p className="mt-2 text-xs text-amber-800">{t(`mandi.net.auto.${gpsState}` as 'mandi.net.auto.denied')}</p>
+      )}
+      {dq.error && <ApiErrorView error={dq.error} onRetry={dq.refetch} />}
+      <div className="mt-3 overflow-x-auto">
         <Table>
           <thead>
             <tr>
@@ -266,8 +326,10 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
                       min={0}
                       className="h-9 w-24 text-right"
                       value={distances[m.market_key] ?? ''}
+                      placeholder={auto.get(m.market_key)?.road_km_estimate !== undefined ? String(auto.get(m.market_key)?.road_km_estimate) : ''}
                       onChange={(e) => setDistances((d) => ({ ...d, [m.market_key]: e.target.value }))}
                     />
+                    <AutoDistanceNote row={auto.get(m.market_key)} typed={typed(m.market_key)} />
                   </Td>
                   <Td className={num}>
                     {r?.price !== undefined ? (
@@ -337,12 +399,27 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
             <p className="mt-1 text-amber-800">{t('mandi.net.missing', { markets: result.missing_transport.map(name).join(', ') })}</p>
           )}
           <p className="text-muted-foreground mt-2 text-xs">{t('mandi.net.formula')}</p>
+          {dq.data?.origin_found && <p className="text-muted-foreground mt-1 text-xs">{t('mandi.net.auto.method', { factor: dq.data.road_factor })}</p>}
         </div>
       )}
     </Section>
   )
 }
 
+/** Under each distance box: where an automatic distance came from, or why there is none. */
+function AutoDistanceNote({ row, typed }: { row: DistanceRow | undefined; typed: boolean }) {
+  const { t } = useTranslation()
+  if (!row) return null
+  if (typed) return <div className="text-muted-foreground mt-0.5 text-[11px]">{t('mandi.net.auto.yours')}</div>
+  if (row.available)
+    return (
+      <div className="mt-0.5 text-[11px] text-emerald-800">
+        {t(row.basis === 'mandi' ? 'mandi.net.auto.estMandi' : 'mandi.net.auto.estDistrict')}
+      </div>
+    )
+  if (row.reason === 'no_origin') return null
+  return <div className="mt-0.5 text-[11px] text-amber-800">{t(`mandi.net.auto.reasons.${row.reason ?? 'no_coordinates'}` as 'mandi.net.auto.reasons.no_coordinates')}</div>
+}
 
 /** Held-out accuracy of every model tried, so the forecast's reliability is visible (no invented score). */
 function ForecastAccuracy({ f }: { f: MarketForecast }) {

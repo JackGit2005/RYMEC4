@@ -9,8 +9,8 @@ from app.api.routes.analytics import SettingsDep
 from app.core.errors import NotFoundError
 from app.db.session import DbSession
 from app.repositories import records as rec_repo
-from app.schemas.market import CompareRequest, SignalRules, SimulateRequest
-from app.services.market import crop_master, directory, hub, regions
+from app.schemas.market import CompareRequest, DistanceRequest, SignalRules, SimulateRequest
+from app.services.market import crop_master, directory, geo, hub, regions
 
 router = APIRouter(tags=["India market hub"])
 
@@ -156,6 +156,11 @@ def market_forecast(
 @router.post("/market-data/compare", summary="Compare mandis by estimated net revenue")
 def market_compare(db: DbSession, body: CompareRequest):
     return hub.compare(db, body)
+
+
+@router.post("/market-data/distances", summary="Estimated road distances from the farmer to mandis")
+def market_distances(db: DbSession, settings: SettingsDep, body: DistanceRequest):
+    return geo.distances(db, settings, **body.model_dump())
 
 
 @router.post("/market-data/simulate", summary="What-if: price effect of a change in arrivals (SIMULATED)")

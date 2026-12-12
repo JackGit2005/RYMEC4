@@ -410,3 +410,29 @@ export interface SimulateResult {
   curve: { arrival_change_pct: number; price: number }[]
   kind: 'simulated'
 }
+
+export interface DistanceRow {
+  market_key: string
+  available: boolean
+  reason?: 'no_origin' | 'unknown_mandi' | 'no_coordinates' | 'same_district'
+  straight_km?: number
+  road_km_estimate?: number
+  basis?: 'mandi' | 'district_centre'
+}
+
+export interface DistanceResult {
+  origin_found: boolean
+  origin_basis: 'device' | 'mandi' | 'district_centre' | null
+  road_factor: number
+  pincode_directory_configured: boolean
+  markets: DistanceRow[]
+}
+
+export interface DistanceRequest {
+  market_keys: string[]
+  origin_lat?: number | null
+  origin_lon?: number | null
+  origin_market_key?: string | null
+  origin_state_code?: string | null
+  origin_district?: string | null
+}

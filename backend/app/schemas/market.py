@@ -64,3 +64,14 @@ class SimulateRequest(BaseModel):
         le=3,
         description="Used only when the data cannot support an estimate: % price fall per 1% more arrivals",
     )
+
+
+class DistanceRequest(BaseModel):
+    """Estimated road distances from the farmer to mandis. Give a device location, a mandi, or a district."""
+
+    market_keys: list[str] = Field(min_length=1, max_length=40)
+    origin_lat: float | None = Field(None, ge=6, le=38)
+    origin_lon: float | None = Field(None, ge=68, le=98)
+    origin_market_key: str | None = Field(None, max_length=200)
+    origin_state_code: str | None = Field(None, max_length=3, pattern=r"^[A-Z]{2,3}$")
+    origin_district: str | None = Field(None, max_length=80)

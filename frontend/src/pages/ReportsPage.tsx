@@ -9,6 +9,7 @@ import { StatCard } from '@/components/common/StatCard'
 import { EmptyState } from '@/components/common/StateViews'
 import { CropAreaFilters, uniqueMandis, useCropArea } from '@/components/market/CropArea'
 import { DataKindBadge, FreshnessBadge, SourceLine } from '@/components/market/HubBits'
+import { PrintReport } from '@/components/market/PrintReport'
 import { SignalCard } from '@/components/market/SignalCard'
 import { Button } from '@/components/ui/button'
 import { num, Table, Td, Th } from '@/components/ui/table'
@@ -97,6 +98,7 @@ export function ReportsPage() {
             const fileName = `${cropId}-${(area.district ?? area.state_code ?? 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-report.csv`
             return (
               <>
+                <PrintReport cropId={cropId} areaName={areaName} data={d} mandis={mandis} stats={{ avg, hi, lo }} alerts={signals.data?.alerts ?? null} />
                 <Section
                   icon={<FileText className="size-5" />}
                   title={t('reports.title', { crop: cropName(cropId), area: areaName })}

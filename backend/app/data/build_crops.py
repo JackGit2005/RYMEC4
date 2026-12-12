@@ -59,6 +59,25 @@ green_peas|vegetables|5|rabi|peas wet,green peas,peas cod,peas(green)|Peas (gree
 drumstick|vegetables|5|year_round|drumstick,moringa|Drumstick|ನುಗ್ಗೆಕಾಯಿ|सहजन|शेवगा|మునగకాయ|முருங்கைக்காய்|മുരിങ്ങക്കായ
 garlic|vegetables|120|rabi|garlic,lahsun|Garlic|ಬೆಳ್ಳುಳ್ಳಿ|लहसुन|लसूण|వెల్లుల్లి|பூண்டு|വെളുത്തുള്ളി
 ginger|vegetables|30|kharif|ginger(green),ginger,adrak|Ginger|ಶುಂಠಿ|अदरक|आले|అల్లం|இஞ்சி|ഇഞ്ചി
+beetroot|vegetables|14|rabi|beetroot,beet root|Beetroot|ಬೀಟ್‌ರೂಟ್|चुकंदर|बीट|బీట్‌రూట్|பீட்ரூட்|ബീറ്റ്റൂട്ട്
+sweet_potato|vegetables|30|kharif,rabi|sweet potato,shakarkand|Sweet Potato|ಗೆಣಸು|शकरकंद|रताळे|చిలగడదుంప|சர்க்கரைவள்ளிக்கிழங்கு|മധുരക്കിഴങ്ങ്
+tapioca|vegetables|5|year_round|tapioca,cassava|Tapioca|ಮರಗೆಣಸು|कसावा||కర్రపెండలం|மரவள்ளிக்கிழங்கு|കപ്പ
+spinach|vegetables|2|rabi|spinach,palak|Spinach|ಪಾಲಕ್|पालक|पालक|పాలకూర|பசலைக்கீரை|പാലക്ക്
+fenugreek_leaves|vegetables|2|rabi|methi(leaves),methi leaves,fenugreek leaves|Fenugreek Leaves|ಮೆಂತ್ಯ ಸೊಪ್ಪು|मेथी पत्ता|मेथीची भाजी|మెంతి కూర|வெந்தயக் கீரை|ഉലുവ ഇല
+coriander_leaves|vegetables|2|year_round|coriander(leaves),coriander leaves,green coriander|Coriander Leaves|ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪು|हरा धनिया|कोथिंबीर|కొత్తిమీర|கொத்தமல்லி இலை|മല്ലിയില
+mint|vegetables|2|year_round|mint(pudina),mint,pudina|Mint|ಪುದೀನ|पुदीना|पुदिना|పుదీనా|புதினா|പുതിന
+amaranthus|vegetables|2|year_round|amaranthus,chaulai|Amaranthus|ದಂಟಿನ ಸೊಪ್ಪು|चौलाई|माठ|తోటకూర|முளைக்கீரை|ചീര
+cluster_beans|vegetables|5|kharif|cluster beans,gawar|Cluster Beans|ಗೋರಿಕಾಯಿ|ग्वार फली|गवार|గోరుచిక్కుడు|கொத்தவரங்காய்|കൊത്തമര
+ash_gourd|vegetables|30|kharif|ashgourd,ash gourd,petha|Ash Gourd|ಬೂದುಕುಂಬಳಕಾಯಿ|पेठा|कोहळा|బూడిద గుమ్మడి|சாம்பல் பூசணி|കുമ്പളങ്ങ
+snake_gourd|vegetables|5|kharif|snakeguard,snake gourd|Snake Gourd|ಪಡವಲಕಾಯಿ|चिचिंडा|पडवळ|పొట్లకాయ|புடலங்காய்|പടവലങ്ങ
+ivy_gourd|vegetables|5|year_round|little gourd (kundru),little gourd,kundru,tondli,ivy gourd|Ivy Gourd|ತೊಂಡೆಕಾಯಿ|कुंदरू|तोंडली|దొండకాయ|கோவைக்காய்|കോവയ്ക്ക
+pointed_gourd|vegetables|5|kharif|pointed gourd (parval),pointed gourd,parval,parwal|Pointed Gourd||परवल|परवर|||
+sponge_gourd|vegetables|5|kharif|sponge gourd,nenua|Sponge Gourd||नेनुआ|घोसाळे|||
+tinda|vegetables|5|zaid|tinda,round gourd|Tinda||टिंडा|ढेमसे|||
+colocasia|vegetables|30|kharif|colacasia,colocasia,arvi,taro|Colocasia|ಕೆಸುವಿನ ಗಡ್ಡೆ|अरबी|अळू|చామదుంప|சேப்பங்கிழங்கு|ചേമ്പ്
+elephant_yam|vegetables|60|kharif|elephant yam (suran),elephant yam,suran|Elephant Yam|ಸುವರ್ಣಗಡ್ಡೆ|जिमीकंद|सुरण|కంద|சேனைக்கிழங்கு|ചേന
+knol_khol|vegetables|7|rabi|knool khol,knol khol,kohlrabi|Knol Khol|ನವಿಲುಕೋಸು|गांठ गोभी|नवलकोल|నూల్ కోల్|நூல்கோல்|
+mushroom|vegetables|3|year_round|mushrooms,mushroom|Mushroom|ಅಣಬೆ|मशरूम|मशरूम|పుట్టగొడుగులు|காளான்|കൂൺ
 mango|fruits|7|zaid|mango,mango (raw-ripe),mango(raw)|Mango|ಮಾವು|आम|आंबा|మామిడి|மாம்பழம்|മാങ്ങ
 banana|fruits|7|year_round|banana,banana - green,banana(green)|Banana|ಬಾಳೆಹಣ್ಣು|केला|केळी|అరటి|வாழைப்பழம்|വാഴപ്പഴം
 grapes|fruits|7|rabi|grapes|Grapes|ದ್ರಾಕ್ಷಿ|अंगूर|द्राक्षे|ద్రాక్ష|திராட்சை|മുന്തിരി
@@ -77,6 +96,12 @@ coconut|fruits|60|year_round|coconut,coconut seed|Coconut|ತೆಂಗಿನಕ�
 jackfruit|fruits|5|zaid|jack fruit,jackfruit|Jackfruit|ಹಲಸು|कटहल|फणस|పనస|பலாப்பழம்|ചക്ക
 litchi|fruits|3|zaid|litchi,lichi|Litchi|ಲಿಚಿ|लीची|लिची|లిచీ|லிச்சி|ലിച്ചി
 strawberry|fruits|3|rabi|strawberry|Strawberry|ಸ್ಟ್ರಾಬೆರಿ|स्ट्रॉबेरी|स्ट्रॉबेरी|స్ట్రాబెర్రీ|ஸ்ட்ராபெர்ரி|സ്ട്രോബെറി
+custard_apple|fruits|4|kharif|custard apple (sharifa),custard apple,sitaphal,sharifa|Custard Apple|ಸೀತಾಫಲ|शरीफा|सीताफळ|సీతాఫలం|சீத்தாப்பழம்|ആത്തച്ചക്ക
+pear|fruits|14|kharif|pear(marasebu),pear,nashpati|Pear|ಮರಸೇಬು|नाशपाती|नासपती|బేరి|பேரிக்காய்|സബർജല്ലി
+plum|fruits|7|zaid|plum,aloo bukhara|Plum||आलूबुखारा|आलुबुखार|||
+amla|fruits|10|rabi|amla(nelli kai),amla,nelli kai,indian gooseberry|Amla|ನೆಲ್ಲಿಕಾಯಿ|आंवला|आवळा|ఉసిరి|நெல்லிக்காய்|നെല്ലിക്ക
+ber|fruits|7|rabi|ber(zizyphus/borehannu),ber,jujube,borehannu|Ber|ಬೋರೆಹಣ್ಣು|बेर|बोर|రేగు|இலந்தைப்பழம்|ഇലന്തപ്പഴം
+kinnow|fruits|21|rabi|kinnow|Kinnow||किन्नू|किन्नो|||
 turmeric|spices|365|kharif|turmeric,turmeric (raw),haldi|Turmeric|ಅರಿಶಿನ|हल्दी|हळद|పసుపు|மஞ்சள்|മഞ്ഞൾ
 red_chilli|spices|365|kharif,rabi|dry chillies,red chilli,dry chilli,chilli red|Red Chilli (dry)|ಒಣ ಮೆಣಸಿನಕಾಯಿ|लाल मिर्च|लाल मिरची|ఎండు మిర్చి|காய்ந்த மிளகாய்|ഉണക്കമുളക്
 black_pepper|spices|365|perennial|black pepper,pepper garbled,pepper ungarbled,pepper|Black Pepper|ಕಾಳುಮೆಣಸು|काली मिर्च|काळी मिरी|మిరియాలు|மிளகு|കുരുമുളക്
@@ -87,6 +112,7 @@ fennel|spices|365|rabi|fennel,soanf,saunf,fennel seed|Fennel|ಸೋಂಪು|स
 fenugreek|spices|365|rabi|methi seeds,fenugreek seed,fenugreek,methi|Fenugreek|ಮೆಂತ್ಯ|मेथी|मेथी|మెంతులు|வெந்தயம்|ഉലുവ
 clove|spices|365|perennial|cloves,clove,laung|Clove|ಲವಂಗ|लौंग|लवंग|లవంగం|கிராம்பு|ഗ്രാമ്പൂ
 nutmeg|spices|365|perennial|nutmeg,jaiphal|Nutmeg|ಜಾಯಿಕಾಯಿ|जायफल|जायफळ|జాజికాయ|ஜாதிக்காய்|ജാതിക്ക
+tamarind|spices|365|rabi|tamarind fruit,tamarind,imli|Tamarind|ಹುಣಸೆಹಣ್ಣು|इमली|चिंच|చింతపండు|புளி|പുളി
 cotton|commercial|365|kharif|cotton,kapas,cotton seed|Cotton|ಹತ್ತಿ|कपास|कापूस|పత్తి|பருத்தி|പരുത്തി
 sugarcane|commercial|3|perennial|sugarcane,ganna|Sugarcane|ಕಬ್ಬು|गन्ना|ऊस|చెరకు|கரும்பு|കരിമ്പ്
 tobacco|commercial|365|rabi|tobacco|Tobacco|ತಂಬಾಕು|तंबाकू|तंबाखू|పొగాకు|புகையிலை|പുകയില
@@ -95,6 +121,9 @@ coffee|commercial|365|perennial|coffee|Coffee|ಕಾಫಿ|कॉफ़ी|क�
 arecanut|commercial|365|perennial|arecanut(betelnut/supari),arecanut,betelnut,supari|Arecanut|ಅಡಿಕೆ|सुपारी|सुपारी|వక్క|பாக்கு|അടയ്ക്ക
 jute|commercial|365|kharif|jute,patsan|Jute|ಸೆಣಬು|पटसन|ताग|జనపనార|சணல்|ചണം
 rubber|commercial|365|perennial|rubber|Rubber|ರಬ್ಬರ್|रबड़|रबर|రబ్బరు|ரப்பர்|റബ്ബർ
+cashew|commercial|365|zaid|cashewnuts,cashew nut,cashew,kaju|Cashew|ಗೋಡಂಬಿ|काजू|काजू|జీడిపప్పు|முந்திரி|കശുവണ്ടി
+betel_leaves|commercial|5|year_round|betal leaves,betel leaves,paan|Betel Leaves|ವೀಳ್ಯದೆಲೆ|पान|विड्याची पाने|తమలపాకు|வெற்றிலை|വെറ്റില
+guar_seed|commercial|365|kharif|guar seed(cluster beans seed),guar seed,guar,guar gum|Guar Seed||ग्वार बीज|गवार बी|||
 """
 LANGS = ("en", "kn", "hi", "mr", "te", "ta", "ml")
 crops = []

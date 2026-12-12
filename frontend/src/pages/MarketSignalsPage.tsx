@@ -48,7 +48,7 @@ export function MarketSignalsPage() {
       <div className="glass grid gap-3 rounded-2xl p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sig-crop">{t('filters.crop')}</Label>
-          <CropSelect id="sig-crop" value={cropId} onChange={setCrop} allowAll onlyWithRecords />
+          <CropSelect id="sig-crop" value={cropId} onChange={setCrop} allowAll />
         </div>
         <AreaPicker idPrefix="sig" value={area} onChange={setArea} />
         <div className="flex flex-col gap-1.5">

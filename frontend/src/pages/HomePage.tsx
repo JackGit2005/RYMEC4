@@ -127,7 +127,7 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
           <label htmlFor="dash-crop" className="mb-1 block text-sm font-semibold">
             {t('dashboard.crop')}
           </label>
-          <CropSelect id="dash-crop" value={crop} onChange={setCrop} onlyWithRecords />
+          <CropSelect id="dash-crop" value={crop} onChange={setCrop} />
         </div>
         <div className="flex flex-wrap gap-2">
           <DataKindBadge kinds={o.data_kinds} />

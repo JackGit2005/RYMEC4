@@ -11,3 +11,4 @@ statsmodels==0.15.0
 sqlalchemy==2.1.10
 psycopg[binary]==3.3.10   # Supabase Postgres driver (DATABASE_URL)
 httpx==0.28.1             # official data sources + optional AI provider (server-side HTTP client)
+anthropic==2.20.0         # optional AI assistant provider (AI_PROVIDER=anthropic); imported only when used

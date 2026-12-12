@@ -123,6 +123,20 @@ It contains the database password: keep it in the backend environment only.
 data.gov.in may refuse connections from servers outside India, so run the check and the refresh
 from a computer in India.
 
+### AgriSense Voice Assistant (ElevenLabs)
+
+A green microphone button on every page opens the voice and text assistant. It talks to the
+ElevenLabs agent *AgriSense Voice Assistant* and uses read-only tools for prices, forecasts, best
+market, supply and simulations, plus safe navigation tools. To turn voice on, add to `backend/.env`:
+
+```
+ELEVENLABS_API_KEY=<key with ElevenLabs Agents permission>
+ELEVENLABS_AGENT_ID=agent_9701m9p1k2n3ek1942dwszt6zng6
+```
+
+and restart. Without them the typed assistant still works. Details, security and the knowledge-base
+update procedure: [docs/VOICE_ASSISTANT.md](docs/VOICE_ASSISTANT.md).
+
 ### Tests
 
 ```bash
@@ -143,6 +157,8 @@ data (`frontend/src/test/fixtures/`).
 | backend | `DATABASE_URL` | **Secret.** Supabase Postgres connection string; default local SQLite file |
 | backend | `APP_ENV`, `LOG_LEVEL` | Environment name, log level |
 | backend | `DATA_GOV_IN_API_KEY` | **Secret.** data.gov.in API key for live Agmarknet prices |
+| backend | `ELEVENLABS_API_KEY` | **Secret.** ElevenLabs key; used only to get short-lived voice tokens |
+| backend | `ELEVENLABS_AGENT_ID` | ElevenLabs agent ID (public) |
 | backend | `MARKET_SYNC_INTERVAL_MINUTES` | Automatic refresh interval (0 = off) |
 | backend | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API |
 | backend | `MIN_HISTORY_DAYS`, `BACKTEST_WINDOWS` | Forecast settings |

@@ -478,7 +478,7 @@ function RankBars({ rows, avg, avgLabel }: { rows: PriceRow[]; avg: number; avgL
         )
       })}
       <line x1={x(avg)} x2={x(avg)} y1={T - 6} y2={T + rows.length * ROW} stroke="#475569" strokeWidth={1} strokeDasharray="3 3" />
-      <text x={x(avg)} y={T - 8} textAnchor="middle" className="pr-axis" style={{ fill: '#475569' }}>
+      <text x={x(avg)} y={T - 8} textAnchor="middle" className="pr-axis" style={{ fill: '#1e293b' }}>
         {avgLabel} {formatCurrency(avg)}
       </text>
     </svg>

@@ -65,6 +65,10 @@ export function ReportsPage() {
     cropId ? () => api.marketSignals({ crop_id: cropId, state_code: area.state_code, district: area.district }) : null,
     [cropId, area.state_code, area.district, dataVersion],
   )
+  const overview = useApiQuery(
+    cropId ? () => api.overview({ crop_id: cropId, state_code: area.state_code, district: area.district }) : null,
+    [cropId, area.state_code, area.district, dataVersion],
+  )
   const areaName = area.district ? `${area.district}, ${regionName(area.state_code)}` : area.state_code ? regionName(area.state_code) : t('location.allIndia')
 
   return (
@@ -98,7 +102,15 @@ export function ReportsPage() {
             const fileName = `${cropId}-${(area.district ?? area.state_code ?? 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-report.csv`
             return (
               <>
-                <PrintReport cropId={cropId} areaName={areaName} data={d} mandis={mandis} stats={{ avg, hi, lo }} alerts={signals.data?.alerts ?? null} />
+                <PrintReport
+                  cropId={cropId}
+                  areaName={areaName}
+                  data={d}
+                  mandis={mandis}
+                  stats={{ avg, hi, lo }}
+                  alerts={signals.data?.alerts ?? null}
+                  overview={overview.data ?? null}
+                />
                 <Section
                   icon={<FileText className="size-5" />}
                   title={t('reports.title', { crop: cropName(cropId), area: areaName })}

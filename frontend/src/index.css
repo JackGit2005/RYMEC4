@@ -435,6 +435,77 @@
   .pr-sev-low {
     color: #475569;
   }
+  .pr-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6pt 14pt;
+    margin-top: 12pt;
+    padding: 8pt 10pt;
+    border-radius: 6pt;
+    background: #f6f8f7;
+    font-size: 8pt;
+  }
+  .pr-details dt {
+    font-size: 6.5pt;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .pr-details dd {
+    margin: 1pt 0 0;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  .pr-kpis + .pr-block {
+    margin-top: 16pt;
+  }
+  .pr-findings {
+    margin: 0;
+    padding-left: 12pt;
+    list-style: none;
+  }
+  .pr-findings li {
+    position: relative;
+    padding: 2.5pt 0;
+    break-inside: avoid;
+  }
+  .pr-findings li::before {
+    content: "";
+    position: absolute;
+    left: -10pt;
+    top: 7pt;
+    width: 4pt;
+    height: 4pt;
+    border-radius: 50%;
+    background: #0f7a55;
+  }
+  .pr-table-tight {
+    margin-top: 8pt;
+  }
+  .pr-up {
+    color: #0f7a55;
+  }
+  .pr-down {
+    color: #b45309;
+  }
+  .pr-defs {
+    display: grid;
+    grid-template-columns: 90pt 1fr;
+    gap: 3pt 10pt;
+    font-size: 8pt;
+  }
+  .pr-defs dt {
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .pr-defs dd {
+    margin: 0;
+    color: #475569;
+  }
+  .print-report section.pr-about {
+    break-inside: avoid;
+  }
   .pr-foot {
     margin-top: 20pt;
     padding-top: 6pt;

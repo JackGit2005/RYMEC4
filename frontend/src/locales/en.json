@@ -285,7 +285,51 @@
       "table": "Prices by mandi",
       "flagNote": "* Unusual price (more than 10× from the day's median): shown as reported, left out of the summary.",
       "footer": "Prices as reported by mandis; latest report per mandi. These are reported prices, not forecasts.",
-      "synthetic": "Includes SYNTHETIC test records — not real market data."
+      "synthetic": "Includes SYNTHETIC test records — not real market data.",
+      "details": {
+        "area": "Area",
+        "latest": "Latest report",
+        "generated": "Generated",
+        "records": "Records used"
+      },
+      "coverage": "{{states}} states · {{districts}} districts",
+      "median": "Median price",
+      "gap": "Price gap",
+      "gapNote": "highest − lowest · {{pct}}% of average",
+      "arrivals": "Total arrivals (qtl)",
+      "arrivalsNote": "reported by {{mandis}} mandis",
+      "noArrivals": "not reported",
+      "change": "Price change",
+      "oneDay": "only one day stored",
+      "findings": "Key findings",
+      "f": {
+        "mandis": "{{mandis}} mandis in {{districts}} districts of {{states}} states reported {{crop}} prices.",
+        "avg": "Average modal price is {{avg}} per quintal; the middle (median) mandi price is {{median}}.",
+        "hi": "Highest price: {{market}} ({{place}}) at {{price}}, {{pct}}% above average.",
+        "lo": "Lowest price: {{market}} ({{place}}) at {{price}}, {{pct}}% below average.",
+        "gap": "Gap between the highest and lowest mandi: {{gap}} ({{pct}}% of the average).",
+        "trend": "Median price moved from {{from}} on {{d1}} to {{to}} on {{d2}} ({{pct}}).",
+        "arrivals": "Total arrivals reported: {{qtl}} quintals from {{mandis}} mandis.",
+        "flagged": "Unusual prices left out of the summary figures: {{count}}.",
+        "alerts": "Supply and price alerts for this area: {{count}}."
+      },
+      "trendTitle": "Median price over time",
+      "trendNote": "Median of mandi modal prices on each day stored for this crop and area. Days without reports are skipped.",
+      "arrivalTitle": "Arrivals over time",
+      "arrivalNote": "Total quintals reported by mandis on each stored day.",
+      "rankTitle": "Modal price by mandi",
+      "rankNote": "Bars: latest modal price, highest first. Dashed line: average. Unusual prices are left out.",
+      "vsAvg": "vs average",
+      "arrivalUnit": "Arrivals in quintals.",
+      "about": "About this data",
+      "def": {
+        "min": "Lowest price at which the crop was sold in the mandi on that day.",
+        "max": "Highest price at which the crop was sold in the mandi on that day.",
+        "modal": "Price at which most of the crop was traded that day. Averages, rankings and charts use this price.",
+        "median": "The middle value when mandi prices are sorted; one very high or low mandi does not move it much.",
+        "vsAvg": "How far the mandi’s modal price is above (+) or below (−) the average of all mandis in this report.",
+        "latest": "Each mandi appears once, with its most recent stored report."
+      }
     }
   },
   "settings": {

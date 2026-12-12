@@ -63,6 +63,10 @@ export function ProduceMarketBoard() {
               <MapPin className="mx-auto mb-2 size-7 text-muted-foreground" />
               <p className="font-semibold">{t('produce.empty')}</p>
               <p className="mt-1 text-sm text-muted-foreground">{result.state} · {result.commodity_name}</p>
+              <p className="mt-2 text-sm text-muted-foreground">{result.note}</p>
+              <a className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary underline underline-offset-4" href={result.source.url} target="_blank" rel="noreferrer">
+                {t('produce.source')} <ExternalLink className="size-3.5" />
+              </a>
             </div>
           ) : (
             <>

@@ -159,6 +159,17 @@ describe('navigation', () => {
   })
 })
 
+describe('government helplines', () => {
+  it('the top bar opens the official toll-free numbers as tap-to-call links', () => {
+    renderAt('/')
+    fireEvent.click(screen.getByRole('button', { name: en.header.helpline.title }))
+    const panel = screen.getByRole('dialog', { name: en.header.helpline.title })
+    expect(within(panel).getByText(en.header.helpline.kcc.name)).toBeInTheDocument()
+    expect(within(panel).getByRole('link', { name: '1800-180-1551' })).toHaveAttribute('href', 'tel:18001801551')
+    expect(within(panel).getByRole('link', { name: '1800-270-0224' })).toHaveAttribute('href', 'tel:18002700224')
+  })
+})
+
 describe('language switcher', () => {
   it('offers all seven languages, switches instantly and persists the choice', async () => {
     renderAt('/')

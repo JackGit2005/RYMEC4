@@ -500,6 +500,19 @@
       "states": "States & UTs",
       "districts": "Districts",
       "mandis": "Mandis"
+    },
+    "helpline": {
+      "title": "Government helplines",
+      "note": "Free calls for more information. These are official government numbers, not run by this website.",
+      "tollFree": "Toll-free",
+      "kcc": {
+        "name": "Kisan Call Centre",
+        "text": "Ministry of Agriculture & Farmers Welfare. Ask about crops, farming, prices and government schemes in your language."
+      },
+      "enam": {
+        "name": "eNAM helpline",
+        "text": "National Agriculture Market. Help with online mandi trading and eNAM registration."
+      }
     }
   },
   "location": {

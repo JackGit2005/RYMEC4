@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
 import { GlobalSearch } from '@/components/header/GlobalSearch'
+import { HelplineButton } from '@/components/header/HelplineButton'
 import { LocationSelector } from '@/components/header/LocationSelector'
 import { NotificationBell } from '@/components/header/NotificationBell'
 import { BrandMark } from './BrandMark'
 import { MobileMenuButton } from './MobileDrawer'
 
-/** Logo (small screens), search, location, language, notifications, settings. One interface for everyone. */
+/** Logo (small screens), search, location, language, government helplines, notifications, settings. One interface for everyone. */
 export function Topbar() {
   const { t } = useTranslation()
   return (
@@ -23,6 +24,7 @@ export function Topbar() {
         <div className="flex-1 md:hidden" />
         <LocationSelector />
         <LanguageSwitcher className="hidden sm:inline-flex" />
+        <HelplineButton />
         <NotificationBell />
         <Link
           to="/settings"

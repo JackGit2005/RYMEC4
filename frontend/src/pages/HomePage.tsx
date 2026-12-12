@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowRight, BarChart3, CalendarClock, LineChart, MapPin, Siren, Store, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { findNavItem, type NavKey } from '@/config/navigation'
 import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useSharedCrop } from '@/hooks/useShared'
 import { api } from '@/lib/api'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
 import type { Language } from '@/i18n'
@@ -90,47 +91,45 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Section
-          className="lg:col-span-2"
-          icon={<LineChart className="size-5" />}
-          title={t('dashboard.priceTrend.title', { crop: cropName(crop) })}
-          subtitle={t('dashboard.priceTrend.subtitle')}
-          actions={crop ? <MoreLink to="mandiPrices" query={`crop=${crop}`}>{t('common.viewAll')}</MoreLink> : null}
-        >
-          {crop && (o.price_trend?.length ?? 0) === 1 ? (
-            <OneDayTrend cropId={crop} />
-          ) : o.price_trend?.length ? (
-            <TrendChart kind="line" data={o.price_trend.map((p) => ({ date: p.date, value: p.median_price }))} name={t('dashboard.priceTrend.series')} label={t('dashboard.priceTrend.title', { crop: cropName(crop) })} />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('dashboard.noTrend')}</p>
-          )}
-        </Section>
-        <Section
-          icon={<Siren className="size-5" />}
-          title={t('dashboard.alerts.title')}
-          subtitle={t('dashboard.alerts.subtitle')}
-          actions={<MoreLink to="marketSignals" query={crop ? `crop=${crop}` : undefined}>{t('common.viewAll')}</MoreLink>}
-        >
-          {crop ? (
-            <QueryView q={signals} slow>
-              {(s) =>
-                s.alerts.length ? (
-                  <div className="flex flex-col gap-2">
-                    {s.alerts.slice(0, 4).map((a) => (
-                      <SignalCard key={a.id} alert={a} compact />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-muted-foreground text-sm">{t('dashboard.alerts.none')}</p>
-                )
-              }
-            </QueryView>
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('dashboard.chooseCrop')}</p>
-          )}
-        </Section>
-      </div>
+      <Section
+        icon={<LineChart className="size-5" />}
+        title={t('dashboard.priceTrend.title', { crop: cropName(crop) })}
+        subtitle={t('dashboard.priceTrend.subtitle')}
+        actions={crop ? <MoreLink to="mandiPrices" query={`crop=${crop}`}>{t('common.viewAll')}</MoreLink> : null}
+      >
+        {crop && (o.price_trend?.length ?? 0) === 1 ? (
+          <OneDayTrend cropId={crop} />
+        ) : o.price_trend?.length ? (
+          <TrendChart kind="line" data={o.price_trend.map((p) => ({ date: p.date, value: p.median_price }))} name={t('dashboard.priceTrend.series')} label={t('dashboard.priceTrend.title', { crop: cropName(crop) })} />
+        ) : (
+          <p className="text-muted-foreground text-sm">{t('dashboard.noTrend')}</p>
+        )}
+      </Section>
+
+      <Section
+        icon={<Siren className="size-5" />}
+        title={t('dashboard.alerts.title')}
+        subtitle={t('dashboard.alerts.subtitle')}
+        actions={<MoreLink to="marketSignals" query={crop ? `crop=${crop}` : undefined}>{t('common.viewAll')}</MoreLink>}
+      >
+        {crop ? (
+          <QueryView q={signals} slow>
+            {(s) =>
+              s.alerts.length ? (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {s.alerts.slice(0, 4).map((a) => (
+                    <SignalCard key={a.id} alert={a} compact />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-sm">{t('dashboard.alerts.none')}</p>
+              )
+            }
+          </QueryView>
+        ) : (
+          <p className="text-muted-foreground text-sm">{t('dashboard.chooseCrop')}</p>
+        )}
+      </Section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section
@@ -193,7 +192,7 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
 export function HomePage() {
   const { t } = useTranslation()
   const { location, regionName, dataVersion } = useMarket()
-  const [crop, setCrop] = useState<string | null>(null)
+  const [crop, setCrop] = useSharedCrop()
   const overview = useApiQuery(
     () => api.overview({ crop_id: crop, state_code: location.state_code, district: location.district }),
     [crop, location.state_code, location.district, dataVersion],

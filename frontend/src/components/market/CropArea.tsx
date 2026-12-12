@@ -1,34 +1,22 @@
-import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AreaPicker, CropSelect, type AreaValue } from '@/components/market/HubBits'
+import { AreaPicker, CropSelect } from '@/components/market/HubBits'
 import { Label } from '@/components/ui/label'
 import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useSharedArea, useSharedCrop } from '@/hooks/useShared'
 import { api } from '@/lib/api'
 import { loadPreferences } from '@/lib/preferences'
 import type { PriceRow } from '@/types/market'
 
 /**
- * Crop (kept in the URL as ?crop=) + area (follows the header location) + the latest prices for them.
+ * Crop and area shared by every page (see useShared) + the latest prices for them.
  * Shared by Best Market, Price Prediction, What-if and Reports so they all work on every crop and mandi.
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useCropArea() {
-  const { location, dataVersion } = useMarket()
-  const [params, setParams] = useSearchParams()
-  const cropId = params.get('crop') ?? loadPreferences().crops[0] ?? null
-  const [area, setArea] = useState<AreaValue>({ state_code: location.state_code, district: location.district, market_key: null })
-  useEffect(() => {
-    setArea({ state_code: location.state_code, district: location.district, market_key: null })
-  }, [location.state_code, location.district])
-
-  const setCrop = (c: string | null) => {
-    const next = new URLSearchParams(params)
-    if (c) next.set('crop', c)
-    else next.delete('crop')
-    setParams(next, { replace: true })
-  }
+  const { dataVersion } = useMarket()
+  const [cropId, setCrop] = useSharedCrop(loadPreferences().crops[0] ?? null)
+  const [area, setArea] = useSharedArea(false)
   const prices = useApiQuery(
     cropId ? () => api.marketPrices({ crop_id: cropId, state_code: area.state_code, district: area.district, limit: 500 }) : null,
     [cropId, area.state_code, area.district, dataVersion],

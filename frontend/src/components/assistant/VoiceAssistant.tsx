@@ -35,7 +35,7 @@ export function VoiceAssistant() {
 function VoicePanel() {
   const { t, i18n } = useTranslation()
   const route = useLocation()
-  const { location, cropName } = useMarket()
+  const { location, cropName, crop: sharedCrop } = useMarket()
   const [open, setOpen] = useState(false)
   const [lang, setLang] = useState<Language>(isLanguage(i18n.language) ? i18n.language : 'en')
   const [lines, setLines] = useState<Line[]>([])
@@ -107,7 +107,7 @@ function VoicePanel() {
 
   // What the farmer is looking at, so the agent can say "on this page…" without asking.
   const pageKey = NAV_ITEMS.find((n) => n.path === route.pathname)?.key ?? 'other'
-  const urlCrop = new URLSearchParams(route.search).get('crop')
+  const urlCrop = new URLSearchParams(route.search).get('crop') ?? sharedCrop
   const contextVars = useCallback(
     () => ({
       current_page: pageKey,
@@ -254,7 +254,7 @@ function VoicePanel() {
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t('voiceAssistant.open')}
-          className="animate-in fade-in zoom-in-75 fixed right-4 bottom-24 z-40 flex items-center gap-2 rounded-full bg-emerald-700 py-2.5 pr-5 pl-2.5 font-semibold text-white shadow-xl ring-4 ring-white/50 transition-transform hover:scale-105 hover:bg-emerald-800 focus-visible:ring-yellow-300 focus-visible:outline-none md:bottom-6 print:hidden"
+          className="animate-in fade-in zoom-in-75 fixed right-4 bottom-36 z-40 flex items-center gap-2 rounded-full bg-emerald-700 py-2.5 pr-5 pl-2.5 font-semibold text-white shadow-xl ring-4 ring-white/50 transition-transform hover:scale-105 hover:bg-emerald-800 focus-visible:ring-yellow-300 focus-visible:outline-none md:bottom-24 print:hidden"
         >
           <span className="relative flex size-10 items-center justify-center rounded-full bg-white text-emerald-700">
             <Mic className="size-5" aria-hidden />
@@ -268,7 +268,7 @@ function VoicePanel() {
           role="dialog"
           aria-modal="false"
           aria-labelledby="voice-title"
-          className="animate-in fade-in slide-in-from-bottom-6 fixed inset-x-2 bottom-2 z-50 flex max-h-[88svh] flex-col overflow-hidden rounded-3xl border border-white/40 bg-[oklch(0.98_0.01_120)] text-slate-900 shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[27rem] print:hidden"
+          className="animate-in fade-in slide-in-from-bottom-6 fixed inset-x-2 bottom-2 z-50 flex max-h-[88svh] flex-col overflow-hidden rounded-3xl border border-white/40 bg-[oklch(0.98_0.01_120)] text-slate-900 shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-24 sm:max-h-[calc(100svh-8rem)] sm:w-[27rem] print:hidden"
         >
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,oklch(0.32_0.08_155),oklch(0.42_0.11_150))] px-4 py-3 text-white">
             <Avatar speaking={connected && isSpeaking} listening={connected && !isSpeaking && !isMuted} />

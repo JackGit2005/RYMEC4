@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { EmptyOrNoData } from '@/components/common/NoDataYet'
-import { AreaPicker, CropSelect, DataKindBadge, FreshnessBadge, SourceLine, type AreaValue } from '@/components/market/HubBits'
+import { AreaPicker, CropSelect, DataKindBadge, FreshnessBadge, SourceLine } from '@/components/market/HubBits'
 import { ForecastPanel, HistoryPanel, NetRevenuePanel } from '@/components/market/MarketPanels'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { num, Table, Td, Th } from '@/components/ui/table'
 import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useSharedArea, useSharedCrop } from '@/hooks/useShared'
 import { api } from '@/lib/api'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
 import type { Language } from '@/i18n'
@@ -25,18 +26,13 @@ const MAX_SELECTED = 6
 export function MandiPricesPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
-  const { location, dataVersion, cropName } = useMarket()
+  const { dataVersion, cropName } = useMarket()
   const [params, setParams] = useSearchParams()
-  const cropId = params.get('crop')
-  const [area, setArea] = useState<AreaValue>({ state_code: location.state_code, district: location.district, market_key: location.market_key })
+  const [cropId, setSharedCrop] = useSharedCrop()
+  const [area, setArea] = useSharedArea(true)
   const [variety, setVariety] = useState<string>('')
   const [on, setOn] = useState<string>('')
   const [selected, setSelected] = useState<string[]>([])
-
-  // Follow the location chosen in the header (or via search).
-  useEffect(() => {
-    setArea({ state_code: location.state_code, district: location.district, market_key: location.market_key })
-  }, [location.state_code, location.district, location.market_key])
 
   // A mandi linked from the map (?market=…&state=…&district=…) narrows the table to that mandi.
   const linkedMarket = params.get('market')
@@ -44,6 +40,7 @@ export function MandiPricesPage() {
   const linkedDistrict = params.get('district')
   useEffect(() => {
     if (linkedMarket) setArea({ state_code: linkedState, district: linkedDistrict, market_key: linkedMarket })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- apply the link once, not on every area change
   }, [linkedMarket, linkedState, linkedDistrict])
 
   // "Prices on a date" can be linked too (?on=YYYY-MM-DD, used by the voice assistant).
@@ -53,10 +50,7 @@ export function MandiPricesPage() {
   }, [linkedOn])
 
   const setCrop = (c: string | null) => {
-    const next = new URLSearchParams(params)
-    if (c) next.set('crop', c)
-    else next.delete('crop')
-    setParams(next, { replace: true })
+    setSharedCrop(c)
     setVariety('')
     setSelected([])
   }

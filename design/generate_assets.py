@@ -71,14 +71,8 @@ def logo_mark_body(prefix: str = "lm", node_fill: str = "#ffffff") -> str:
 
 def write_logo() -> None:
     BRAND.mkdir(parents=True, exist_ok=True)
-    (BRAND / "logo-mark.svg").write_text(svg("0 0 100 100", logo_mark_body(), "AGRI INTELLIGENCE"))
-
-    # Favicon / app icon: mark on a deep forest tile so it reads at 16 px on any tab colour.
-    tile = f"""<defs><linearGradient id="fv-bg" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="#0b3b2c"/><stop offset="1" stop-color="#022c22"/></linearGradient></defs>
-<rect width="128" height="128" rx="30" fill="url(#fv-bg)"/>
-<g transform="translate(6 6) scale(1.16)">{logo_mark_body("fv")}</g>"""
-    (BRAND / "favicon.svg").write_text(svg("0 0 128 128", tile, "AGRI INTELLIGENCE"))
+    # logo-mark.svg and favicon.svg (farmer with a plough at sunset) are drawn by hand in
+    # frontend/public/brand/ and are not generated here, so running this script keeps them.
 
     font = "font-family=\"'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif\""
     for name, agri, intel, tag in (

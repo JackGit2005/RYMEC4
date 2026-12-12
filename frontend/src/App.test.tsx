@@ -326,3 +326,24 @@ describe('backend health', () => {
     expect(screen.getByText(kn.health.unreachable)).toBeInTheDocument()
   })
 })
+
+describe('shared crop and place', () => {
+  it('keeps the crop and state chosen on one page on every other page', async () => {
+    withHubData()
+    renderAt('/mandi-prices')
+    const crop = (await screen.findByLabelText(en.filters.crop)) as HTMLSelectElement
+    await screen.findByRole('option', { name: /Maize/ })
+    fireEvent.change(crop, { target: { value: 'maize' } })
+    fireEvent.change(screen.getAllByLabelText(en.location.state)[0], { target: { value: 'AS' } })
+    expect(window.localStorage.getItem('agri-intelligence.crop')).toBe('maize')
+
+    const nav = screen.getAllByRole('navigation', { name: en.nav.groups.main })[0]
+    await act(async () => within(nav).getByRole('link', { name: en.nav.items.bestMarket.label }).click())
+    expect(((await screen.findByLabelText(en.filters.crop)) as HTMLSelectElement).value).toBe('maize')
+    expect((screen.getAllByLabelText(en.location.state)[0] as HTMLSelectElement).value).toBe('AS')
+
+    await act(async () => within(nav).getByRole('link', { name: en.nav.items.marketSignals.label }).click())
+    expect(((await screen.findByLabelText(en.filters.crop)) as HTMLSelectElement).value).toBe('maize')
+    expect((screen.getAllByLabelText(en.location.state)[0] as HTMLSelectElement).value).toBe('AS')
+  })
+})

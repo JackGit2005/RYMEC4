@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { BookOpen, Scale, Siren } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { StatusBadge } from '@/components/common/Badges'
@@ -8,7 +7,7 @@ import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { EmptyState } from '@/components/common/StateViews'
-import { AreaPicker, BasisBadge, CropSelect, FreshnessBadge, SourceLine, type AreaValue } from '@/components/market/HubBits'
+import { AreaPicker, BasisBadge, CropSelect, FreshnessBadge, SourceLine } from '@/components/market/HubBits'
 import { formatMetric, SignalCard } from '@/components/market/SignalCard'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -16,6 +15,7 @@ import { num, Table, Td, Th } from '@/components/ui/table'
 import { useDetails } from '@/context/DetailsContext'
 import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
+import { useSharedArea, useSharedCrop } from '@/hooks/useShared'
 import { api } from '@/lib/api'
 import type { SignalType } from '@/types/market'
 
@@ -23,11 +23,10 @@ const TYPES: SignalType[] = ['excess_arrivals', 'oversupply', 'wastage_risk', 's
 
 export function MarketSignalsPage() {
   const { t } = useTranslation()
-  const { location, dataVersion, cropName } = useMarket()
+  const { dataVersion, cropName } = useMarket()
   const { showDetails } = useDetails()
-  const [params, setParams] = useSearchParams()
-  const cropId = params.get('crop')
-  const [area, setArea] = useState<AreaValue>({ state_code: location.state_code, district: location.district, market_key: null })
+  const [cropId, setCrop] = useSharedCrop()
+  const [area, setArea] = useSharedArea(true)
   const [type, setType] = useState<SignalType | ''>('')
   const [severity, setSeverity] = useState<'' | 'high' | 'medium' | 'low'>('')
 
@@ -35,12 +34,6 @@ export function MarketSignalsPage() {
     () => api.marketSignals({ crop_id: cropId, state_code: area.state_code, district: area.district, market_key: area.market_key }),
     [cropId, area.state_code, area.district, area.market_key, dataVersion],
   )
-  const setCrop = (c: string | null) => {
-    const next = new URLSearchParams(params)
-    if (c) next.set('crop', c)
-    else next.delete('crop')
-    setParams(next, { replace: true })
-  }
 
   return (
     <div className="flex flex-col gap-6">

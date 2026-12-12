@@ -114,6 +114,8 @@ export interface AreaValue {
   state_code: string | null
   district: string | null
   market_key: string | null
+  /** Set by the mandi picker so the header can show the mandi's name. */
+  market_name?: string | null
 }
 
 /** State → district → mandi pickers, filled from the records actually stored. */
@@ -206,7 +208,10 @@ export function AreaPicker({ value, onChange, idPrefix, showMandi = true }: { va
             id={`${idPrefix}-mandi`}
             value={value.market_key ?? ''}
             disabled={!value.state_code}
-            onChange={(e) => onChange({ ...value, market_key: e.target.value || null })}
+            onChange={(e) => {
+              const key = e.target.value || null
+              onChange({ ...value, market_key: key, market_name: mandis.find((m) => m.key === key)?.name ?? null })
+            }}
           >
             <option value="">{t('location.allMandis')}</option>
             {mandis.map((m) => (

@@ -398,7 +398,7 @@ export function AssistantWidget() {
         <section
           role="dialog"
           aria-label={t('assistant.title')}
-          className="animate-in fade-in slide-in-from-bottom-6 fixed inset-x-2 bottom-2 z-50 flex max-h-[85svh] flex-col overflow-hidden rounded-3xl border border-white/30 bg-[oklch(0.97_0.015_120)] shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[26rem] print:hidden"
+          className="animate-in fade-in slide-in-from-bottom-6 fixed inset-x-2 bottom-2 z-50 flex max-h-[85svh] flex-col overflow-hidden rounded-3xl border border-white/30 bg-[oklch(0.97_0.015_120)] text-slate-900 shadow-2xl sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[26rem] print:hidden"
         >
           <header className="flex items-center gap-3 bg-[linear-gradient(135deg,oklch(0.32_0.08_155),oklch(0.42_0.11_150))] px-4 py-3 text-white">
             <span className="flex size-10 items-center justify-center rounded-full bg-white/15 ring-2 ring-white/30">

@@ -132,7 +132,7 @@ function ForecastPanel({ cropId, rows }: { cropId: string; rows: PriceRow[] }) {
                   date: formatDate(f.last_observed_date, lang),
                 })}
               </p>
-              <DataKindBadge kinds={f.data_kinds} />
+              <DataKindBadge kinds={f.data_kinds} className="self-start" />
               <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t('common.forecastDisclaimer')}</p>
             </div>
           )}

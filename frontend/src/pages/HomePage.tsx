@@ -31,13 +31,13 @@ function MoreLink({ to, query, children }: { to: NavKey; query?: string; childre
 function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label: string; value: ReactNode; hint?: ReactNode }) {
   return (
     <div className="glass flex min-w-0 items-center gap-3 rounded-2xl p-3">
-      <span className="bg-secondary text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+      <span className="bg-secondary text-primary hidden size-10 shrink-0 items-center justify-center rounded-xl sm:flex">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="min-w-0">
-        <div className="text-muted-foreground truncate text-xs font-medium">{label}</div>
+        <div className="text-muted-foreground text-xs font-medium">{label}</div>
         <div className="text-lg font-bold tabular-nums">{value}</div>
-        {hint && <div className="text-muted-foreground truncate text-xs">{hint}</div>}
+        {hint && <div className="text-muted-foreground text-xs">{hint}</div>}
       </div>
     </div>
   )

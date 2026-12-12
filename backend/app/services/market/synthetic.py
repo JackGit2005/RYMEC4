@@ -47,7 +47,8 @@ def generate(db: Session, days: int = 240, seed: int = 7) -> dict:
         for ci, (commodity, (price, arr, vol, variety)) in enumerate(CROPS.items()):
             if (mi + ci) % 4 == 3:  # not every mandi trades every crop
                 continue
-            p = price * (0.9 + 0.2 * rng.random())
+            p0 = price * (0.9 + 0.2 * rng.random())
+            x = 0.0  # log deviation from the market's level; mean-reverting so prices stay plausible
             a_base = arr * (0.5 + rng.random())
             shock_day = int(rng.integers(5, 25)) if (mi + ci) % 3 == 0 else None
             for k in range(days):
@@ -58,7 +59,8 @@ def generate(db: Session, days: int = 240, seed: int = 7) -> dict:
                 a = a_base * season * (0.8 + 0.4 * rng.random())
                 if shock_day is not None and days - k <= shock_day:
                     a *= 1.7 if (mi + ci) % 2 == 0 else 0.45
-                p *= float(np.exp(rng.normal(0, vol)))
+                x = 0.92 * x + float(rng.normal(0, vol))
+                p = p0 * float(np.exp(x))
                 pressure = (a / (a_base * season)) - 1
                 modal = max(100.0, p * (1 - 0.35 * pressure))
                 rows.append(

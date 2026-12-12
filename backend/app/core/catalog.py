@@ -76,7 +76,7 @@ CROPS: tuple[Crop, ...] = (
     Crop("watermelon", "Watermelon", ("water melon", "tarbooj"), 10, "fruit", "Water Melon"),
     Crop("lemon", "Lemon", ("nimbu",), 30, "fruit", "Lemon"),
     Crop("lime", "Lime", ("kagzi lime",), 30, "fruit", "Lime"),
-    Crop("chikoo", "Chikoo (Sapota)", ("sapota", "chikoo", "safeda"), 5, "fruit", "Chikoos(Sapota)"),
+    Crop("chikoo", "Chikoo (Sapota)", ("sapota", "chikoo", "safeda", "chikoos(sapota)"), 5, "fruit", "Chikoos(Sapota)"),
     Crop("jackfruit", "Jackfruit", ("jack fruit", "halasu"), 5, "fruit", "Jack Fruit"),
     Crop("coconut", "Coconut", ("nariyal",), 60, "fruit", "Coconut"),
     Crop("tender_coconut", "Tender Coconut", ("young coconut", "elaneer"), 10, "fruit", "Tender Coconut"),
@@ -152,7 +152,7 @@ def _norm(text: str) -> str:
     return " ".join(str(text).strip().lower().replace("_", " ").split())
 
 
-_CROP_ALIASES = {_norm(a): c.id for c in CROPS for a in (c.id, c.name, *c.aliases)}
+_CROP_ALIASES = {_norm(a): c.id for c in CROPS for a in (c.id, c.name, *c.aliases, *((c.market_name,) if c.market_name else ()))}
 _MARKET_ALIASES = {_norm(a): m.id for m in MARKETS for a in (m.id, m.name, *m.aliases)}
 
 

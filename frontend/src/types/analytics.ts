@@ -287,7 +287,7 @@ export interface RecommendationResponse {
 }
 
 export interface RecommendationRequest {
-  commodity: CropId
+  commodity: AnalyticsCropId
   quantity_qtl: number
   origin: LocationId
   sell_in_days: number
@@ -323,7 +323,7 @@ export interface SimulationMarket {
 export interface SimulationResponse {
   dataset: DatasetInfo
   label: 'simulated'
-  commodity: CropId
+  commodity: AnalyticsCropId
   scenario: SimulationRequest
   method: string
   markets: SimulationMarket[]

@@ -1,20 +1,24 @@
 import csv
 import io
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
 
+from app.core.catalog import CROP_IDS
 from app.core.config import Settings, get_settings
+from app.core.errors import ValidationFailedError
 from app.db.session import DbSession
 from app.services import datasets, engine
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-Crop = Annotated[Literal["tomato", "onion"], Query()]
+Crop = Annotated[str, Query(min_length=2, max_length=64)]
 
 
 def build_summary(db, settings, commodity: str) -> dict:
+    if commodity not in CROP_IDS:
+        raise ValidationFailedError(f"Unknown crop '{commodity}'.", code="unknown_crop")
     ds, a = engine.require(db)
     forecasts = []
     for m in engine.available_markets(db, ds, commodity):

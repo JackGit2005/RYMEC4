@@ -15,7 +15,7 @@ export function Topbar() {
     <header className="glass-dark sticky top-0 z-20 border-b print:hidden">
       <div className="flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-5 lg:h-16">
         <div className="shrink-0 lg:hidden">
-          <BrandMark showTagline={false} compact />
+          <BrandMark compact />
         </div>
         <GlobalSearch className="hidden max-w-md flex-1 md:block" />
         <div className="flex-1 md:hidden" />

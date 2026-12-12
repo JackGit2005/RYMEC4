@@ -47,7 +47,7 @@ export function MobileBottomNav() {
         </SheetTrigger>
         <SheetContent side="left" className="glass-dark w-76 border-r p-0 text-white">
           <SheetTitle className="sr-only">{t('nav.menuTitle')}</SheetTitle>
-          <SheetDescription className="sr-only">{t('app.tagline')}</SheetDescription>
+          <SheetDescription className="sr-only">Agri Intelligence</SheetDescription>
           <div className="flex h-20 items-center px-5">
             <BrandMark />
           </div>

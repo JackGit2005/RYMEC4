@@ -13,7 +13,6 @@ import te from '@/locales/te.json'
 import ta from '@/locales/ta.json'
 import ml from '@/locales/ml.json'
 // Real responses captured from the backend running on SYNTHETIC demo data (see README → Testing).
-import hubChatFx from '@/test/fixtures/hub_chat.json'
 import hubCompareFx from '@/test/fixtures/hub_compare.json'
 import hubPricesFx from '@/test/fixtures/hub_prices.json'
 import hubSimulateFx from '@/test/fixtures/hub_simulate.json'
@@ -21,7 +20,7 @@ import hubCropsFx from '@/test/fixtures/hub_crops.json'
 import hubOverviewFx from '@/test/fixtures/hub_overview.json'
 import hubRegionsFx from '@/test/fixtures/hub_regions.json'
 import hubSignalsFx from '@/test/fixtures/hub_signals.json'
-import type { ChatResponse, CompareResult, CropList, Overview, PricesResult, Region, SignalsResult, SimulateResult } from '@/types/market'
+import type { CompareResult, CropList, Overview, PricesResult, Region, SignalsResult, SimulateResult } from '@/types/market'
 
 const LOCALES = { en, kn } as const
 
@@ -237,21 +236,6 @@ describe('market dashboard', () => {
     expect((await screen.findAllByText(en.signals.types[alerts[0].type])).length).toBeGreaterThan(0)
     expect(screen.getAllByText(en.signals.why).length).toBeGreaterThan(0)
     expect(api.overview).toHaveBeenCalled()
-  })
-})
-
-describe('Agri AI Assistant', () => {
-  it('opens, sends the question with context and shows a sourced answer', async () => {
-    const chat = vi.spyOn(api, 'chat').mockResolvedValue(hubChatFx as unknown as ChatResponse)
-    renderAt('/')
-    fireEvent.click(screen.getByRole('button', { name: en.assistant.open }))
-    const input = screen.getByLabelText(en.assistant.inputLabel)
-    fireEvent.change(input, { target: { value: 'tomato price in Kolar' } })
-    await act(async () => fireEvent.click(screen.getByRole('button', { name: en.assistant.send })))
-    expect(chat).toHaveBeenCalledWith(expect.objectContaining({ message: 'tomato price in Kolar', language: 'en' }))
-    expect(await screen.findByText(/Latest Tomato prices/)).toBeInTheDocument()
-    expect(screen.getByText(en.assistant.syntheticNote)).toBeInTheDocument()
-    expect(screen.getAllByText(new RegExp(en.assistant.sourceLabel)).length).toBeGreaterThan(0)
   })
 })
 

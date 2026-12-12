@@ -11,7 +11,5 @@ export const ILLUSTRATIONS = {
 
 export const BRAND = {
   mark: '/brand/logo-mark.svg',
-  full: '/brand/logo-full.svg',
-  fullOnDark: '/brand/logo-full-on-dark.svg',
   favicon: '/brand/favicon.svg',
 } as const

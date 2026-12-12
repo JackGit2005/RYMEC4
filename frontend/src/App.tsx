@@ -1,6 +1,5 @@
 import { lazy, Suspense, type ComponentType, type JSX, type LazyExoticComponent } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { AssistantWidget } from '@/components/assistant/AssistantWidget'
 import { LoadingState } from '@/components/common/StateViews'
 import { AppShell } from '@/components/layout/AppShell'
 import { HealthProvider } from '@/components/layout/HealthContext'
@@ -50,7 +49,6 @@ export function AppRoutes() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-      <AssistantWidget />
     </Suspense>
   )
 }

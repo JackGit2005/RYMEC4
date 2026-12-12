@@ -71,7 +71,6 @@ describe('translation files', () => {
       expect(new Set(labels).size, lang).toBe(NAV_ITEMS.length)
     }
     expect(kn.units.quintal).toBe('ಕ್ವಿಂಟಾಲ್')
-    expect(en.app.tagline).toBe('SMART AGRICULTURE. SMARTER DECISIONS.')
   })
 })
 

@@ -41,7 +41,7 @@ export function PrintReport({
       <header className="pr-head">
         <div className="pr-brand">
           <span className="pr-mark" />
-          AGRI INTELLIGENCE
+          Agri Intelligence
         </div>
         <div className="pr-meta">{today}</div>
       </header>

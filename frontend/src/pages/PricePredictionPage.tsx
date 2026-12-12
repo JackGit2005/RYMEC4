@@ -115,7 +115,7 @@ function Content({ version }: { version: number }) {
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
   const prefs = loadPreferences()
-  const [crop, setCrop] = useState<AnalyticsCropId>(prefs.crops[0] ?? 'tomato')
+  const [crop, setCrop] = useState<AnalyticsCropId>(prefs.crops.find((item): item is AnalyticsCropId => item === 'tomato' || item === 'onion') ?? 'tomato')
   const [market, setMarket] = useState<MarketId>('hubballi')
   const [horizon, setHorizon] = useState<number>(7)
   const fc = useApiQuery(() => api.forecast(crop, market, horizon), [crop, market, horizon, version])

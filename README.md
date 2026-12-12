@@ -108,8 +108,10 @@ It contains the database password: keep it in the backend environment only.
 
 ### Live Agmarknet prices (data.gov.in)
 
-1. Put your key in `backend/.env` (this file is in `.gitignore`; never commit it):
-   `DATA_GOV_IN_API_KEY=your-key`
+1. On Windows, double-click **`set-api-key.bat`** in the project folder: it asks for the key
+   (hidden), writes it into `backend/.env` and runs the connection check. Or edit `backend/.env`
+   yourself (this file is in `.gitignore`; never commit it): `DATA_GOV_IN_API_KEY=your-key`.
+   Restart `start-windows.bat` afterwards — the server reads `.env` only when it starts.
 2. Test the connection without saving anything:
    `cd backend` then `.venv\Scripts\python scripts\check_ogd.py` (Windows) or `python scripts/check_ogd.py`.
    It prints the real HTTP status, data.gov.in's own error message if there is one, the returned

@@ -274,7 +274,7 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
       </div>
       {error && <ApiErrorView error={error} onRetry={run} />}
       {result && (
-        <div className="mt-3 rounded-xl bg-white/70 p-3 text-sm">
+        <div className="mt-3 rounded-xl bg-white/70 p-3 text-sm text-slate-900">
           {result.explanation.best ? (
             <p>
               {t('mandi.net.best', { market: name(result.explanation.best) })}

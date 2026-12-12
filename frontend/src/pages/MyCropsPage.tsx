@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { findNavItem } from '@/config/navigation'
 import { Check, CheckCircle2, Lock, Save, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { CropIcon } from '@/components/common/CropIcon'
@@ -183,6 +185,7 @@ function TodayPrices({ crops, version, synthetic }: { crops: CropId[]; version: 
           )}
         </QueryView>
       )}
+      <p className="mt-3 text-sm text-muted-foreground">{t('produce.myCropsPricesNote')} <Link className="font-semibold text-primary underline underline-offset-4" to={findNavItem('marketPrices').path}>{t('produce.marketPricesLink')}</Link></p>
     </Section>
   )
 }

@@ -46,6 +46,12 @@ export function MandiPricesPage() {
     if (linkedMarket) setArea({ state_code: linkedState, district: linkedDistrict, market_key: linkedMarket })
   }, [linkedMarket, linkedState, linkedDistrict])
 
+  // "Prices on a date" can be linked too (?on=YYYY-MM-DD, used by the voice assistant).
+  const linkedOn = params.get('on')
+  useEffect(() => {
+    if (linkedOn && /^\d{4}-\d{2}-\d{2}$/.test(linkedOn)) setOn(linkedOn)
+  }, [linkedOn])
+
   const setCrop = (c: string | null) => {
     const next = new URLSearchParams(params)
     if (c) next.set('crop', c)

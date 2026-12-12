@@ -7,6 +7,7 @@ import { GlobalSearch } from '@/components/header/GlobalSearch'
 import { LocationSelector } from '@/components/header/LocationSelector'
 import { NotificationBell } from '@/components/header/NotificationBell'
 import { BrandMark } from './BrandMark'
+import { MobileMenuButton } from './MobileDrawer'
 
 /** Logo (small screens), search, location, language, notifications, settings. One interface for everyone. */
 export function Topbar() {
@@ -14,7 +15,8 @@ export function Topbar() {
   return (
     <header className="glass-dark sticky top-0 z-20 border-b print:hidden">
       <div className="flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-5 lg:h-16">
-        <div className="shrink-0 lg:hidden">
+        <MobileMenuButton />
+        <div className="shrink-0 md:hidden">
           <BrandMark compact />
         </div>
         <GlobalSearch className="hidden max-w-md flex-1 md:block" />

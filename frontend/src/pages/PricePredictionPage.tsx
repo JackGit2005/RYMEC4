@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/common/PageHeader'
 import { DetailsToggle } from '@/components/common/DetailsToggle'
@@ -17,6 +17,8 @@ export function PricePredictionPage() {
   const { showDetails } = useDetails()
   const ca = useCropArea()
   const { cropId, prices } = ca
+  const [params] = useSearchParams()
+  const market = params.get('market')
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +40,7 @@ export function PricePredictionPage() {
               )
             return (
               <>
-                <ForecastPanel key={cropId} cropId={cropId} rows={mandis} showAccuracy={showDetails} />
+                <ForecastPanel key={`${cropId}|${market ?? ''}`} cropId={cropId} rows={mandis} showAccuracy={showDetails} initialMarket={market} />
                 <HistoryPanel
                   cropId={cropId}
                   keys={mandis.slice(0, 3).map((m) => m.market_key)}

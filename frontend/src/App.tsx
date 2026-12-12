@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { LoadingState } from '@/components/common/StateViews'
 import { AppShell } from '@/components/layout/AppShell'
 import { HealthProvider } from '@/components/layout/HealthContext'
+import { SidebarProvider } from '@/components/layout/SidebarContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { LEGACY_REDIRECTS, NAV_ITEMS, type NavKey } from '@/config/navigation'
 import { DetailsProvider } from '@/context/DetailsContext'
@@ -28,6 +29,7 @@ const PAGES: Record<NavKey, ComponentType> = {
   simulation: page(() => import('@/pages/SimulationPage'), 'SimulationPage'),
   reports: page(() => import('@/pages/ReportsPage'), 'ReportsPage'),
   settings: page(() => import('@/pages/SettingsPage'), 'SettingsPage'),
+  help: page(() => import('@/pages/HelpPage'), 'HelpPage'),
 }
 
 export function AppRoutes() {
@@ -58,7 +60,9 @@ export function Providers({ children }: { children: JSX.Element }) {
     <TooltipProvider>
       <DetailsProvider>
         <HealthProvider>
-          <MarketProvider>{children}</MarketProvider>
+          <MarketProvider>
+            <SidebarProvider>{children}</SidebarProvider>
+          </MarketProvider>
         </HealthProvider>
       </DetailsProvider>
     </TooltipProvider>

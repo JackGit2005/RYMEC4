@@ -2,8 +2,11 @@ import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LoadingState } from '@/components/common/StateViews'
+import { VoiceAssistant } from '@/components/assistant/VoiceAssistant'
 import { MobileBottomNav } from './MobileBottomNav'
 import { Sidebar } from './Sidebar'
+import { useSidebar } from './SidebarContext'
+import { cn } from '@/lib/utils'
 import { Topbar } from './Topbar'
 
 /**
@@ -12,6 +15,7 @@ import { Topbar } from './Topbar'
  */
 export function AppShell() {
   const { t } = useTranslation()
+  const { collapsed } = useSidebar()
   return (
     <div className="relative min-h-svh">
       <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-white print:hidden">
@@ -24,15 +28,16 @@ export function AppShell() {
         {t('app.skipToContent')}
       </a>
       <Sidebar />
-      <div className="lg:pl-68 print:pl-0">
+      <div className={cn('transition-[padding] duration-200 ease-out md:pl-20 print:pl-0', !collapsed && 'lg:pl-68')}>
         <Topbar />
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:py-8">
+        <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 md:pb-10 lg:py-8">
           <Suspense fallback={<LoadingState />}>
             <Outlet />
           </Suspense>
         </main>
       </div>
       <MobileBottomNav />
+      <VoiceAssistant />
     </div>
   )
 }

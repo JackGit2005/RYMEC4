@@ -114,12 +114,25 @@ export function HistoryPanel({
   )
 }
 
-export function ForecastPanel({ cropId, rows, showAccuracy, horizon = 7 }: { cropId: string; rows: PriceRow[]; showAccuracy?: boolean; horizon?: number }) {
+export function ForecastPanel({
+  cropId,
+  rows,
+  showAccuracy,
+  horizon = 7,
+  initialMarket,
+}: {
+  cropId: string
+  rows: PriceRow[]
+  showAccuracy?: boolean
+  horizon?: number
+  /** Mandi to show first (e.g. ?market= set by the voice assistant); ignored if it has no rows. */
+  initialMarket?: string | null
+}) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const { dataVersion } = useMarket()
   const options = useMemo(() => [...new Map(rows.map((r) => [r.market_key, r])).values()], [rows])
-  const [key, setKey] = useState(options[0]?.market_key ?? '')
+  const [key, setKey] = useState(initialMarket ?? options[0]?.market_key ?? '')
   const active = options.some((o) => o.market_key === key) ? key : (options[0]?.market_key ?? '')
   const q = useApiQuery(active ? () => api.marketForecast(cropId, active, horizon) : null, [cropId, active, horizon, dataVersion])
   if (!options.length) return null

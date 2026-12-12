@@ -142,4 +142,12 @@ export const api = {
   chat: async (body: { message: string; language: string; history: ChatTurn[]; context: ChatContext }) =>
     (await apiClient.post<ChatResponse>('/assistant/chat', body)).data,
 
+  // ---- AgriSense Voice Assistant (the ElevenLabs key never reaches the browser) ----
+  voiceConfig: () => get<{ voice_configured: boolean; connection_type: 'webrtc'; languages: string[] }>('/voice/config'),
+  voiceSession: async () =>
+    (await apiClient.post<{ conversation_token: string; connection_type: 'webrtc' }>('/voice/session')).data,
+  /** Read-only data tool used by the voice agent; returns the server's JSON (ok: false for expected problems). */
+  assistantTool: async (name: string, params: Record<string, unknown>) =>
+    (await apiClient.post<Record<string, unknown>>(`/assistant/tools/${encodeURIComponent(name)}`, params, { timeout: 60_000 })).data,
+
 }

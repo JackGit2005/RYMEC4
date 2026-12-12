@@ -22,7 +22,7 @@ import hubRegionsFx from '@/test/fixtures/hub_regions.json'
 import hubSignalsFx from '@/test/fixtures/hub_signals.json'
 import type { CompareResult, CropList, Overview, PricesResult, Region, SignalsResult, SimulateResult } from '@/types/market'
 
-const LOCALES = { en, kn } as const
+const LOCALES = { en, kn, hi } as const
 
 const healthy = {
   status: 'ok' as const,
@@ -80,14 +80,49 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks())
 
 describe('navigation', () => {
-  it('lists all 11 sections with working links', async () => {
+  it('lists all 12 sections with working links', async () => {
     renderAt('/')
     const nav = screen.getAllByRole('navigation', { name: en.nav.groups.main })[0]
-    expect(NAV_ITEMS).toHaveLength(11)
+    expect(NAV_ITEMS).toHaveLength(12)
     for (const item of NAV_ITEMS) {
       expect(within(nav).getByRole('link', { name: en.nav.items[item.key].label })).toHaveAttribute('href', item.path)
     }
     expect(await screen.findAllByText(en.status.apiOnline)).not.toHaveLength(0)
+  })
+
+  it('groups the menu into main, farming, information and settings', () => {
+    renderAt('/')
+    const nav = screen.getAllByRole('navigation', { name: en.nav.groups.main })[0]
+    for (const g of ['main', 'farming', 'info', 'settings'] as const) {
+      expect(within(nav).getByRole('group', { name: en.nav.groups[g] })).toBeInTheDocument()
+    }
+  })
+
+  it('collapses the desktop sidebar to icons and remembers it', async () => {
+    renderAt('/')
+    const btn = screen.getByRole('button', { name: en.nav.collapse })
+    expect(btn).toHaveAttribute('aria-expanded', 'true')
+    await act(async () => btn.click())
+    expect(screen.getByRole('button', { name: en.nav.expand })).toHaveAttribute('aria-expanded', 'false')
+    expect(window.localStorage.getItem('agri-intelligence.sidebar-collapsed')).toBe('1')
+    await act(async () => screen.getByRole('button', { name: en.nav.expand }).click())
+  })
+
+  it('mobile menu button opens the drawer and a choice closes it', async () => {
+    renderAt('/')
+    await act(async () => screen.getAllByRole('button', { name: en.nav.openMenu })[0].click())
+    const dialog = await screen.findByRole('dialog')
+    await act(async () => within(dialog).getByRole('link', { name: en.nav.items.help.label }).click())
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: en.nav.items.help.label })).toBeInTheDocument()
+  })
+
+  it('menu labels follow the language', async () => {
+    await act(() => i18n.changeLanguage('hi'))
+    renderAt('/')
+    const nav = screen.getAllByRole('navigation', { name: LOCALES.hi.nav.groups.main })[0]
+    expect(within(nav).getByRole('link', { name: LOCALES.hi.nav.items.help.label })).toHaveAttribute('href', '/help')
+    await act(() => i18n.changeLanguage('en'))
   })
 
   it('has no Farmer / Advanced mode switch any more', () => {

@@ -65,6 +65,15 @@ class Settings(BaseSettings):
     # Per-client request limits (per minute) for the chatbot and manual refresh endpoints.
     chat_rate_limit_per_minute: int = Field(default=20, ge=1, le=600)
 
+    # ---- ElevenLabs voice assistant (optional). The API key stays on the server; the browser only
+    # receives a short-lived conversation token from /voice/session.
+    elevenlabs_api_key: SecretStr | None = None
+    elevenlabs_agent_id: str = Field(default="", max_length=80)
+    elevenlabs_base_url: str = "https://api.elevenlabs.io"
+    elevenlabs_timeout_seconds: float = Field(default=15, ge=2, le=60)
+    voice_session_rate_limit_per_minute: int = Field(default=6, ge=1, le=120)
+    assistant_tool_rate_limit_per_minute: int = Field(default=60, ge=1, le=1200)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
@@ -83,7 +92,7 @@ class Settings(BaseSettings):
                     v = "postgresql+psycopg://" + v[len(prefix) :]
         return v
 
-    @field_validator("data_gov_in_api_key", "ai_api_key", mode="before")
+    @field_validator("data_gov_in_api_key", "ai_api_key", "elevenlabs_api_key", mode="before")
     @classmethod
     def _empty_secret_is_none(cls, v: object) -> object:
         return None if isinstance(v, str) and not v.strip() else v
@@ -95,6 +104,10 @@ class Settings(BaseSettings):
     @property
     def ai_configured(self) -> bool:
         return self.ai_provider != "none" and self.ai_api_key is not None and bool(self.ai_model)
+
+    @property
+    def voice_configured(self) -> bool:
+        return self.elevenlabs_api_key is not None and bool(self.elevenlabs_agent_id.strip())
 
     @property
     def database_kind(self) -> str:

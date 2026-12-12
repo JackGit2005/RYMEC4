@@ -1,22 +1,25 @@
-# Secrets and local environment
+# Secrets — never commit real env files
 .env
 .env.*
 !.env.example
+frontend/.env.local
 
-# JavaScript dependencies and build output
-node_modules/
-dist/
-coverage/
-
-# Python environments and generated artifacts
-.venv/
-venv/
+# Python
 __pycache__/
 *.py[cod]
+.venv/
 .pytest_cache/
+.ruff_cache/
 
-# Local database and downloaded/raw data
-*.sqlite
-*.sqlite3
-*.db
-data/raw/
+# Node / Vite
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Local data store (SQLite)
+backend/data/

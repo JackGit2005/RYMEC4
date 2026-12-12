@@ -16,6 +16,8 @@ class Crop:
     aliases: tuple[str, ...]
     # Days a harvested lot can wait before losing quality — used for wastage-risk rules (configurable).
     default_shelf_life_days: int
+    category: str = "vegetable"
+    market_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -31,8 +33,55 @@ class Location:
 
 
 CROPS: tuple[Crop, ...] = (
-    Crop("tomato", "Tomato", ("tomato", "tomatoes", "tamatar", "tomato hybrid", "tomato local"), 7),
-    Crop("onion", "Onion", ("onion", "onions", "big onion", "onion red", "red onion", "pyaz"), 60),
+    # Vegetables — market_name matches the Agmarknet commodity spelling used by the live feed.
+    Crop("tomato", "Tomato", ("tomatoes", "tamatar", "tomato hybrid", "tomato local"), 7, "vegetable", "Tomato"),
+    Crop("onion", "Onion", ("onions", "big onion", "onion red", "red onion", "pyaz"), 60, "vegetable", "Onion"),
+    Crop("potato", "Potato", ("potatoes", "aloo"), 60, "vegetable", "Potato"),
+    Crop("brinjal", "Brinjal", ("eggplant", "aubergine", "baingan", "vankaya", "badane kai"), 4, "vegetable", "Brinjal"),
+    Crop("cabbage", "Cabbage", ("band gobi",), 14, "vegetable", "Cabbage"),
+    Crop("cauliflower", "Cauliflower", ("gobi",), 7, "vegetable", "Cauliflower"),
+    Crop("carrot", "Carrot", ("carrots", "gajar"), 21, "vegetable", "Carrot"),
+    Crop("beans", "Beans", ("green beans", "french beans", "haricot beans"), 5, "vegetable", "Beans"),
+    Crop("capsicum", "Capsicum", ("bell pepper", "sweet pepper", "shimla mirch"), 10, "vegetable", "Capsicum"),
+    Crop("green_chilli", "Green Chilli", ("green chili", "chilli", "chili", "hari mirch"), 10, "vegetable", "Green Chilli"),
+    Crop("ladies_finger", "Ladies Finger", ("lady finger", "bhindi", "okra", "bendekai"), 4, "vegetable", "Ladies Finger"),
+    Crop("cucumber", "Cucumber", ("cucumbers", "kheera", "vellari"), 10, "vegetable", "Cucumbar(Kheera)"),
+    Crop("bitter_gourd", "Bitter gourd", ("bitter melon", "karela", "hagalkai"), 5, "vegetable", "Bitter gourd"),
+    Crop("bottle_gourd", "Bottle gourd", ("calabash", "lauki", "sorekayi"), 8, "vegetable", "Bottle gourd"),
+    Crop("ridge_gourd", "Ridge gourd", ("ridgeguard", "tori", "beerakaya", "heerekai"), 5, "vegetable", "Ridgeguard(Tori)"),
+    Crop("pumpkin", "Pumpkin", ("pumpkins", "kaddu", "kumbalakai"), 60, "vegetable", "Pumpkin"),
+    Crop("beetroot", "Beetroot", ("beet",), 21, "vegetable", "Beetroot"),
+    Crop("radish", "Radish", ("raddish", "mooli", "mullangi"), 7, "vegetable", "Raddish"),
+    Crop("drumstick", "Drumstick", ("moringa", "murungakkai", "nuggekai"), 4, "vegetable", "Drumstick"),
+    Crop("spinach", "Spinach", ("palak",), 2, "vegetable", "Spinach"),
+    Crop("peas_wet", "Peas (Wet)", ("green peas", "fresh peas", "matar"), 5, "vegetable", "Peas Wet"),
+    Crop("sweet_potato", "Sweet Potato", ("sweet potatoes", "shakarkandi"), 60, "vegetable", "Sweet Potato"),
+    Crop("cluster_beans", "Cluster beans", ("cluster bean", "guar", "gawar"), 5, "vegetable", "Cluster beans"),
+    Crop("snake_gourd", "Snake gourd", ("snakeguard", "podalangai", "padavalkayi"), 5, "vegetable", "Snakeguard"),
+    Crop("ash_gourd", "Ash gourd", ("ashgourd", "winter melon", "white pumpkin", "kumblangai"), 90, "vegetable", "Ashgourd"),
+    Crop("amaranthus", "Amaranthus", ("amaranth", "chaulai", "keerai"), 2, "vegetable", "Amaranthus"),
+    Crop("garlic", "Garlic", ("lasun", "bellulli"), 120, "vegetable", "Garlic"),
+    Crop("ginger", "Ginger", ("adrak", "shunti"), 30, "vegetable", "Ginger (Green)"),
+    Crop("turnip", "Turnip", ("shalgam",), 14, "vegetable", "Turnip"),
+    # Fruits.
+    Crop("banana", "Banana", ("bananas", "kele",), 5, "fruit", "Banana"),
+    Crop("mango", "Mango", ("mangoes", "aam",), 7, "fruit", "Mango"),
+    Crop("papaya", "Papaya", ("pawpaw",), 5, "fruit", "Papaya"),
+    Crop("orange", "Orange", ("oranges", "santra",), 21, "fruit", "Orange"),
+    Crop("apple", "Apple", ("apples", "seb",), 60, "fruit", "Apple"),
+    Crop("grapes", "Grapes", ("grape", "angoor",), 7, "fruit", "Grapes"),
+    Crop("pomegranate", "Pomegranate", ("anar",), 21, "fruit", "Pomegranate"),
+    Crop("guava", "Guava", ("peru",), 5, "fruit", "Guava"),
+    Crop("pineapple", "Pineapple", ("ananas",), 7, "fruit", "Pineapple"),
+    Crop("watermelon", "Watermelon", ("water melon", "tarbooj"), 10, "fruit", "Water Melon"),
+    Crop("lemon", "Lemon", ("nimbu",), 30, "fruit", "Lemon"),
+    Crop("lime", "Lime", ("kagzi lime",), 30, "fruit", "Lime"),
+    Crop("chikoo", "Chikoo (Sapota)", ("sapota", "chikoo", "safeda"), 5, "fruit", "Chikoos(Sapota)"),
+    Crop("jackfruit", "Jackfruit", ("jack fruit", "halasu"), 5, "fruit", "Jack Fruit"),
+    Crop("coconut", "Coconut", ("nariyal",), 60, "fruit", "Coconut"),
+    Crop("tender_coconut", "Tender Coconut", ("young coconut", "elaneer"), 10, "fruit", "Tender Coconut"),
+    Crop("sweet_lime", "Sweet Lime (Mosambi)", ("sweet lime", "mosambi", "mousambi"), 21, "fruit", "Mousambi(Sweet Lime)"),
+    Crop("amla", "Amla", ("gooseberry", "indian gooseberry", "nellikai"), 14, "fruit", "Amla(Nelli Kai)"),
 )
 
 LOCATIONS: tuple[Location, ...] = (

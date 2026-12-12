@@ -105,6 +105,7 @@ export function ProduceMarketBoard() {
           )}
         </QueryView>
       </div>
+      <p className="mt-4 text-sm text-muted-foreground">{t('produce.analyticsNote')}</p>
     </Section>
   )
 }

@@ -205,7 +205,7 @@ def generate_synthetic(days: int = 540, end: date | None = None, seed: int = 202
     doy = dates.day_of_year.to_numpy()
     dow = dates.day_of_week.to_numpy()
     rows = []
-    for crop in CROP_IDS:
+    for crop in ("tomato", "onion"):
         season = np.cos(2 * np.pi * (doy - _SEASON_PEAK_DOY[crop]) / 365.25)
         common_shock = np.zeros(days)
         for t in range(1, days):

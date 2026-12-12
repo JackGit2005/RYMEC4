@@ -52,11 +52,9 @@ echo.
 echo === Frontend setup ===
 if not exist "frontend\.env.local" copy "frontend\.env.example" "frontend\.env.local" >nul
 pushd frontend
-if not exist "node_modules" (
-  echo Installing npm packages - this takes a minute the first time...
-  call npm install
-  if errorlevel 1 ( popd & goto :fail )
-)
+echo Installing / updating npm packages - this takes a minute the first time...
+call npm install --no-audit --no-fund
+if errorlevel 1 ( popd & goto :fail )
 popd
 
 echo.

@@ -10,7 +10,7 @@ node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a
 backend/.venv/bin/python -m pip install -q -r backend/requirements.txt
 [ -f backend/.env ] || cp backend/.env.example backend/.env
 [ -f frontend/.env.local ] || cp frontend/.env.example frontend/.env.local
-[ -d frontend/node_modules ] || (cd frontend && npm install)
+(cd frontend && npm install --no-audit --no-fund)
 (cd backend && .venv/bin/python -m uvicorn app.main:app --reload --port 8000) &
 API_PID=$!
 trap 'kill $API_PID 2>/dev/null' EXIT

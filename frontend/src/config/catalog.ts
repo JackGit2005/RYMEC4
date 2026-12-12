@@ -11,8 +11,8 @@ export const CROP_IDS = [
   'lemon','lime','chikoo','jackfruit','coconut','tender_coconut','sweet_lime','amla',
 ] as const
 
-/** These two crops currently have the bundled demo history and validated forecasting workflow. */
-export const ANALYTICS_CROP_IDS = ['tomato', 'onion'] as const
+/** Any catalog crop can use analytics once the active dataset contains enough verified history. */
+export const ANALYTICS_CROP_IDS = CROP_IDS
 
 export const VEGETABLE_IDS = [
   'tomato','onion','potato','brinjal','cabbage','cauliflower','carrot','beans','capsicum',
@@ -32,7 +32,7 @@ export const LOCATION_IDS = [
 ] as const
 
 export type CropId = (typeof CROP_IDS)[number]
-export type AnalyticsCropId = (typeof ANALYTICS_CROP_IDS)[number]
+export type AnalyticsCropId = CropId
 export type MarketId = (typeof MARKET_IDS)[number]
 export type LocationId = (typeof LOCATION_IDS)[number]
 

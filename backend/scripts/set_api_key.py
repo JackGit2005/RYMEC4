@@ -2,11 +2,14 @@
 
     python scripts/set_api_key.py
 
-The key is typed without being shown on screen and is written only to backend/.env,
-which Git ignores. Any existing DATA_GOV_IN_API_KEY line is replaced (not duplicated).
+Pasting into a Windows Command Prompt often fails (Ctrl+V does nothing at a Python
+prompt), so the key is read from the clipboard first: copy it on data.gov.in, then
+press Enter. If the clipboard holds no key, it can be typed or right-click pasted.
+The key is written only to backend/.env, which Git ignores; only its first and last four
+characters are printed. Any existing DATA_GOV_IN_API_KEY line is replaced.
 """
 
-import getpass
+import os
 import re
 import subprocess
 import sys
@@ -40,14 +43,67 @@ def save_key(key: str, env: Path = ENV) -> None:
     env.write_text(text, encoding="utf-8")
 
 
+KEY = re.compile(r"[A-Za-z0-9]{20,100}")
+
+
+def extract_key(text: str | None) -> str | None:
+    """Return the API key found in pasted text, or None.
+
+    Accepts the bare key (with stray spaces, quotes or line breaks) or a whole
+    data.gov.in sample URL / line containing ``api-key=<key>``.
+    """
+    if not text:
+        return None
+    m = re.search(r"api[-_ ]?key\s*[=:]\s*[\"']?([A-Za-z0-9]+)", text, re.IGNORECASE)
+    candidate = m.group(1) if m else re.sub(r"[\s\"']", "", text)
+    return candidate if KEY.fullmatch(candidate) else None
+
+
+def read_clipboard() -> str | None:
+    """Clipboard text on Windows (via PowerShell); None elsewhere or on failure."""
+    if os.name != "nt":
+        return None
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", "Get-Clipboard -Raw"],
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def masked(key: str) -> str:
+    return f"{key[:4]}{'*' * 8}{key[-4:]} ({len(key)} characters)"
+
+
+def ask_key() -> str | None:
+    print("1. On data.gov.in (My Account), select your API key and press Ctrl+C to copy it.")
+    print("2. Come back to this window and press Enter.")
+    input()
+    key = extract_key(read_clipboard())
+    if key:
+        print(f"Key found in the clipboard: {masked(key)}")
+        if input("Save this key? [Y/n] ").strip().lower() in ("", "y", "yes"):
+            return key
+    else:
+        print("No API key found in the clipboard.")
+    print("\nType the key here, or RIGHT-CLICK in this window to paste it, then press Enter:")
+    return extract_key(input("API key: "))
+
+
 def main() -> int:
-    print("Paste your data.gov.in API key and press Enter (it will not be shown):")
-    key = getpass.getpass("API key: ").strip().strip('"').strip("'")
-    if not re.fullmatch(r"[A-Za-z0-9]{20,100}", key):
-        print("That does not look like a data.gov.in key (letters and digits only). Nothing was changed.")
+    if len(sys.argv) > 1:
+        key = extract_key(sys.argv[1])
+    else:
+        key = ask_key()
+    if not key:
+        print("That does not look like a data.gov.in key (20-100 letters and digits). Nothing was changed.")
         return 2
     save_key(key)
-    print(f"Saved to {ENV} (ends ...{key[-4:]}).")
+    print(f"Saved to {ENV}: {masked(key)}.")
     stray = BACKEND / ".env.txt"
     if stray.exists():
         print(f"Note: {stray} exists — Notepad may have saved your earlier edit there. It is not used.")

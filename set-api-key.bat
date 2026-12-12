@@ -6,7 +6,7 @@ if not exist "backend\.venv\Scripts\python.exe" (
   pause
   exit /b 1
 )
-"backend\.venv\Scripts\python.exe" backend\scripts\set_api_key.py
+"backend\.venv\Scripts\python.exe" backend\scripts\set_api_key.py %*
 echo.
 echo If the result above says CONNECTED, close the two AGRI INTELLIGENCE windows
 echo and run start-windows.bat again, then press "Refresh now" on Data Sources.

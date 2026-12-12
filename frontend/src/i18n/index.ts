@@ -2,6 +2,7 @@ import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import en from '@/locales/en.json'
 import kn from '@/locales/kn.json'
+import { produceLabels, produceUi } from '@/locales/produce'
 
 /**
  * Central i18n setup. All UI text lives in src/locales/{en,kn}.json — components
@@ -13,8 +14,8 @@ export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 export const LANGUAGE_STORAGE_KEY = 'agri-intelligence.language'
 
 export const resources = {
-  en: { translation: en },
-  kn: { translation: kn },
+  en: { translation: { ...en, crops: produceLabels.en, produce: produceUi.en } },
+  kn: { translation: { ...kn, crops: produceLabels.kn, produce: produceUi.kn } },
 } as const
 
 export function isLanguage(value: unknown): value is Language {

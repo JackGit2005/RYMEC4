@@ -19,12 +19,12 @@ export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: Lang
   const current = (isLanguage(i18n.language) ? i18n.language : 'en') as Language
   return (
     <label className={cn('relative inline-flex items-center', className)}>
-      <span className="sr-only">{t('language.switcherLabel')}</span>
       <Languages
         className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-white/80' : 'text-muted-foreground')}
         aria-hidden
       />
       <select
+        aria-label={t('language.switcherLabel')}
         value={current}
         onChange={(e) => isLanguage(e.target.value) && void setLanguage(e.target.value)}
         className={cn(

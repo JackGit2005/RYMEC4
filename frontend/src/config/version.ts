@@ -1,2 +1,2 @@
 /** Shown in the sidebar so users can confirm which copy of the app they are running. */
-export const APP_VERSION = '2.0.0'
+export const APP_VERSION = '2.0.1'

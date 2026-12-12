@@ -1,660 +1,823 @@
 {
   "app": {
     "name": "AGRI INTELLIGENCE",
-    "tagline": "SMART AGRICULTURE. SMARTER DECISIONS.",
-    "skipToContent": "Skip to main content",
-    "logoAlt": "AGRI INTELLIGENCE logo"
+    "tagline": "स्मार्ट शेती. अधिक हुशार निर्णय.",
+    "skipToContent": "मुख्य मजकुराकडे जा",
+    "logoAlt": "AGRI INTELLIGENCE लोगो"
   },
   "language": {
-    "label": "Language",
-    "switcherLabel": "Choose language",
+    "label": "भाषा",
+    "switcherLabel": "भाषा निवडा",
     "en": "English",
     "kn": "ಕನ್ನಡ"
   },
-  "mode": {
-    "label": "View",
-    "switcherLabel": "Choose view",
-    "farmer": "Farmer",
-    "advanced": "Advanced",
-    "farmerHint": "Simple language and the most important results.",
-    "advancedHint": "Adds charts, model accuracy, rules and technical details."
-  },
   "nav": {
     "groups": {
-      "main": "Farmer menu",
-      "tools": "Planning & data"
+      "main": "मंडी बाजार (भारत)",
+      "workspace": "नियोजन आणि अहवाल",
+      "tools": "डेटा आणि सेटिंग्ज"
     },
-    "openMenu": "Open menu",
-    "menuTitle": "Menu",
-    "more": "More",
+    "openMenu": "मेनू उघडा",
+    "menuTitle": "मेनू",
+    "more": "अधिक",
     "items": {
-      "home": { "label": "Home", "technical": "Dashboard", "description": "Today's market situation and the quickest way to find the best market." },
-      "myCrops": { "label": "My Crops", "technical": "Farmer preferences", "description": "Save the crops you grow, your usual quantity and your location." },
-      "marketPrices": { "label": "Market Prices", "technical": "Market intelligence", "description": "Recorded prices and crop arrivals in each market." },
-      "pricePrediction": { "label": "Price Prediction", "technical": "Price forecasting", "description": "Expected prices for the coming days, with how accurate the method has been." },
-      "bestMarket": { "label": "Best Market", "technical": "Net-revenue recommendation", "description": "Where you keep the most money after transport costs." },
-      "supplyDemand": { "label": "Supply & Demand", "technical": "Supply-demand intelligence", "description": "Which markets have too many or too few crops arriving." },
-      "simulation": { "label": "What-if", "technical": "What-if simulation", "description": "See what happens to prices and the best market if arrivals, demand or costs change." },
-      "alerts": { "label": "Alerts", "technical": "Alerts & notifications", "description": "Warnings about price falls, wastage and shortages, with the reason for each." },
-      "reports": { "label": "Reports", "technical": "Reports", "description": "A printable market report you can save as PDF or download as CSV." },
-      "dataManagement": { "label": "Data Management", "technical": "Historical data ingestion", "description": "Upload market CSV files, check them, and manage datasets." },
-      "advanced": { "label": "Advanced Analytics", "technical": "Advanced analytics", "description": "Volatility, seasonality, price-arrival relationship, model comparison and the market map." },
-      "settings": { "label": "Settings", "technical": "Settings & assumptions", "description": "Language, view, transport costs, storage, demand and alert rules." }
-    }
-  },
-  "units": {
-    "currency": "Indian Rupee (₹)",
-    "perQuintal": "₹ / quintal",
-    "perQuintalShort": "per quintal",
-    "quintal": "Quintal",
-    "quintals": "quintals",
-    "qtl": "qtl",
-    "qtlPerDay": "qtl/day",
-    "km": "km",
-    "days": "days",
-    "quintalExplained": "1 quintal = 100 kg"
-  },
-  "crops": { "tomato": "Tomato", "onion": "Onion" },
-  "markets": { "hubballi": "Hubballi", "bengaluru": "Bengaluru", "belagavi": "Belagavi" },
-  "locations": {
-    "hubballi": "Hubballi",
-    "bengaluru": "Bengaluru",
-    "belagavi": "Belagavi",
-    "dharwad": "Dharwad",
-    "haveri": "Haveri",
-    "gadag": "Gadag",
-    "davanagere": "Davanagere",
-    "tumakuru": "Tumakuru",
-    "kolar": "Kolar",
-    "chikkaballapur": "Chikkaballapur"
-  },
-  "status": {
-    "apiChecking": "Checking server…",
-    "apiOnline": "Server online",
-    "apiOffline": "Server offline",
-    "apiDegraded": "Server has problems"
-  },
-  "dataSource": {
-    "label": "Data used",
-    "observed": "Observed market records",
-    "synthetic": "SYNTHETIC DEMO DATA",
-    "syntheticWarning": "Generated for demonstration — these are not real market prices.",
-    "range": "{{from}} to {{to}}",
-    "noneTitle": "No market data yet",
-    "noneText": "Upload a CSV of market records, or load the clearly-labelled demo data, to start.",
-    "goToData": "Go to Data Management",
-    "loadDemo": "Load demo data",
-    "loadingDemo": "Creating demo data…"
-  },
-  "pickers": {
-    "crop": "Crop",
-    "market": "Market",
-    "location": "Your location",
-    "horizon": "Days ahead",
-    "period": "Period",
-    "lastDays": "Last {{count}} days"
-  },
-  "home": {
-    "hero": {
-      "greeting": "Welcome, Farmer!",
-      "subtitle": "Find the best market for your crops.",
-      "helper": "Tell us what you want to sell. We compare markets after transport costs, not just by price."
-    },
-    "prices": {
-      "title": "Today's market prices",
-      "subtitle": "Latest recorded price in each market",
-      "viewAll": "All prices"
-    },
-    "best": {
-      "title": "Best selling market",
-      "subtitle": "Where can you earn more after transport costs?",
-      "empty": "Fill in the form above to compare markets.",
-      "lastSearch": "Your last search",
-      "view": "View result"
-    },
-    "trend": {
-      "title": "Expected price in 7 days",
-      "subtitle": "Prediction from past market prices",
-      "viewAll": "See prediction"
-    },
-    "alerts": {
-      "title": "Market alerts",
-      "subtitle": "Too many or too few crops in a market",
-      "none": "No warnings right now.",
-      "viewAll": "All alerts"
-    }
-  },
-  "sellForm": {
-    "title": "What do you want to sell?",
-    "crop": "Your crop",
-    "cropPlaceholder": "Choose your crop",
-    "quantity": "Quantity to sell",
-    "quantityHint": "In quintals (1 quintal = 100 kg)",
-    "quantityPlaceholder": "For example 20",
-    "market": "Where are you now?",
-    "marketPlaceholder": "Choose your town",
-    "when": "When will you sell?",
-    "today": "Today (latest recorded price)",
-    "inDays_one": "In {{count}} day (predicted price)",
-    "inDays_other": "In {{count}} days (predicted price)",
-    "submit": "Find Best Market"
-  },
-  "validation": {
-    "cropRequired": "Please choose a crop.",
-    "quantityRequired": "Please enter how many quintals you want to sell.",
-    "quantityNumber": "Please enter a number, for example 20.",
-    "quantityPositive": "Quantity must be more than 0.",
-    "quantityTooLarge": "This looks too large. Please check (maximum {{max}} quintals).",
-    "marketRequired": "Please choose where you are.",
-    "atLeastOneCrop": "Please choose at least one crop.",
-    "fileRequired": "Please choose a CSV file.",
-    "nameRequired": "Please give the dataset a name.",
-    "sourceRequired": "Please say where this data came from (at least 3 characters).",
-    "numberRange": "Enter a number between {{min}} and {{max}}.",
-    "fixErrors": "Please correct the highlighted fields."
-  },
-  "assistant": {
-    "title": "Your Farm Intelligence Assistant",
-    "subtitle": "Simple advice from the market data",
-    "noData": "I will give tips about your crops and markets once market data is available.",
-    "tipsTitle": "Good selling habits",
-    "tips": [
-      "Compare markets after transport costs — the highest price is not always the best deal.",
-      "Check transportation costs before you load your crop.",
-      "When more crops arrive than buyers need, prices often fall."
-    ],
-    "insightsTitle": "What the data says now",
-    "insight": {
-      "surplus": "Too much {{crop}} is arriving in {{market}}. Prices there may fall.",
-      "shortage": "Less {{crop}} than usual is arriving in {{market}}. It may be a good market to sell in.",
-      "rising": "{{crop}} in {{market}} is predicted to rise about {{pct}} in 7 days.",
-      "falling": "{{crop}} in {{market}} is predicted to fall about {{pct}} in 7 days.",
-      "calm": "{{crop}} markets look balanced right now."
-    },
-    "disclaimer": "These tips are calculated by this app from the dataset shown above — not by a chatbot or external AI."
-  },
-  "priceCard": {
-    "latestPrice": "Latest price",
-    "observedOn": "Recorded on {{date}}",
-    "up": "Price increased",
-    "down": "Price decreased",
-    "flat": "No significant change",
-    "noTrend": "Not enough history to show a change",
-    "change": "{{percent}} since previous record",
-    "arrivals": "Arrivals: {{qty}} qtl",
-    "filled": "Filled value"
-  },
-  "myCrops": {
-    "chooseTitle": "Which crops do you grow?",
-    "chooseHint": "Tap to select. You can choose more than one.",
-    "usualQuantity": "Usual selling quantity",
-    "usualQuantityHint": "Optional. In quintals.",
-    "homeMarket": "Where is your farm?",
-    "homeMarketHint": "Optional. Used to estimate transport costs.",
-    "save": "Save my crops",
-    "saved": "Saved! Your crops will be filled in automatically.",
-    "storedNote": "Saved only on this device. Nothing is sent to the server.",
-    "selected": "Selected",
-    "todayTitle": "Your crops today",
-    "todayEmpty": "Choose your crops above to see their prices here."
-  },
-  "marketPrices": {
-    "latestTitle": "Latest recorded prices",
-    "historyTitle": "Price history",
-    "historySubtitle": "Recorded modal price in each market (₹ per quintal)",
-    "arrivalsTitle": "Crop arrivals",
-    "arrivalsSubtitle": "Quintals arriving in each market per day",
-    "tableTitle": "Latest records",
-    "table": {
-      "market": "Market",
-      "date": "Date",
-      "price": "Modal price",
-      "range": "Min – Max",
-      "arrival": "Arrivals (qtl)",
-      "change": "Change",
-      "avg7": "7-day average"
-    }
-  },
-  "prediction": {
-    "chartTitle": "Recorded and predicted price",
-    "chart": {
-      "history": "Recorded price",
-      "forecast": "Predicted price",
-      "range": "Likely range (80%)",
-      "lastRecord": "Last record"
-    },
-    "summary": {
-      "expected": "Expected price on {{date}}",
-      "range": "Likely between {{low}} and {{high}}",
-      "change": "compared with the last recorded price ({{price}})"
-    },
-    "how": {
-      "title": "How was this prediction made?",
-      "data": "We used {{days}} days of recorded prices for {{crop}} in {{market}}.",
-      "tested": "We tested {{count}} methods by predicting past dates they had not seen, then checked the real prices.",
-      "chose": "The most accurate method was used: {{model}}.",
-      "beat": "It was {{pct}} more accurate than simply repeating the last price.",
-      "notBeat": "No method beat simply repeating the last price, so that is what we show."
-    },
-    "accuracy": {
-      "title": "Accuracy on past dates",
-      "testedOn": "Tested on {{points}} held-out days ({{windows}} periods of {{horizon}} days, {{from}} to {{to}}). Lower error is better.",
-      "model": "Method",
-      "mae": "MAE (₹)",
-      "rmse": "RMSE (₹)",
-      "mape": "Avg. % error",
-      "vsBaseline": "vs baseline",
-      "baseline": "Baseline",
-      "used": "Used",
-      "unavailable": "Could not be computed",
-      "maeHelp": "MAE: average size of the error in ₹ per quintal.",
-      "rmseHelp": "RMSE: like MAE but punishes large misses more."
-    },
-    "compare": {
-      "title": "Prediction in all markets",
-      "subtitle": "Last recorded price and predicted price at the end of the period",
-      "last": "Last recorded",
-      "end": "Predicted ({{date}})",
-      "change": "Change",
-      "error": "Avg. error (MAE)",
-      "unavailable": "Not enough data"
-    },
-    "models": {
-      "naive": "Last price (baseline)",
-      "seasonal_naive": "Same day last week",
-      "moving_average": "7-day average",
-      "arima": "ARIMA (statistical)",
-      "random_forest": "Random forest (machine learning)"
-    },
-    "limitations": {
-      "title": "Please note",
-      "not_guaranteed": "This is an estimate, not a guaranteed future price.",
-      "arrivals_held_constant": "Future arrivals are unknown, so the model assumes they stay at the recent level.",
-      "baseline_selected": "The data did not let any method beat the simple baseline.",
-      "gaps_filled": "Some missing days (market holidays) were filled in for calculation only.",
-      "short_history": "Less than 6 months of history: predictions are less reliable.",
-      "stale_data": "The latest record is old. The prediction starts after the last record, not from today.",
-      "few_test_windows": "Only a few past periods were available for testing accuracy.",
-      "models_unavailable": "Some prediction methods could not run on this computer (a library is missing or was blocked by Windows), so they were skipped."
-    },
-    "startsAfter": "Prediction starts the day after the last record ({{date}})."
-  },
-  "bestMarket": {
-    "formTitle": "Your selling plan",
-    "requestSummary": "Sell {{quantity}} quintals of {{crop}} from {{market}}",
-    "resultTitle": "Best market for you",
-    "sellIn": "Sell in {{market}}",
-    "keep": "You keep about {{amount}} after transport",
-    "why": "Why this market?",
-    "whyHighestToo": "{{market}} has the highest expected price, and even after transport you keep the most money there.",
-    "whyNotHighest": "{{highest}} has a higher price ({{diff}} more per quintal), but transport there costs {{extra}} more in total. {{market}} leaves you more money.",
-    "advantage": "You keep {{amount}} more than in {{runner}}, the next best market.",
-    "uncertain": "The likely ranges overlap, so the top markets are close — the difference is not certain.",
-    "largeQty": "Your quantity is large compared with daily arrivals in {{market}}. Selling it all at once may lower the price.",
-    "surplusWarning": "{{market}} has too many crops arriving right now.",
-    "formula": "Money you keep = expected price × quantity − transport cost per quintal × quantity",
-    "assumptions": "Transport assumed: ₹{{handling}} per quintal for loading, plus ₹{{rate}} per quintal per km. Road distance ≈ straight line × {{factor}}. Change in Settings.",
-    "table": {
-      "rank": "#",
-      "market": "Market",
-      "price": "Expected price",
-      "distance": "Distance",
-      "transport": "Transport / qtl",
-      "transportTotal": "Transport total",
-      "gross": "Selling value",
-      "net": "Money you keep",
-      "netRange": "Likely range",
-      "best": "Best"
-    },
-    "priceToday": "Latest recorded",
-    "priceForecast": "Predicted",
-    "noRequestTitle": "Tell us what you want to sell",
-    "noRequestDescription": "Fill in the form to compare markets."
-  },
-  "supplyDemand": {
-    "statusTitle": "Market situation",
-    "chartTitle": "Arriving vs needed (quintals per day)",
-    "supply": "Arriving",
-    "demand": "Needed",
-    "table": {
-      "market": "Market",
-      "crop": "Crop",
-      "supply": "Arriving (qtl/day)",
-      "demand": "Needed (qtl/day)",
-      "ratio": "Arriving ÷ needed",
-      "trend": "Price, last 7 days",
-      "expected": "Predicted, next 7 days",
-      "status": "Situation",
-      "demandSource": "How 'needed' is set"
-    },
-    "status": {
-      "surplus": "Too much supply",
-      "shortage": "Too little supply",
-      "balanced": "Balanced",
-      "unknown": "Not enough data"
-    },
-    "demandSource": {
-      "configured": "Your setting",
-      "same_season_last_year": "Normal arrivals (same season last year)",
-      "recent_median": "Normal arrivals (recent months)",
-      "unavailable": "Not available"
-    },
-    "explain": "'Needed' is the demand you set in Settings. If you have not set it, we use the normal arrivals for this market as an estimate.",
-    "rulesTitle": "Detection rules in use",
-    "rules": {
-      "surplus": "Too much supply: arriving ÷ needed ≥ {{medium}} (high if ≥ {{high}})",
-      "shortage": "Too little supply: arriving ÷ needed ≤ {{medium}} (high if ≤ {{high}})",
-      "crash": "Price-crash risk: too much supply and price falling (high if fall ≥ {{pct}}%)",
-      "wastage": "Wastage risk: extra quintals per day × shelf life is more than {{share}}% of storage (high if more than 100%)",
-      "window": "Recent period: last {{days}} days"
-    },
-    "editRules": "Change rules in Settings"
-  },
-  "alerts": {
-    "filter": "Show",
-    "all": "All",
-    "none": "No alerts for the selected crop.",
-    "rule": "Rule",
-    "ruleText": {"excess_supply": "arriving ÷ needed ≥ {{value}}", "price_crash_risk": "too much supply and price fell by {{value}}% or more", "wastage_risk": "extra quintals × shelf life > {{value}}% of storage", "shortage": "arriving ÷ needed ≤ {{value}}"},
-    "severity": { "high": "High", "medium": "Medium", "low": "Low" },
-    "types": {
-      "excess_supply": {
-        "title": "Too much supply",
-        "text": "{{supply}} qtl/day of {{crop}} arriving in {{market}}, about {{demand}} needed ({{ratio}}×)."
+      "home": {
+        "label": "डॅशबोर्ड",
+        "technical": "बाजार आढावा",
+        "description": "तुमच्या पिकासाठी आणि भागासाठी आजची मंडी स्थिती: भाव, आवक, सूचना आणि अंदाज."
       },
-      "price_crash_risk": {
-        "title": "Price may crash",
-        "text": "Too much {{crop}} in {{market}} and the price is falling ({{change}})."
+      "myCrops": {
+        "label": "माझी पिके",
+        "technical": "शेतकरी पसंती",
+        "description": "तुम्ही घेत असलेली पिके आणि नेहमीचे प्रमाण निवडा. प्रत्येक पान त्यांच्यापासूनच सुरू होते."
       },
-      "wastage_risk": {
-        "title": "Risk of wastage",
-        "text": "About {{excess}} extra qtl/day of {{crop}} in {{market}}. Over {{shelf}} days of shelf life that is {{backlog}} qtl, but storage holds {{capacity}} qtl."
+      "pricePrediction": {
+        "label": "भाव अंदाज",
+        "technical": "भाव पूर्वानुमान",
+        "description": "कोणत्याही मंडीत पुढील 7 दिवसांचे अपेक्षित भाव, तिथे ही पद्धत किती अचूक ठरली ते सोबत."
       },
-      "shortage": {
-        "title": "Shortage",
-        "text": "Only {{supply}} qtl/day of {{crop}} arriving in {{market}}, about {{demand}} needed ({{ratio}}×). Prices may rise."
+      "bestMarket": {
+        "label": "सर्वोत्तम बाजार",
+        "technical": "निव्वळ उत्पन्न शिफारस",
+        "description": "तुमचे पीक नोंदवलेल्या मंड्यांपैकी वाहतूक व इतर खर्चानंतर तुमच्या हाती सर्वाधिक पैसे कुठे राहतात."
+      },
+      "simulation": {
+        "label": "असे झाले तर?",
+        "technical": "\"असे झाले तर\" सिम्युलेशन",
+        "description": "जास्त किंवा कमी माल आल्यास मंडीतील भाव कसा बदलू शकतो ते पाहा. निकाल सिम्युलेटेड आहेत, अंदाज नाहीत."
+      },
+      "reports": {
+        "label": "अहवाल",
+        "technical": "बाजार अहवाल",
+        "description": "तुमच्या भागातील मंड्यांमधील एका पिकाच्या भावांचा छापण्याजोगा अहवाल, सूचनांसह. PDF म्हणून जतन करा किंवा CSV डाउनलोड करा."
+      },
+      "settings": {
+        "label": "सेटिंग्ज",
+        "technical": "सेटिंग्ज",
+        "description": "भाषा, सूचनांच्या मर्यादा आणि सिस्टम स्थिती."
+      },
+      "mandiPrices": {
+        "label": "मंडी भाव",
+        "technical": "बाजारभाव शोधक",
+        "description": "राज्य, जिल्हा, मंडी आणि वाणानुसार ताजे किमान, कमाल आणि मॉडल भाव, इतिहास आणि निव्वळ उत्पन्न तुलनेसह."
+      },
+      "marketSignals": {
+        "label": "पुरवठा आणि भाव सूचना",
+        "technical": "पुरवठा-मागणी संकेत",
+        "description": "जिथे आवक असामान्यपणे जास्त किंवा कमी आहे आणि भाव झपाट्याने बदलले — प्रत्येक सूचनेमागील आकड्यांसह."
+      },
+      "marketMap": {
+        "label": "बाजार नकाशा",
+        "technical": "मंडी यादी आणि नकाशा",
+        "description": "सर्व राज्ये आणि केंद्रशासित प्रदेश, आणि जतन केलेल्या नोंदींमध्ये दिसणाऱ्या मंड्या."
+      },
+      "dataSources": {
+        "label": "डेटा स्रोत",
+        "technical": "स्रोत सिंक आणि आयात",
+        "description": "अधिकृत डेटा स्रोत, अद्ययावत स्थिती, सिंक लॉग, CSV आयात आणि डेमो डेटा."
       }
     }
   },
-  "simulation": {
-    "label": "SIMULATED — not a real observation",
-    "methodTitle": "How the simulation works",
-    "presetsTitle": "Quick scenarios",
-    "presets": {
-      "arrivals30": "+30% crop arrivals",
-      "demand20": "+20% demand",
-      "reset": "Reset"
-    },
-    "controls": {
-      "arrival": "Change in crop arrivals",
-      "demand": "Change in demand",
-      "storage": "Change in storage capacity",
-      "transport": "Change in transport cost",
-      "applyTo": "Apply arrival and demand change to",
-      "allMarkets": "All markets",
-      "run": "Run simulation"
-    },
-    "resultTitle": "Original vs simulated",
-    "table": {
-      "market": "Market",
-      "price": "Expected price",
-      "priceChange": "Price change",
-      "ratio": "Arriving ÷ needed",
-      "status": "Situation",
-      "net": "Money you keep"
-    },
-    "original": "Original",
-    "simulated": "Simulated",
-    "recommendationChanged": "The best market changes from {{from}} to {{to}}.",
-    "recommendationSame": "The best market stays {{market}}.",
-    "newAlerts": "Alerts in the simulated situation",
-    "noAlerts": "No alerts in the simulated situation.",
-    "method": "Simulated price = expected price × ((1 + arrival change) ÷ (1 + demand change)) ^ price sensitivity.",
-    "sensitivity": {
-      "estimated": "Price sensitivity in {{market}}: {{value}} (estimated from the data — 1% more supply changes price by about {{value}}%).",
-      "assumption": "Price sensitivity in {{market}}: {{value}} (assumption — the data was not enough to estimate it)."
-    },
-    "affected": "changed"
+  "units": {
+    "currency": "भारतीय रुपया (₹)",
+    "perQuintal": "₹ / क्विंटल",
+    "perQuintalShort": "प्रति क्विंटल",
+    "quintal": "क्विंटल",
+    "quintals": "क्विंटल",
+    "qtl": "क्विं.",
+    "qtlPerDay": "क्विं./दिवस",
+    "km": "कि.मी.",
+    "days": "दिवस",
+    "quintalExplained": "1 क्विंटल = 100 किलो"
   },
-  "reports": {
-    "title": "Market report",
-    "generated": "Generated {{date}}",
-    "print": "Print / Save as PDF",
-    "csv": "Download CSV",
-    "pricesTitle": "Latest recorded prices",
-    "forecastTitle": "7-day price prediction",
-    "accuracyTitle": "Prediction accuracy (held-out dates)",
-    "situationTitle": "Supply and demand",
-    "alertsTitle": "Alerts",
-    "assumptionsTitle": "Assumptions",
-    "noAlerts": "No alerts.",
-    "footer": "Prices are ₹ per quintal. Predictions are estimates, not guaranteed prices."
+  "status": {
+    "apiChecking": "सर्व्हर तपासत आहे…",
+    "apiOnline": "सर्व्हर चालू",
+    "apiOffline": "सर्व्हर बंद",
+    "apiDegraded": "सर्व्हरमध्ये अडचणी"
   },
-  "dataManagement": {
-    "uploadTitle": "Upload market data (CSV)",
-    "uploadText": "Required columns: commodity, market, date, modal price, arrival quantity. Optional: min price, max price, price unit, arrival unit. Agmarknet export column names are recognised.",
-    "template": "Download empty template",
-    "file": "CSV file",
-    "chooseFile": "Choose file",
-    "name": "Dataset name",
-    "namePlaceholder": "For example: Agmarknet tomato 2024",
-    "sourceType": "What kind of data is this?",
-    "sourceObserved": "Real market records (observed)",
-    "sourceSynthetic": "Synthetic / test data",
-    "sourceNote": "Source and date",
-    "sourceNoteHint": "Where did this data come from? For example: Agmarknet export downloaded 01-12-2026.",
-    "optionsTitle": "How to handle units and problems",
-    "options": {
-      "priceUnit": "Price unit",
-      "arrivalUnit": "Arrival unit",
-      "auto": "Detect from column name (default: quintal)",
-      "quintal": "Quintal",
-      "kg": "Kilogram",
-      "tonne": "Tonne",
-      "missingPrice": "Missing price",
-      "missingArrival": "Missing arrival quantity",
-      "reject": "Reject the row",
-      "interpolate": "Fill from neighbouring days (marked as filled)",
-      "keepEmpty": "Keep empty",
-      "duplicates": "Same crop, market and date with different values",
-      "dupReject": "Reject all those rows",
-      "dupKeepFirst": "Keep the first, drop the rest"
+  "assistant": {
+    "title": "कृषी AI सहाय्यक",
+    "subtitle": "जतन केलेल्या मंडी नोंदींवरून उत्तरे",
+    "open": "कृषी AI सहाय्यक उघडा",
+    "close": "सहाय्यक बंद करा",
+    "reset": "नवीन संभाषण सुरू करा",
+    "welcome": "नमस्कार! मंडी भाव, सर्वोत्तम बाजार, अंदाज, आवक किंवा सूचनांबद्दल विचारा.",
+    "grounded": "मी फक्त जतन केलेल्या नोंदींवरून उत्तर देतो आणि स्रोत व तारीख दाखवतो. मी कधीही भाव मनाने बनवत नाही.",
+    "placeholder": "भाव, बाजार, आवक याबद्दल विचारा…",
+    "inputLabel": "तुमचा प्रश्न",
+    "send": "पाठवा",
+    "typing": "सहाय्यक टाइप करत आहे",
+    "error": "माफ करा, सहाय्यक उत्तर देऊ शकला नाही. कृपया पुन्हा प्रयत्न करा.",
+    "dataUsed": "या उत्तरासाठी वापरलेला डेटा",
+    "sourceLabel": "स्रोत",
+    "storedRecords": "जतन केलेल्या मंडी नोंदी",
+    "syntheticNote": "हे उत्तर डेमो डेटा वापरते, खरे बाजारभाव नाही.",
+    "aiFallback": "AI सेवेने प्रतिसाद दिला नाही, म्हणून हे अंगभूत उत्तर आहे.",
+    "chips": {
+      "price": "आजचा टोमॅटो भाव",
+      "best": "कांद्यासाठी सर्वोत्तम बाजार",
+      "forecast": "टोमॅटो भाव अंदाज",
+      "excess": "आवक कुठे खूप जास्त आहे?",
+      "arrivals": "कांद्याची आवक",
+      "explain": "सूचना समजावून सांगा",
+      "report": "बाजार अहवाल",
+      "transport": "40 कि.मी. साठी वाहतूक खर्च"
     },
-    "check": "Check file",
-    "import": "Import dataset",
-    "importing": "Importing…",
-    "checking": "Checking…",
-    "previewTitle": "Check result (nothing saved yet)",
-    "imported": "Imported {{rows}} rows. This dataset is now used for all analysis.",
-    "report": {
-      "total": "Rows in file",
-      "accepted": "Accepted",
-      "rejected": "Rejected",
-      "exactDuplicates": "Exact duplicates removed",
-      "conflicting": "Conflicting duplicates",
-      "imputedPrices": "Prices filled",
-      "imputedArrivals": "Arrivals filled",
-      "missingArrivals": "Arrivals left empty",
-      "warnings": "Warnings",
-      "units": "Units: price per {{price}} ({{priceSource}}), arrivals in {{arrival}} ({{arrivalSource}})",
-      "unitSource": { "header": "from column name", "option": "your choice", "assumed": "assumed", "generated": "generated" },
-      "conversion": "{{rows}} {{field}} values converted from {{from}} to quintal (× {{factor}})",
-      "mapping": "Columns used",
-      "ignored": "Ignored columns",
-      "issuesTitle": "Problems found",
-      "line": "Line",
-      "field": "Column",
-      "problem": "Problem",
-      "value": "Value",
-      "truncated": "Only the first problems are listed.",
-      "previewRows": "First rows after cleaning"
-    },
-    "issue": {
-      "missing_value": "Value missing",
-      "unsupported_commodity": "Crop not supported (Tomato, Onion only)",
-      "unsupported_market": "Market not supported (Hubballi, Bengaluru, Belagavi only)",
-      "invalid_date": "Date not understood",
-      "future_date": "Date is in the future",
-      "not_a_number": "Not a number",
-      "non_positive": "Must be more than 0",
-      "negative_value": "Cannot be negative",
-      "min_above_max": "Min price is above max price",
-      "unknown_unit": "Unit not recognised",
-      "exact_duplicate": "Exact duplicate (removed)",
-      "conflicting_duplicate": "Same crop/market/date with different values (rejected)",
-      "conflicting_duplicate_dropped": "Same crop/market/date — later row dropped",
-      "cannot_interpolate": "Missing price could not be filled (no close neighbours)",
-      "modal_outside_range": "Modal price outside min–max (kept, please check)",
-      "possible_outlier": "Unusual price (kept, please check)"
-    },
-    "historyTitle": "Dataset history",
-    "historyEmpty": "No datasets yet.",
-    "history": {
-      "name": "Dataset",
-      "type": "Type",
-      "rows": "Rows",
-      "rejected": "Rejected",
-      "range": "Dates",
-      "added": "Added",
-      "actions": "Actions",
-      "active": "In use",
-      "use": "Use",
-      "download": "Cleaned CSV",
-      "delete": "Delete",
-      "confirmDelete": "Delete dataset “{{name}}”? This cannot be undone."
-    },
-    "demoTitle": "Demo data",
-    "demoText": "No real data yet? Create a synthetic dataset to try every feature. It is always labelled SYNTHETIC DEMO DATA and never presented as real prices.",
-    "demoButton": "Create synthetic demo data",
-    "liveNote": "Live Agmarknet / eNAM connection is not available in this version. Download records from those portals and upload them here as CSV."
-  },
-  "advanced": {
-    "statsTitle": "Price behaviour (last 90 days)",
-    "stats": {
-      "market": "Market",
-      "mean": "Average",
-      "range": "Min – Max",
-      "volatility": "Daily volatility",
-      "cv": "Variation (CV)",
-      "correlation": "Price vs arrivals (correlation)",
-      "sensitivity": "Price sensitivity",
-      "days": "Days of data"
-    },
-    "volatilityHelp": "Daily volatility = standard deviation of daily % price changes. Correlation below 0 means prices fall when arrivals rise.",
-    "seasonTitle": "Average price by month",
-    "scatterTitle": "Price vs arrivals (last 180 days)",
-    "modelsTitle": "Model comparison (MAE on held-out dates, ₹)",
-    "mapTitle": "Regional markets",
-    "mapText": "Circle size shows recent arrivals; colour shows the supply situation.",
-    "estimated": "estimated",
-    "assumed": "assumed",
-    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-  },
-  "settings": {
-    "languageTitle": "Language",
-    "languageDescription": "The whole app changes instantly. Your choice is remembered on this device.",
-    "modeTitle": "View",
-    "modeDescription": "Farmer view keeps things simple. Advanced view adds technical details everywhere.",
-    "assumptionsTitle": "Assumptions used in calculations",
-    "assumptionsDescription": "Every number below is used by the server. Change them to match your situation.",
-    "transportTitle": "Transport cost",
-    "rate": "Freight (₹ per quintal per km)",
-    "handling": "Loading + unloading (₹ per quintal)",
-    "roadFactor": "Road distance factor (× straight line)",
-    "storageTitle": "Storage capacity at each market (quintals)",
-    "shelfTitle": "Shelf life (days)",
-    "demandTitle": "Demand: quintals needed per day",
-    "demandHint": "Leave empty to use normal arrivals as the estimate.",
-    "rulesTitle": "Alert rules",
-    "rules": {
-      "recent_window_days": "Recent period (days)",
-      "baseline_window_days": "Comparison period (days)",
-      "surplus_ratio": "Too much supply from (arriving ÷ needed)",
-      "high_surplus_ratio": "High alert from",
-      "shortage_ratio": "Too little supply below",
-      "severe_shortage_ratio": "High alert below",
-      "crash_drop_pct": "Price-crash fall (%)",
-      "wastage_storage_share": "Wastage warning at share of storage (0–1)"
-    },
-    "flexibility": "Default price sensitivity (used when it cannot be estimated)",
-    "save": "Save assumptions",
-    "saving": "Saving…",
-    "saved": "Saved. All results now use these assumptions.",
-    "reset": "Restore defaults",
-    "unitsTitle": "Units",
-    "currencyLabel": "Currency",
-    "unitLabel": "Standard unit",
-    "configTitle": "App connection",
-    "configDescription": "Address of the analysis server used by this app.",
-    "apiBaseUrl": "Server address"
-  },
-  "health": {
-    "title": "Server status",
-    "description": "Live result of the server health check.",
-    "refresh": "Refresh",
-    "contacting": "Contacting server…",
-    "unreachable": "Server unreachable",
-    "status": "Status",
-    "version": "Version",
-    "environment": "Environment",
-    "uptime": "Running for",
-    "checkedAt": "Checked at {{time}}",
-    "technicalDetail": "Technical detail",
-    "values": { "ok": "OK", "degraded": "Problem", "not_configured": "Not set up", "error": "Error" },
-    "deps": { "analytics_stack": "Analysis libraries", "database": "Database" },
-    "depDescriptions": {
-      "analytics_stack": "Tools used to calculate prices and predictions.",
-      "database": "Stores imported market data and your settings."
+    "answers": {
+      "price": {
+        "markets": "तुम्ही विचारलेल्या मंडीतील {{crop}} चे ताजे भाव:",
+        "district": "तुमच्या जिल्ह्यातील {{crop}} चे ताजे भाव:",
+        "state": "तुमच्या राज्यातील {{crop}} चे ताजे भाव:",
+        "india": "{{crop}} चे ताजे भाव (संपूर्ण भारत):"
+      },
+      "range": "श्रेणी {{min}} – {{max}}",
+      "best": {
+        "net": "{{qty}} क्विंटल {{crop}} साठी, वाहतुकीनंतर {{market}} सर्वोत्तम निव्वळ उत्पन्न देते.",
+        "gross": "अलीकडे {{crop}} चा सर्वाधिक भाव {{market}} मध्ये आहे. वाहतुकीनंतर किती हाती राहते याची तुलना करण्यासाठी प्रत्येक बाजारापर्यंतचे तुमचे अंतर सांगा.",
+        "notHighest": "{{market}} प्रति क्विंटल जास्त देते, पण वाहतुकीनंतर तुमच्या हाती {{amount}} कमी राहील.",
+        "netValue": "तुमच्या हाती {{amount}} राहतात",
+        "needDistance": "निव्वळ उत्पन्नासाठी अंतर लागते. उदा. “कांद्यासाठी सर्वोत्तम बाजार, लासलगावला 40 कि.मी.” असे विचारा."
+      },
+      "qtyAssumed": "गृहीत प्रमाण: {{qty}} क्विंटल.",
+      "forecast": {
+        "up": "{{market}} मध्ये {{crop}}: {{date}} पर्यंत सुमारे {{price}} अपेक्षित (संभाव्य {{low}} – {{high}}), आतापेक्षा जास्त.",
+        "down": "{{market}} मध्ये {{crop}}: {{date}} पर्यंत सुमारे {{price}} अपेक्षित (संभाव्य {{low}} – {{high}}), आतापेक्षा कमी.",
+        "flat": "{{market}} मध्ये {{crop}}: {{date}} पर्यंत सुमारे {{price}} वर स्थिर राहण्याची अपेक्षा (संभाव्य {{low}} – {{high}}).",
+        "basis": "शेवटचा भाव {{last}}, {{date}} रोजी.",
+        "beats": "चाचणीत ही पद्धत शेवटचाच भाव पुन्हा धरण्यापेक्षा अधिक अचूक ठरली.",
+        "noBeat": "चाचणीत ही पद्धत शेवटचाच भाव पुन्हा धरण्यापेक्षा अधिक अचूक ठरली नाही — काळजीपूर्वक वापरा."
+      },
+      "forecastUnavailable": "विश्वासार्ह अंदाजासाठी {{crop}} चा अलीकडील भाव इतिहास पुरेसा नाही.",
+      "allCrops": "सर्व पिके",
+      "arrivals": {
+        "title": "{{crop}} ची अलीकडील आवक (क्विंटल प्रति दिवस):",
+        "row": "सामान्य {{normal}} · सामान्याच्या {{ratio}}× · {{date}}"
+      },
+      "excess": {
+        "title": "जिथे आवक सामान्यापेक्षा खूप जास्त आहे अशा मंड्या:",
+        "value": "+{{pct}}%"
+      },
+      "report": {
+        "summary": "ताजा अहवाल {{date}}: {{markets}} मंड्यांनी {{crops}} शेतमाल नोंदवले.",
+        "best": "{{crop}} चे सर्वाधिक भाव:",
+        "alerts": "सूचना"
+      },
+      "transport": {
+        "result": "{{qty}} क्विंटलसह {{km}} कि.मी.: सुमारे {{total}} (प्रति क्विंटल {{perQtl}}).",
+        "basis": "प्रति क्विंटल प्रति कि.मी. ₹{{rate}} आणि प्रति क्विंटल {{handling}} हाताळणी वापरली (सेटिंग्जमध्ये बदला)."
+      },
+      "needDistance": "बाजार किती दूर आहे (कि.मी.)? मी प्रति क्विंटल प्रति कि.मी. ₹{{rate}} वापरतो.",
+      "needCrop": "कोणते पीक? उदाहरणार्थ: टोमॅटो, कांदा, भात, कापूस.",
+      "noData": "अजून कोणत्याही मंडी नोंदी जतन नाहीत. डेटा स्रोतमध्ये data.gov.in की जोडा, अहवाल आयात करा किंवा डेमो डेटा लोड करा.",
+      "noCropData": "{{crop}} साठी माझ्याकडे अलीकडील नोंदी नाहीत.",
+      "noArrivals": "{{crop}} साठी जतन केलेल्या नोंदींमध्ये आवकेचे प्रमाण नाही.",
+      "noArrivalsPrices": "{{crop}} चे भाव जतन आहेत, पण नोंदींमध्ये आवकेचे प्रमाण नाही.",
+      "noExcess": "सध्या कोणत्याही मंडीत असामान्यपणे जास्त आवक नाही.",
+      "noAlerts": "सध्या कोणतीही सूचना नाही — भाव आणि आवक सामान्य दिसतात.",
+      "unavailable": "आत्ता ती माहिती मिळू शकली नाही. कृपया पुन्हा प्रयत्न करा.",
+      "help": "मी सांगू शकतो: आजचा भाव, वाहतुकीनंतर सर्वोत्तम बाजार, 7 दिवसांचा अंदाज, आवक, पुरवठा कुठे खूप जास्त आहे, सूचना का आली, बाजार अहवाल आणि वाहतूक खर्च."
     }
   },
-  "provenance": {
-    "legendTitle": "Data labels",
-    "legendDescription": "Every chart and table shows where each number came from.",
-    "observed": { "label": "Observed", "help": "Values recorded in the imported market dataset." },
-    "forecast": { "label": "Prediction", "help": "Calculated by a model — not an actual market price." },
-    "simulated": { "label": "Simulated", "help": "Result of a what-if scenario using your assumptions." },
-    "synthetic": { "label": "Synthetic demo data", "help": "Generated demonstration data — not real government observations." }
+  "myCrops": {
+    "emptyTitle": "अजून कोणतेही पीक निवडलेले नाही",
+    "emptyHint": "खाली तुमची पिके टॅप करा. सर्वोत्तम बाजार, भाव अंदाज, असे झाले तर? आणि अहवाल त्यांच्यासह उघडतील.",
+    "chooseTitle": "तुमची पिके निवडा",
+    "chooseSubtitle": "भारतीय मंड्यांमध्ये नोंदवलेली सर्व पिके. जास्तीत जास्त {{max}}. फक्त या डिव्हाइसवर जतन.",
+    "search": "पीक शोधा",
+    "searchPlaceholder": "कोणत्याही भाषेत टाइप करा, उदा. tomato, ಟೊಮೆಟೊ, टोमॅटो",
+    "usualQuantity": "नेहमीचे प्रमाण (क्विंटल)",
+    "saved": "या डिव्हाइसवर जतन केले.",
+    "noMatch": "या नावाशी कोणतेही पीक जुळत नाही.",
+    "remove": "{{crop}} काढा",
+    "topPrices": "तुमच्या भागातील सर्वाधिक भाव",
+    "noPrices": "तुमच्या भागात अलीकडील भाव नाहीत."
+  },
+  "prediction": {
+    "chooseCropHint": "तुमच्या भागातील मंड्यांचा 7 दिवसांचा भाव अंदाज पाहण्यासाठी वर तुमचे पीक निवडा.",
+    "accuracy": {
+      "title": "इथे प्रत्येक पद्धत किती अचूक ठरली?",
+      "model": "पद्धत",
+      "mae": "सरासरी चूक",
+      "mape": "सरासरी चूक (%)",
+      "used": "वापरली",
+      "method": "या मंडीच्या स्वतःच्या जुन्या भावांवर तपासले: {{windows}} रोलिंग चाचण्या, {{points}} अंदाजित दिवस."
+    },
+    "models": {
+      "naive": "शेवटचा भाव (आधाररेषा)",
+      "seasonal_naive": "मागील आठवड्याचा याच दिवसाचा भाव",
+      "moving_average": "7 दिवसांची सरासरी",
+      "arima": "ARIMA (सांख्यिकीय)",
+      "random_forest": "रँडम फॉरेस्ट (मशीन लर्निंग)"
+    },
+    "chartTitle": "नोंदवलेला आणि अंदाजित भाव",
+    "chart": {
+      "history": "नोंदवलेला भाव",
+      "forecast": "अंदाजित भाव",
+      "range": "संभाव्य श्रेणी (80%)",
+      "lastRecord": "शेवटची नोंद"
+    }
+  },
+  "bestMarket": {
+    "chooseCrop": "पीक निवडा",
+    "chooseCropHint": "खर्चानंतर तुमच्या हाती किती राहते यानुसार मंड्यांची तुलना करण्यासाठी वर तुमचे पीक निवडा.",
+    "noPrices": "या भागात {{crop}} चे अलीकडील भाव नाहीत",
+    "noPricesHint": "कोणतीही जतन नोंद जुळत नाही. दुसरे राज्य किंवा जिल्हा निवडा, किंवा डेटा स्रोत पानावर अधिकृत डेटा अद्ययावत करा.",
+    "pickTitle": "{{crop}} नोंदवलेल्या मंड्या",
+    "pickSubtitle": "सर्वाधिक भाव आधी. जोडण्यासाठी किंवा काढण्यासाठी टॅप करा (जास्तीत जास्त {{max}}), मग खाली अंतर टाका.",
+    "narrow": "{{count}} मंड्यांनी हे पीक नोंदवले. बाकीच्या पाहण्यासाठी राज्य किंवा जिल्हा निवडा.",
+    "pickOne": "तुलनेसाठी किमान एक मंडी निवडा."
+  },
+  "simulation": {
+    "title": "आवक बदलली तर?",
+    "subtitle": "एका मंडीतील भाव कसा प्रतिसाद देऊ शकतो याचा अंदाज घ्या. हे सिम्युलेशन आहे, अंदाज नाही.",
+    "chooseCropHint": "\"असे झाले तर\" परिस्थिती पाहण्यासाठी वर तुमचे पीक, मग मंडी निवडा.",
+    "arrivalChange": "आवकेतील बदल: {{pct}}%",
+    "fewer": "−50% (कमी माल)",
+    "more": "+100% (जास्त माल)",
+    "transport": "वाहतूक (₹ प्रति क्विंटल)",
+    "flexibility": "गृहीत भाव लवचिकता",
+    "flexibilityHint": "या मंडीच्या इतिहासावरून अंदाज काढता न आल्यासच वापरली जाते. 0.5 = 10% जास्त आवक → सुमारे 5% कमी भाव.",
+    "run": "सिम्युलेट करा",
+    "label": "सिम्युलेटेड निकाल — अंदाजही नाही आणि नोंदवलेला डेटाही नाही.",
+    "now": "आता (शेवटचा अहवाल)",
+    "scenario": "परिस्थिती",
+    "arrivals": "दररोजची आवक (7 दिवसांची सरासरी)",
+    "price": "मॉडल भाव (₹/क्विंटल)",
+    "youLose": "या परिस्थितीत तुमच्या हाती {{amount}} कमी राहतील.",
+    "youGain": "या परिस्थितीत तुमच्या हाती {{amount}} जास्त राहतील.",
+    "curve": "आवकेतील वेगवेगळ्या बदलांसाठी सिम्युलेटेड भाव",
+    "basisEstimated": "भाव लवचिकता {{flex}}, या मंडीच्या {{points}} दिवसांच्या भाव व आवकेवरून अंदाजित (फिट R² {{r2}}).",
+    "basisAssumed": "भाव लवचिकता {{flex}} हे तुमचे गृहीतक आहे: {{reason}}",
+    "lastReport": "वाण {{variety}}, शेवटचा अहवाल {{date}}.",
+    "reasons": {
+      "too_few_arrival_days": "या मंडीत आवकेचे प्रमाण असलेले फक्त {{points}} दिवस आहेत (30 लागतात).",
+      "arrivals_constant": "या नोंदींमध्ये आवकेचे प्रमाण कधीच बदलत नाही.",
+      "no_inverse_relationship": "या नोंदींमध्ये आवक वाढल्यावर भाव घटले नाहीत."
+    }
+  },
+  "reports": {
+    "chooseCropHint": "तुमच्या भागाचा अहवाल तयार करण्यासाठी वर पीक निवडा.",
+    "title": "{{crop}} बाजार अहवाल — {{area}}",
+    "generated": "जतन केलेल्या मंडी नोंदींवरून {{date}} रोजी तयार",
+    "print": "छापा / PDF जतन करा",
+    "csv": "CSV डाउनलोड करा",
+    "mandis": "नोंदवणाऱ्या मंड्या",
+    "average": "सरासरी मॉडल भाव",
+    "perQtl": "₹ प्रति क्विंटल, प्रत्येक मंडीचा ताजा अहवाल",
+    "highest": "सर्वाधिक",
+    "lowest": "सर्वात कमी",
+    "alerts": "पुरवठा आणि भाव सूचना",
+    "noAlerts": "या भागात असामान्य आवक किंवा भाव बदल नाहीत."
+  },
+  "settings": {
+    "languageTitle": "भाषा",
+    "languageDescription": "संपूर्ण ॲप लगेच बदलते. तुमची निवड या डिव्हाइसवर लक्षात ठेवली जाते.",
+    "unitLabel": "प्रमाणित एकक",
+    "configTitle": "ॲप जोडणी",
+    "configDescription": "हे ॲप वापरत असलेल्या विश्लेषण सर्व्हरचा पत्ता.",
+    "apiBaseUrl": "सर्व्हर पत्ता",
+    "marketRules": {
+      "title": "मंडी बाजारांसाठी सूचना नियम",
+      "description": "पुरवठा आणि भाव सूचनांसाठी वापरल्या जाणाऱ्या मर्यादा. बदल प्रत्येक पान आणि सहाय्यकाला लागू होतात.",
+      "recent_days": "अलीकडील कालावधी (दिवस)",
+      "baseline_days": "तुलना कालावधी (दिवस)",
+      "min_baseline_points": "किमान आधीचे अहवाल",
+      "excess_arrival_ratio": "जास्त आवक (सामान्याच्या ×)",
+      "high_excess_arrival_ratio": "खूप जास्त आवक (सामान्याच्या ×)",
+      "shortage_arrival_ratio": "तुटवडा (सामान्याच्या ×)",
+      "severe_shortage_arrival_ratio": "गंभीर तुटवडा (सामान्याच्या ×)",
+      "price_move_pct": "नोंद घेण्याजोगा भाव बदल (%)",
+      "zscore_threshold": "असामान्य भाव (z-स्कोअर)",
+      "volatility_cv_pct": "अस्थिर भाव (%)",
+      "perishable_shelf_days": "टिकाऊपणा ≤ (दिवस) असल्यास नाशवंत",
+      "max_data_age_days": "इतके दिवस अहवाल नसलेले बाजार वगळा (दिवस)",
+      "save": "नियम जतन करा",
+      "saved": "नियम जतन केले.",
+      "reset": "बदल रद्द करा"
+    }
+  },
+  "health": {
+    "title": "सर्व्हर स्थिती",
+    "description": "सर्व्हर आरोग्य तपासणीचा थेट निकाल.",
+    "refresh": "रिफ्रेश करा",
+    "contacting": "सर्व्हरशी संपर्क करत आहे…",
+    "unreachable": "सर्व्हरशी संपर्क होत नाही",
+    "status": "स्थिती",
+    "version": "आवृत्ती",
+    "environment": "वातावरण",
+    "uptime": "चालू असल्याचा कालावधी",
+    "checkedAt": "{{time}} वाजता तपासले",
+    "technicalDetail": "तांत्रिक तपशील",
+    "values": {
+      "ok": "ठीक",
+      "degraded": "अडचण",
+      "not_configured": "सेट केलेले नाही",
+      "error": "त्रुटी"
+    },
+    "deps": {
+      "analytics_stack": "विश्लेषण लायब्ररी",
+      "database": "डेटाबेस"
+    },
+    "depDescriptions": {
+      "analytics_stack": "भाव आणि अंदाज काढण्यासाठी वापरली जाणारी साधने.",
+      "database": "आयात केलेला बाजार डेटा आणि तुमच्या सेटिंग्ज जतन करते."
+    }
   },
   "errors": {
-    "network": "Cannot reach the server. Please check your connection and try again.",
-    "timeout": "The server took too long to respond. Please try again.",
-    "http": "The server returned an error (code {{status}}).",
-    "unknown": "Something went wrong. Please try again.",
+    "network": "सर्व्हरपर्यंत पोहोचता येत नाही. कृपया तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.",
+    "timeout": "सर्व्हरने उत्तर द्यायला खूप वेळ घेतला. कृपया पुन्हा प्रयत्न करा.",
+    "http": "सर्व्हरने त्रुटी दिली (कोड {{status}}).",
+    "unknown": "काहीतरी चुकले. कृपया पुन्हा प्रयत्न करा.",
     "codes": {
-      "not_found": "The requested item was not found.",
-      "validation_failed": "Some information is not valid.",
-      "insufficient_data": "There is not enough data to calculate this reliably.",
-      "insufficient_history": "Not enough continuous daily history to predict prices for this crop and market.",
-      "request_validation_error": "Some fields in the request are not valid.",
-      "internal_error": "The server had an unexpected problem.",
-      "service_unavailable": "This service is not available right now.",
-      "no_dataset": "No market data has been imported yet.",
-      "no_series": "The dataset has no records for this crop and market.",
-      "dataset_not_found": "That dataset no longer exists.",
-      "missing_columns": "Required columns are missing: {{missing}}.",
-      "empty_file": "The file is empty.",
-      "no_rows": "The file has a header but no data rows.",
-      "not_csv": "Only .csv files can be uploaded.",
-      "file_too_large": "The file is larger than 15 MB.",
-      "too_many_rows": "The file has too many rows.",
-      "unreadable_csv": "The file could not be read as CSV.",
-      "no_valid_rows": "No valid rows to import — see the problems listed.",
-      "unknown_location": "Unknown location.",
-      "unknown_crop": "Unknown crop."
+      "not_found": "मागितलेली वस्तू सापडली नाही.",
+      "validation_failed": "काही माहिती वैध नाही.",
+      "insufficient_data": "हे विश्वासार्हपणे काढण्यासाठी पुरेसा डेटा नाही.",
+      "insufficient_history": "या पिकासाठी आणि बाजारासाठी भाव अंदाजाला पुरेसा सलग दैनिक इतिहास नाही.",
+      "request_validation_error": "विनंतीतील काही रकाने वैध नाहीत.",
+      "internal_error": "सर्व्हरमध्ये अनपेक्षित अडचण आली.",
+      "service_unavailable": "ही सेवा सध्या उपलब्ध नाही.",
+      "no_dataset": "अजून कोणताही बाजार डेटा आयात केलेला नाही.",
+      "no_series": "डेटासेटमध्ये या पिकाच्या आणि बाजाराच्या नोंदी नाहीत.",
+      "dataset_not_found": "तो डेटासेट आता अस्तित्वात नाही.",
+      "missing_columns": "आवश्यक स्तंभ नाहीत: {{missing}}.",
+      "empty_file": "फाइल रिकामी आहे.",
+      "no_rows": "फाइलमध्ये शीर्षक आहे पण डेटाच्या ओळी नाहीत.",
+      "not_csv": "फक्त .csv फाइल अपलोड करता येतात.",
+      "file_too_large": "फाइल 15 MB पेक्षा मोठी आहे.",
+      "too_many_rows": "फाइलमध्ये खूप जास्त ओळी आहेत.",
+      "unreadable_csv": "फाइल CSV म्हणून वाचता आली नाही.",
+      "no_valid_rows": "आयातीसाठी वैध ओळी नाहीत — दिलेल्या अडचणी पाहा.",
+      "unknown_location": "अज्ञात ठिकाण.",
+      "unknown_crop": "अज्ञात पीक."
     }
   },
   "common": {
-    "retry": "Try again",
-    "loading": "Loading…",
-    "calculating": "Calculating… (the first time can take a few seconds)",
-    "optional": "Optional",
-    "yes": "Yes",
-    "no": "No",
-    "notAvailable": "—"
+    "retry": "पुन्हा प्रयत्न करा",
+    "loading": "लोड होत आहे…",
+    "calculating": "गणना सुरू आहे… (पहिल्या वेळी काही सेकंद लागू शकतात)",
+    "optional": "ऐच्छिक",
+    "yes": "होय",
+    "no": "नाही",
+    "notAvailable": "—",
+    "viewAll": "सर्व पाहा",
+    "reportedOn": "{{date}} रोजी नोंदवले",
+    "done": "झाले",
+    "source": "स्रोत",
+    "showDetails": "तपशील दाखवा",
+    "hideDetails": "तपशील लपवा",
+    "forecastDisclaimer": "अंदाज हा जुन्या भावांवरून काढलेला अंदाज आहे, हमी नाही. हवामान, धोरण आणि अचानक आवक भाव बदलू शकतात."
   },
   "notFound": {
-    "title": "Page not found",
-    "description": "The page you asked for does not exist.",
-    "back": "Back to Home"
+    "title": "पान सापडले नाही",
+    "description": "तुम्ही मागितलेले पान अस्तित्वात नाही.",
+    "back": "मुख्य पानावर परत जा"
+  },
+  "severity": {
+    "high": "जास्त",
+    "medium": "मध्यम",
+    "low": "कमी"
+  },
+  "freshness": {
+    "live": "थेट",
+    "today": "आज",
+    "recent": "शेवटचा अहवाल",
+    "historical": "जुना",
+    "unavailable": "डेटा नाही",
+    "help": {
+      "live": "आज नोंदवलेले आणि गेल्या 3 तासांत स्रोतावरून आणलेले.",
+      "today": "आज नोंदवलेले (भारतीय वेळ).",
+      "recent": "ताजा अहवाल गेल्या 7 दिवसांतील आहे.",
+      "historical": "ताजा अहवाल 7 दिवसांपेक्षा जुना आहे — चालू नाही.",
+      "unavailable": "या निवडीसाठी कोणताही अहवाल जतन नाही."
+    }
+  },
+  "dataKind": {
+    "observed": "नोंदवलेला डेटा",
+    "synthetic": "डेमो डेटा",
+    "observedHelp": "बाजारांनी नोंदवलेले भाव (अधिकृत स्रोत किंवा आयात केलेला अहवाल).",
+    "syntheticHelp": "चाचणीसाठी तयार केलेल्या डेमो नोंदी. खरे बाजारभाव नाहीत."
+  },
+  "basis": {
+    "observed": "निरीक्षित",
+    "estimated": "अंदाजित",
+    "observedHelp": "नोंदवलेल्या भाव किंवा आवकेवरून थेट मोजलेले.",
+    "estimatedHelp": "नोंदवलेल्या आकड्यांवरून या ॲपने काढलेले; हा अधिकृत आकडा नाही."
+  },
+  "categories": {
+    "cereals": "तृणधान्ये",
+    "pulses": "कडधान्ये",
+    "oilseeds": "तेलबिया",
+    "vegetables": "भाज्या",
+    "fruits": "फळे",
+    "spices": "मसाले",
+    "commercial": "नगदी पिके"
+  },
+  "header": {
+    "notifications": "सूचना",
+    "noNotifications": "सध्या तुमच्या भागासाठी जास्त किंवा मध्यम सूचना नाहीत.",
+    "search": "शोधा",
+    "searchPlaceholder": "पीक, राज्य, जिल्हा किंवा मंडी शोधा…",
+    "noResults": "काहीही सापडले नाही.",
+    "groups": {
+      "pages": "पाने",
+      "crops": "पिके",
+      "states": "राज्ये व केंद्रशासित प्रदेश",
+      "districts": "जिल्हे",
+      "mandis": "मंड्या"
+    }
+  },
+  "location": {
+    "title": "तुमचे ठिकाण",
+    "allIndia": "संपूर्ण भारत",
+    "state": "राज्य / केंद्रशासित प्रदेश",
+    "states": "राज्ये",
+    "uts": "केंद्रशासित प्रदेश",
+    "ut": "केंद्रशासित प्रदेश",
+    "stateOne": "राज्य",
+    "district": "जिल्हा",
+    "allDistricts": "सर्व जिल्हे",
+    "mandi": "मंडी",
+    "allMandis": "सर्व मंड्या",
+    "noMandisYet": "इथे अजून जतन नोंदी असलेल्या मंड्या नाहीत.",
+    "pin": "पिन कोड",
+    "find": "शोधा",
+    "nearby": "माझे ठिकाण वापरा",
+    "pinInvalid": "6 अंकी पिन कोड टाका.",
+    "pinFound": "{{district}}, {{state}} सापडले.",
+    "pinNeedsKey": "पिन शोधासाठी सर्व्हरवर data.gov.in की लागते. त्याऐवजी तुमचे राज्य आणि जिल्हा निवडा.",
+    "geoUnsupported": "हा ब्राउझर तुमचे ठिकाण शेअर करू शकत नाही.",
+    "nearbyFound": "ज्ञात ठिकाण असलेली जवळची मंडी: {{market}} (सुमारे {{km}} कि.मी.).",
+    "noNearby": "150 कि.मी.च्या आत ज्ञात निर्देशांक असलेली मंडी नाही. त्याऐवजी यादीतून निवडा.",
+    "geoDenied": "ठिकाणाची परवानगी दिली नाही."
+  },
+  "filters": {
+    "crop": "पीक",
+    "allCrops": "सर्व पिके",
+    "chooseCrop": "पीक निवडा",
+    "variety": "वाण",
+    "allVarieties": "सर्व वाण",
+    "date": "तारीख"
+  },
+  "metrics": {
+    "recent_price": "अलीकडील भाव",
+    "baseline_price": "नेहमीचा भाव",
+    "last_price": "शेवटचा भाव",
+    "price_change_pct": "भाव बदल",
+    "last_change_pct": "शेवटच्या दिवशी बदल",
+    "zscore": "असामान्यता (z-स्कोअर)",
+    "volatility_cv_pct": "भाव चढउतार (14 दिवस)",
+    "same_season_last_year_price": "मागील वर्षी याच हंगामात",
+    "supply_qtl_per_day": "आवक",
+    "normal_arrivals_qtl_per_day": "सामान्य आवक",
+    "arrival_ratio": "सामान्याच्या तुलनेत आवक",
+    "traded_qtl_per_day": "व्यवहार झालेले प्रमाण",
+    "estimated_demand_qtl_per_day": "अंदाजित मागणी",
+    "estimated_surplus_qtl_per_day": "अंदाजित अतिरिक्त",
+    "estimated_shortage_qtl_per_day": "अंदाजित तुटवडा",
+    "supply_share_in_state_pct": "राज्याच्या आवकेतील वाटा",
+    "shelf_life_days": "टिकाऊपणा"
+  },
+  "signals": {
+    "types": {
+      "excess_arrivals": "जास्त आवक",
+      "oversupply": "अतिपुरवठा",
+      "wastage_risk": "नासाडीचा धोका",
+      "shortage": "तुटवडा",
+      "price_drop": "भाव घसरण",
+      "price_rise": "भाव वाढ",
+      "volatility": "अस्थिर भाव"
+    },
+    "farmer": {
+      "excess_arrivals": "{{market}}: सामान्यापेक्षा {{pct}}% जास्त {{crop}} येत आहे.",
+      "oversupply": "{{market}}: खरेदीदार नेहमी घेतात त्यापेक्षा जास्त {{crop}} येत आहे, आणि भाव {{pct}}% घसरला आहे.",
+      "shortage": "{{market}}: सामान्यापेक्षा {{pct}}% कमी {{crop}} येत आहे. भाव टिकून राहू शकतात किंवा वाढू शकतात.",
+      "price_drop": "{{market}}: {{crop}} चा भाव नेहमीच्या पातळीपेक्षा {{pct}}% कमी आहे.",
+      "price_rise": "{{market}}: {{crop}} चा भाव नेहमीच्या पातळीपेक्षा {{pct}}% जास्त आहे.",
+      "volatility": "{{market}}: {{crop}} चे भाव खूप चढउतार करत आहेत (दररोज सुमारे {{pct}}%).",
+      "wastage_risk": "{{market}}: {{crop}} फक्त सुमारे {{pct}} दिवस टिकते आणि आवक जास्त आहे — नुकसान टाळण्यासाठी लवकर विका किंवा साठवा."
+    },
+    "method": {
+      "excess_arrivals": "अलीकडील कालावधीतील सरासरी दैनिक आवकेची तुलना सामान्य पातळीशी (मागील वर्षीचा याच हंगाम, किंवा आधीच्या कालावधीचा मध्यक) केली जाते.",
+      "oversupply": "आवक सामान्यापेक्षा जास्त आहे आणि भाव नेहमीच्या पातळीपेक्षा घसरला आहे. मागणी अंदाजित आहे, म्हणून हा अंदाज आहे.",
+      "wastage_risk": "आवक सामान्यापेक्षा जास्त आहे, भाव घसरत आहे आणि पीक नाशवंत आहे (कमी टिकाऊपणा).",
+      "shortage": "आवक सामान्यापेक्षा खूप कमी आहे. तुटवड्याचे प्रमाण सामान्य पातळीवरून अंदाजित आहे.",
+      "price_drop": "अलीकडील मध्यक भावाची तुलना आधीच्या कालावधीच्या मध्यकाशी, आणि ताजा भाव किती असामान्य आहे (z-स्कोअर) याच्याशी केली जाते.",
+      "price_rise": "अलीकडील मध्यक भावाची तुलना आधीच्या कालावधीच्या मध्यकाशी, आणि ताजा भाव किती असामान्य आहे (z-स्कोअर) याच्याशी केली जाते.",
+      "volatility": "शेवटच्या 14 अहवालांतील दैनिक भाव बदलांचे प्रमाणित विचलन, सरासरीच्या टक्केवारीत."
+    },
+    "normalBasis": {
+      "same_season_last_year": "सामान्य पातळी: मागील वर्षीचा याच हंगाम",
+      "baseline_median": "सामान्य पातळी: आधीच्या कालावधीचा मध्यक"
+    },
+    "demandBasis": {
+      "observed_traded_quantity": "व्यवहार झालेले प्रमाण (नोंदवलेले)",
+      "same_season_last_year": "सामान्य आवक, मागील वर्षीचा याच हंगाम",
+      "baseline_median": "सामान्य आवक, आधीचा कालावधी",
+      "unavailable": "उपलब्ध नाही"
+    },
+    "why": "ही सूचना का?",
+    "windows": "अलीकडील: {{recentFrom}} – {{recentTo}}. तुलना: {{baseline}}.",
+    "noBaseline": "आधीचा पुरेसा डेटा नाही",
+    "estimatedNote": "अंदाजित मागणी, अतिरिक्त आणि तुटवडा हे ॲप आवकेवरून काढते. हे अधिकृत सरकारी आकडे नाहीत.",
+    "filterType": "सूचनेचा प्रकार",
+    "allTypes": "सर्व प्रकार",
+    "filterSeverity": "तीव्रता",
+    "allSeverities": "सर्व तीव्रता",
+    "noArrivalsNote": "या नोंदींमध्ये आवकेचे प्रमाण नाही (दैनिक भाव डेटासेटमध्ये ते नसते), त्यामुळे फक्त भाव सूचना शक्य आहेत. पुरवठा सूचना पाहण्यासाठी ॲगमार्कनेट आवक अहवाल आयात करा.",
+    "alertsTitle": "सूचना ({{count}})",
+    "alertsSubtitle": "सर्वात गंभीर आधी. मागचे आकडे पाहण्यासाठी सूचना उघडा.",
+    "noneTitle": "सूचना नाहीत",
+    "noneDescription": "या निवडीसाठी भाव आणि आवक सामान्य मर्यादेत आहेत.",
+    "noDataTitle": "अलीकडील नोंदी नाहीत",
+    "noDataDescription": "या निवडीसाठी अलीकडील नोंदी नाहीत. दुसरे पीक किंवा भाग वापरून पाहा, किंवा डेटा स्रोत अद्ययावत करा.",
+    "more": "{{total}} पैकी {{shown}} सूचना दाखवत आहे. इतर पाहण्यासाठी फिल्टर कमी करा.",
+    "marketsTitle": "बाजार: पुरवठा आणि मागणी",
+    "marketsSubtitle": "आवक निरीक्षित आहे. मागणी अंदाजित आहे.",
+    "cols": {
+      "status": "स्थिती",
+      "demandBasis": "मागणीचा अंदाज कशावरून"
+    },
+    "howTitle": "या सूचना कशा काढल्या जातात",
+    "how": {
+      "windows": "शेवटच्या {{recent}} दिवसांची तुलना त्याआधीच्या {{baseline}} दिवसांशी केली जाते.",
+      "supply": "सामान्याच्या {{high}}× किंवा जास्त आवक म्हणजे जास्त; सामान्याच्या {{low}}× किंवा कमी म्हणजे तुटवडा.",
+      "price": "{{pct}}% किंवा जास्त भाव बदल, किंवा असामान्य भाव (z-स्कोअर {{z}} किंवा जास्त) नोंदवला जातो.",
+      "volatility": "दररोज {{cv}}% किंवा जास्त भाव चढउतार अस्थिर म्हणून नोंदवला जातो.",
+      "demand": "उपलब्ध असल्यास मागणी नोंदवलेल्या व्यवहार प्रमाणावरून घेतली जाते; नसल्यास सामान्य आवकेवरून. ती नेहमी अंदाजित म्हणून दाखवली जाते.",
+      "stale": "शेवटच्या {{days}} दिवसांत अहवाल नसलेले बाजार वगळले जातात.",
+      "rulesLink": "मर्यादा सेटिंग्जमध्ये बदलता येतात."
+    }
+  },
+  "dashboard": {
+    "title": "बाजार डॅशबोर्ड",
+    "subtitle": "{{place}} साठी मंडी भाव आणि पुरवठा",
+    "crop": "पीक",
+    "chooseCrop": "सूचना पाहण्यासाठी पीक निवडा.",
+    "noTrend": "इथे या पिकाचा भाव इतिहास अजून नाही.",
+    "noArrivals": "या नोंदींमध्ये आवकेचे प्रमाण नाही.",
+    "kpi": {
+      "latest": "ताजा अहवाल",
+      "markets": "नोंदवणाऱ्या मंड्या",
+      "commodities": "नोंदवलेला शेतमाल",
+      "states": "डेटा असलेली राज्ये/केंद्रशासित प्रदेश",
+      "onLatest": "ताज्या तारखेला",
+      "statesHint": "जतन नोंदींमध्ये"
+    },
+    "priceTrend": {
+      "title": "{{crop}} भाव कल",
+      "subtitle": "नोंदवणाऱ्या मंड्यांमधील मध्यक मॉडल भाव (₹/क्विंटल)",
+      "series": "मध्यक भाव"
+    },
+    "arrivalTrend": {
+      "title": "{{crop}} आवक",
+      "subtitle": "दररोज एकूण नोंदवलेली आवक (क्विंटल)",
+      "series": "आवक"
+    },
+    "alerts": {
+      "title": "पुरवठा आणि भाव सूचना",
+      "subtitle": "बाजारांमध्ये काय बदलले",
+      "none": "या पिकासाठी आणि भागासाठी सूचना नाहीत."
+    },
+    "best": {
+      "title": "सर्वाधिक नोंदवलेले भाव",
+      "subtitle": "गेले 7 दिवस, वाहतूक खर्चापूर्वी",
+      "none": "इथे या पिकाचे अलीकडील भाव नाहीत.",
+      "note": "सर्वाधिक भाव म्हणजे नेहमीच सर्वोत्तम सौदा नाही. जाण्यापूर्वी वाहतुकीनंतरच्या निव्वळ उत्पन्नाची तुलना करा.",
+      "compare": "निव्वळ उत्पन्नाची तुलना करा"
+    },
+    "forecast": {
+      "title": "भाव अंदाज (7 दिवस)",
+      "subtitle": "एका मंडीच्या जुन्या भावांवरून",
+      "needMarket": "अंदाज पाहण्यासाठी अलीकडील भाव असलेले पीक निवडा.",
+      "unavailable": "विश्वासार्ह अंदाजासाठी {{market}} मध्ये पुरेसा इतिहास नाही.",
+      "up": "{{market}}: {{date}} पर्यंत सुमारे {{price}} अपेक्षित (संभाव्य {{low}} – {{high}}), आतापेक्षा जास्त.",
+      "down": "{{market}}: {{date}} पर्यंत सुमारे {{price}} अपेक्षित (संभाव्य {{low}} – {{high}}), आतापेक्षा कमी.",
+      "flat": "{{market}}: {{date}} पर्यंत सुमारे {{price}} वर स्थिर राहण्याची अपेक्षा (संभाव्य {{low}} – {{high}}).",
+      "basis": "शेवटचा भाव {{last}}, {{date}} रोजी; {{days}} दिवसांचा इतिहास वापरला."
+    },
+    "regional": {
+      "title": "प्रादेशिक बाजार हालचाल",
+      "subtitle": "ताज्या तारखेला सर्वाधिक अहवाल असलेली राज्ये",
+      "none": "ताज्या तारखेला अहवाल नाहीत.",
+      "row": "{{markets}} मंड्या · {{crops}} पिके",
+      "map": "नकाशा उघडा"
+    },
+    "empty": {
+      "title": "अजून मंडी डेटा नाही",
+      "description": "खऱ्या नोंदी जतन होईपर्यंत काहीही दाखवले जात नाही. तुम्ही हे करू शकता:",
+      "optionApi": "सर्व्हरवर मोफत data.gov.in API की जोडा आणि अद्ययावत करा — संपूर्ण भारताचे दैनिक ॲगमार्कनेट भाव.",
+      "optionCsv": "ॲगमार्कनेटवरून काढलेला भाव/आवक अहवाल (CSV) आयात करा.",
+      "optionDemo": "ॲप वापरून पाहण्यासाठी स्पष्ट लेबल असलेला डेमो डेटा लोड करा.",
+      "cta": "डेटा स्रोतकडे जा"
+    },
+    "areaEmpty": {
+      "title": "{{place}} साठी नोंदी नाहीत",
+      "description": "ठिकाण मेनूमध्ये जवळचा जिल्हा किंवा संपूर्ण भारत निवडा, किंवा डेटा स्रोत अद्ययावत करा."
+    },
+    "demoBanner": {
+      "title": "हे डेमो आकडे आहेत, थेट मंडी भाव नाहीत",
+      "text": "संपूर्ण भारताचे खरे ॲगमार्कनेट भाव लोड करण्यासाठी तुमची मोफत data.gov.in की जोडा आणि डेटा स्रोतवर “आता अद्ययावत करा” दाबा. मग तिथेच डेमो डेटा हटवा.",
+      "cta": "थेट डेटा मिळवा"
+    }
+  },
+  "mandi": {
+    "table": {
+      "title": "ताजे मंडी भाव",
+      "titleCrop": "{{crop}} चे ताजे भाव",
+      "subtitle": "प्रत्येक मंडी आणि वाणाचा ताजा अहवाल (गेले 30 दिवस)",
+      "onDate": "{{date}} चे अहवाल",
+      "emptyTitle": "भाव सापडले नाहीत",
+      "emptyDescription": "या फिल्टरशी कोणतीही जतन नोंद जुळत नाही. दुसरी तारीख, पीक किंवा भाग वापरून पाहा.",
+      "select": "निवडा",
+      "selectMarket": "तुलनेसाठी {{market}} निवडा",
+      "selectHint": "इतिहास पाहण्यासाठी आणि निव्वळ उत्पन्नाची तुलना करण्यासाठी जास्तीत जास्त {{max}} मंड्या निवडा.",
+      "min": "किमान",
+      "max": "कमाल",
+      "modal": "मॉडल",
+      "arrivals": "आवक",
+      "date": "नोंद",
+      "units": "भाव ₹ प्रति क्विंटलमध्ये.",
+      "truncated": "{{total}} पैकी {{shown}} ओळी दाखवत आहे — अधिक पाहण्यासाठी फिल्टर कमी करा.",
+      "compareTop": "पहिल्या 3 मंड्यांची तुलना करा"
+    },
+    "history": {
+      "title": "भाव इतिहास",
+      "subtitle": "प्रत्येक मंडीतील सर्वाधिक नोंदवलेले वाण",
+      "measure": "दाखवा",
+      "price": "भाव",
+      "arrivals": "आवक",
+      "period": "कालावधी",
+      "days_one": "{{count}} दिवस",
+      "days_other": "{{count}} दिवस",
+      "none": "या कालावधीत या मंड्यांचा इतिहास नाही.",
+      "noArrivals": "या नोंदींमध्ये आवकेचे प्रमाण नाही."
+    },
+    "net": {
+      "title": "निव्वळ उत्पन्न तुलना",
+      "subtitle": "वाहतूक आणि इतर खर्चानंतर तुमच्या हाती काय राहते",
+      "quantity": "प्रमाण (क्विंटल)",
+      "rate": "वाहतूक (₹ प्रति क्विंटल प्रति कि.मी.)",
+      "other": "इतर खर्च (₹ प्रति क्विंटल)",
+      "maxAge": "यापेक्षा जुने भाव वगळा (दिवस)",
+      "distance": "अंतर (कि.मी.)",
+      "distanceFor": "{{market}} पर्यंतचे अंतर कि.मी.मध्ये",
+      "price": "भाव",
+      "transport": "वाहतूक",
+      "net": "तुमच्या हाती",
+      "noDistance": "अंतर टाका",
+      "stale": "भाव जुना आहे",
+      "run": "गणना करा",
+      "hint": "अंतर नसलेल्या बाजारांना क्रमांक दिला जात नाही.",
+      "best": "सर्वोत्तम निव्वळ उत्पन्न: {{market}}.",
+      "margin": "{{next}} पेक्षा तुमच्या हाती {{amount}} जास्त राहतात.",
+      "noBest": "कोणत्याही बाजाराला क्रमांक देता आला नाही. अंतर टाका आणि भाव अलीकडील आहेत याची खात्री करा.",
+      "highestNotBest": "{{market}} मध्ये भाव सर्वाधिक आहे पण खर्चानंतर तुमच्या हाती {{amount}} कमी राहतील.",
+      "missing": "क्रमांक नाही (अंतर नाही): {{markets}}.",
+      "formula": "तुमच्या हाती = भाव × प्रमाण − वाहतूक (अंतर × दर × प्रमाण) − इतर खर्च.",
+      "reasons": {
+        "no_recent_price": "अलीकडील भाव नाही",
+        "variety_not_reported": "वाण नोंदवलेले नाही"
+      }
+    },
+    "forecast": {
+      "title": "7 दिवसांचा अंदाज",
+      "subtitle": "या मंडीच्या जुन्या भावांवर आधारित",
+      "basis": "वाण {{variety}} · {{days}} दिवसांचा इतिहास ({{filled}} रिकामे दिवस भरले) · शेवटचा अहवाल {{date}}."
+    }
+  },
+  "map": {
+    "title": "भारत बाजार नकाशा",
+    "subtitle": "{{total}} पैकी {{withData}} राज्ये व केंद्रशासित प्रदेशांच्या नोंदी जतन आहेत.",
+    "stateTooltip": "नोंदींमध्ये {{markets}} मंड्या · {{districts}} जिल्हे",
+    "capitalNote": "राज्य सारांश म्हणून खूण राजधानीवर ({{capital}}) ठेवली",
+    "legend": {
+      "state": "राज्य सारांश (आकार = मंड्या)",
+      "noData": "नोंदी नसलेले राज्य",
+      "mandi": "ज्ञात ठिकाण असलेली मंडी"
+    },
+    "coordsNote": "फक्त ज्ञात निर्देशांक असलेल्या मंड्या दाखवल्या आहेत. इतर खालील यादीत आहेत; कोणतेही ठिकाण अंदाजाने ठरवले जात नाही.",
+    "precision": {
+      "town_centre_approx": "ठिकाण: गावाचे केंद्र (अंदाजे)",
+      "exact": "ठिकाण: अचूक",
+      "unknown": "ठिकाणाची अचूकता अज्ञात"
+    },
+    "directory": "मंडी यादी",
+    "directoryIn": "{{state}} मधील मंड्या",
+    "directorySubtitle": "जतन नोंदींमध्ये दिसणाऱ्या बाजारांवरून तयार.",
+    "searchLabel": "मंड्या शोधा",
+    "searchPlaceholder": "मंडी किंवा जिल्ह्याचे नाव",
+    "records": "नोंदी",
+    "lastReported": "शेवटचा अहवाल",
+    "actions": "क्रिया",
+    "viewPrices": "भाव",
+    "setMine": "माझी मंडी म्हणून ठेवा",
+    "more": "{{total}} पैकी {{shown}} दाखवत आहे. कमी करण्यासाठी शोधा."
+  },
+  "sources": {
+    "names": {
+      "ogd_current": "ॲगमार्कनेट दैनिक भाव (data.gov.in)",
+      "ogd_variety": "वाणनिहाय दैनिक भाव (data.gov.in)",
+      "csv_upload": "आयात केलेला ॲगमार्कनेट अहवाल",
+      "enam": "ई-नाम",
+      "synthetic": "डेमो डेटा (तयार केलेला)"
+    },
+    "about": {
+      "ogd_current": "संपूर्ण भारतातील APMC मंड्यांनी नोंदवलेले दैनिक किमान, कमाल आणि मॉडल भाव, भारत सरकारने data.gov.in वर प्रकाशित केलेले. आवकेचे प्रमाण नाही.",
+      "ogd_variety": "प्रत्येक मंडीचे वाण आणि दर्जानिहाय दैनिक भाव, data.gov.in वर प्रकाशित. आवकेचे प्रमाण नाही.",
+      "csv_upload": "agmarknet.gov.in वरून डाउनलोड केलेला अहवाल अपलोड करा. आवक स्तंभ असलेले अहवाल पुरवठा डेटा जोडतात.",
+      "enam": "ई-नाम दस्तऐवजीकृत सार्वजनिक API प्रकाशित करत नाही, म्हणून ते जोडलेले नाही. त्याचा डेटा वापरला जात नाही."
+    },
+    "configured": "जोडलेले",
+    "needsKey": "API की आवश्यक",
+    "manual": "हाताने अपलोड",
+    "notIntegrated": "जोडलेले नाही",
+    "arrivals": "आवकेचे प्रमाण समाविष्ट",
+    "lastSuccess": "शेवटचे यशस्वी अद्ययावतीकरण: {{when}}",
+    "neverSynced": "कधीही अद्ययावत केले नाही",
+    "staleWarning": "शेवटचे अद्ययावतीकरण अयशस्वी झाले किंवा डेटा जुना आहे. {{date}} रोजी शेवटचा नोंदवलेला जतन डेटा दाखवत आहे.",
+    "lastError": "शेवटची त्रुटी",
+    "syncNow": "आता अद्ययावत करा",
+    "forceSync": "अलीकडे झाले असले तरी अद्ययावत करा",
+    "syncing": "अद्ययावत होत आहे…",
+    "syncResult": "{{fetched}} आणले: {{inserted}} नवीन, {{updated}} बदललेले, {{duplicates}} बदल नाही, {{rejected}} नाकारले.",
+    "recordsTotal": "जतन नोंदी",
+    "schedulerOn": "दर {{minutes}} मिनिटांनी आपोआप अद्ययावत.",
+    "schedulerOff": "आपोआप अद्ययावतीकरण बंद आहे (API की नाही किंवा अंतर 0).",
+    "run": {
+      "success": "यशस्वी",
+      "partial": "अंशतः",
+      "failed": "अयशस्वी",
+      "running": "सुरू आहे",
+      "skipped": "वगळले"
+    },
+    "trigger": {
+      "manual": "हाताने",
+      "scheduled": "नियोजित",
+      "import": "आयात"
+    },
+    "key": {
+      "title": "अधिकृत data.gov.in स्रोत जोडा",
+      "step1": "data.gov.in वर मोफत नोंदणी करा आणि “My Account” उघडा.",
+      "step2": "तुमची API की कॉपी करा.",
+      "step3": "backend/.env मध्ये हे जोडा:",
+      "step4": "सर्व्हर पुन्हा सुरू करा, मग “आता अद्ययावत करा” दाबा.",
+      "note": "की सर्व्हरवरच राहते. ती कधीही ब्राउझरला पाठवली जात नाही."
+    },
+    "import": {
+      "title": "ॲगमार्कनेट अहवाल आयात करा",
+      "subtitle": "राज्य, जिल्हा, बाजार, शेतमाल, वाण, तारीख आणि भाव असलेली CSV",
+      "file": "CSV फाइल",
+      "kind": "हा कोणता डेटा आहे?",
+      "kindObserved": "खरे नोंदवलेले भाव",
+      "kindSynthetic": "डेमो / चाचणी डेटा",
+      "unit": "फाइलमधील भावाचे एकक",
+      "perKg": "₹ / किलो (क्विंटलमध्ये रूपांतरित)",
+      "note": "ही फाइल कुठून आली?",
+      "notePlaceholder": "उदा. agmarknet.gov.in अहवाल, टोमॅटो, महाराष्ट्र, जाने–मार्च 2026",
+      "columns": "आवश्यक स्तंभ: State, District, Market, Commodity, Variety, Arrival Date, Min/Max/Modal Price. ऐच्छिक: Grade, Arrivals (शीर्षकात एककासह, उदा. “Arrivals (Tonnes)”). दुहेरी नोंदी वगळल्या जातात.",
+      "submit": "आयात करा",
+      "result": "{{inserted}} नवीन, {{updated}} बदललेले, {{duplicates}} दुहेरी, {{rejected}} नाकारले; {{arrivals}} ओळींमध्ये आवक.",
+      "unmatched": "पीक यादीत नाही (जतन केले, विश्लेषण नाही): {{list}}."
+    },
+    "demo": {
+      "title": "डेमो डेटा",
+      "subtitle": "की शिवाय ॲप वापरून पाहण्यासाठी",
+      "description": "काही खऱ्या मंड्यांसाठी स्पष्ट लेबल असलेल्या डेमो नोंदी तयार करते. त्या कधीही खरे भाव म्हणून दाखवल्या जात नाहीत आणि कधीही हटवता येतात.",
+      "load": "डेमो डेटा लोड करा",
+      "delete": "डेमो डेटा हटवा",
+      "confirmDelete": "सर्व डेमो नोंदी हटवायच्या?",
+      "loaded": "{{count}} डेमो नोंदी जोडल्या.",
+      "deleted": "{{count}} डेमो नोंदी हटवल्या."
+    },
+    "log": {
+      "title": "अद्ययावत आणि आयात लॉग",
+      "subtitle": "प्रत्येक अद्ययावतीकरण आणि आयात, संख्या आणि त्रुटींसह",
+      "empty": "अजून काहीही अद्ययावत किंवा आयात केलेले नाही.",
+      "started": "सुरुवात",
+      "source": "स्रोत",
+      "status": "निकाल",
+      "fetched": "आणले",
+      "inserted": "नवीन",
+      "updated": "बदललेले",
+      "duplicates": "बदल नाही",
+      "rejected": "नाकारले",
+      "error": "त्रुटी"
+    },
+    "history": {
+      "title": "भाव इतिहास लोड करा",
+      "subtitle": "data.gov.in वरील अधिकृत वाणनिहाय ॲगमार्कनेट डेटासेटमधून एका राज्यातील एका पिकाचे जुने दैनिक भाव. अंदाज, सूचना आणि \"असे झाले तर?\" साठी आवश्यक.",
+      "chooseState": "राज्य निवडा",
+      "load": "इतिहास लोड करा",
+      "loading": "इतिहास लोड होत आहे…",
+      "wait": "मोठ्या पिकासाठी आणि राज्यासाठी याला अनेक मिनिटे लागू शकतात. हे पान उघडे ठेवा.",
+      "none": "data.gov.in ने या पिकासाठी आणि राज्यासाठी कोणत्याही नोंदी दिल्या नाहीत. तिथे हे पीक दुसऱ्या नावाने असू शकते, किंवा या राज्यात नोंदवले जात नसेल."
+    }
+  },
+  "marketStatus": {
+    "surplus": "खूप जास्त पुरवठा",
+    "shortage": "खूप कमी पुरवठा",
+    "balanced": "संतुलित",
+    "unknown": "पुरेसा डेटा नाही"
   }
 }

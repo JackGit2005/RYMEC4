@@ -106,6 +106,20 @@ Set `DATABASE_URL` in `backend/.env` to the Postgres connection string from Supa
 `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
 It contains the database password: keep it in the backend environment only.
 
+### Live Agmarknet prices (data.gov.in)
+
+1. Put your key in `backend/.env` (this file is in `.gitignore`; never commit it):
+   `DATA_GOV_IN_API_KEY=your-key`
+2. Test the connection without saving anything:
+   `cd backend` then `.venv\Scripts\python scripts\check_ogd.py` (Windows) or `python scripts/check_ogd.py`.
+   It prints the real HTTP status, data.gov.in's own error message if there is one, the returned
+   fields, sample records and how they map to the app's fields. The key is never printed.
+3. Start the app, open **Data Sources** and press **Refresh now**. Records are stored without
+   duplicates; the page shows the connection status, stored record count and last refresh time.
+
+data.gov.in may refuse connections from servers outside India, so run the check and the refresh
+from a computer in India.
+
 ### Tests
 
 ```bash
@@ -125,6 +139,8 @@ data (`frontend/src/test/fixtures/`).
 |-------|----------|---------|
 | backend | `DATABASE_URL` | **Secret.** Supabase Postgres connection string; default local SQLite file |
 | backend | `APP_ENV`, `LOG_LEVEL` | Environment name, log level |
+| backend | `DATA_GOV_IN_API_KEY` | **Secret.** data.gov.in API key for live Agmarknet prices |
+| backend | `MARKET_SYNC_INTERVAL_MINUTES` | Automatic refresh interval (0 = off) |
 | backend | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API |
 | backend | `MIN_HISTORY_DAYS`, `BACKTEST_WINDOWS` | Forecast settings |
 | frontend | `VITE_API_BASE_URL` | Backend URL including `/api/v1` (public) |

@@ -8,6 +8,10 @@ import { api } from '@/lib/api'
 import en from '@/locales/en.json'
 import kn from '@/locales/kn.json'
 import hi from '@/locales/hi.json'
+import mr from '@/locales/mr.json'
+import te from '@/locales/te.json'
+import ta from '@/locales/ta.json'
+import ml from '@/locales/ml.json'
 // Real responses captured from the backend running on SYNTHETIC demo data (see README → Testing).
 import hubChatFx from '@/test/fixtures/hub_chat.json'
 import hubCompareFx from '@/test/fixtures/hub_compare.json'
@@ -53,8 +57,11 @@ function withHubData() {
   vi.mocked(api.marketPrices).mockResolvedValue(hubPricesFx as unknown as PricesResult)
 }
 
-const switchTo = (lang: 'en' | 'kn' | 'hi') =>
-  fireEvent.change(screen.getAllByRole('combobox', { name: en.language.switcherLabel })[0], { target: { value: lang } })
+const LOCALE_DATA = { en, kn, hi, mr, te, ta, ml }
+/** The menu is labelled in whichever language is active, so accept any of the seven labels. */
+const SWITCHER_NAMES = new Set(Object.values(LOCALE_DATA).map((l) => l.language.switcherLabel))
+const switchTo = (lang: keyof typeof LOCALE_DATA) =>
+  fireEvent.change(screen.getAllByRole('combobox', { name: (n) => SWITCHER_NAMES.has(n) })[0], { target: { value: lang } })
 
 beforeEach(() => {
   vi.spyOn(api, 'health').mockResolvedValue(healthy)
@@ -130,8 +137,13 @@ describe('language switcher', () => {
     expect(document.documentElement.lang).toBe('kn')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('kn')
     expect(detectInitialLanguage()).toBe('kn')
-    await act(async () => switchTo('hi'))
-    expect(screen.getByRole('heading', { level: 1, name: hi.dashboard.title })).toBeInTheDocument()
+    for (const lang of ['hi', 'mr', 'te', 'ta', 'ml'] as const) {
+      await act(async () => switchTo(lang))
+      const t = LOCALE_DATA[lang]
+      expect(screen.getByRole('heading', { level: 1, name: t.dashboard.title }), lang).toBeInTheDocument()
+      expect(screen.getAllByRole('link', { name: t.nav.items.bestMarket.label }).length, lang).toBeGreaterThan(0)
+      expect(document.documentElement.lang).toBe(lang)
+    }
     await act(async () => switchTo('en'))
     expect(screen.getByRole('heading', { level: 1, name: en.dashboard.title })).toBeInTheDocument()
   })

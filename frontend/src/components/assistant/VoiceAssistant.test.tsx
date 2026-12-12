@@ -68,7 +68,7 @@ beforeEach(async () => {
   vi.spyOn(api, 'overview').mockResolvedValue({ has_data: false, records_total: 0 })
   for (const k of ['marketSignals', 'marketPrices', 'marketForecast', 'sources', 'syncRuns', 'signalRules', 'marketHistory'] as const)
     vi.spyOn(api, k).mockImplementation(never)
-  vi.spyOn(api, 'voiceConfig').mockResolvedValue({ voice_configured: true, connection_type: 'webrtc', languages: [] })
+  vi.spyOn(api, 'voiceConfig').mockResolvedValue({ voice_configured: true, mode: 'public', connection_type: 'webrtc', languages: [] })
   await i18n.changeLanguage('en')
 })
 afterEach(() => vi.restoreAllMocks())
@@ -103,7 +103,7 @@ describe('AgriSense voice assistant panel', () => {
 
   it('starts a voice session with a server token, the chosen language and page context', async () => {
     setMic(async () => ({ getTracks: () => [{ stop: vi.fn() }] }) as unknown as MediaStream)
-    const session = vi.spyOn(api, 'voiceSession').mockResolvedValue({ conversation_token: 'tok-1', connection_type: 'webrtc' })
+    const session = vi.spyOn(api, 'voiceSession').mockResolvedValue({ mode: 'token', conversation_token: 'tok-1', connection_type: 'webrtc' })
     renderAt('/mandi-prices')
     await openPanel()
     fireEvent.change(screen.getByRole('combobox', { name: en.voiceAssistant.language }), { target: { value: 'kn' } })
@@ -117,6 +117,19 @@ describe('AgriSense voice assistant panel', () => {
     expect(Object.keys(opts.clientTools).sort()).toEqual([...DATA_TOOLS, ...NAV_TOOLS].sort())
     // No API key or secret ever passes through the browser.
     expect(JSON.stringify(opts)).not.toMatch(/xi-api-key|sk_/i)
+  })
+
+  it('connects to the public agent by its ID when the server has no ElevenLabs key', async () => {
+    setMic(async () => ({ getTracks: () => [{ stop: vi.fn() }] }) as unknown as MediaStream)
+    vi.spyOn(api, 'voiceSession').mockResolvedValue({ mode: 'public', agent_id: 'agent_public1', connection_type: 'webrtc' })
+    renderAt('/')
+    await openPanel()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.voiceAssistant.start) }))
+    await waitFor(() => expect(conv.startSession).toHaveBeenCalled())
+    const opts = conv.startSession.mock.calls[0][0]
+    expect(opts.agentId).toBe('agent_public1')
+    expect(opts.conversationToken).toBeUndefined()
+    expect(opts.connectionType).toBe('webrtc')
   })
 
   it('explains a blocked microphone and does not start a session', async () => {
@@ -146,7 +159,7 @@ describe('AgriSense voice assistant panel', () => {
   })
 
   it('falls back to typed answers from stored records when voice is not set up', async () => {
-    vi.mocked(api.voiceConfig).mockResolvedValue({ voice_configured: false, connection_type: 'webrtc', languages: [] })
+    vi.mocked(api.voiceConfig).mockResolvedValue({ voice_configured: false, mode: 'off', connection_type: 'webrtc', languages: [] })
     const reply: ChatResponse = {
       lang: 'en',
       intent: 'price',

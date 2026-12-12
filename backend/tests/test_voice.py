@@ -36,13 +36,29 @@ def tool(c, name, **body):
 # ------------------------------------------------------------------ voice session
 
 
-def test_voice_config_without_keys(client):
+def test_voice_config_without_key_uses_public_agent(client):
     r = client.get(f"{API}/voice/config").json()
-    assert r["voice_configured"] is False
+    assert r["voice_configured"] is True and r["mode"] == "public"
     assert "key" not in json.dumps(r).lower()
 
 
-def test_voice_session_not_configured(client):
+def test_voice_session_public_agent_without_key(client, monkeypatch):
+    def handler(req):  # pragma: no cover - must not be called
+        raise AssertionError("no ElevenLabs call without a key")
+
+    _mock_elevenlabs(monkeypatch, handler)
+    r = client.post(f"{API}/voice/session")
+    assert r.status_code == 200, r.text
+    assert r.json() == {
+        "agent_id": "agent_9701m9p1k2n3ek1942dwszt6zng6",
+        "connection_type": "webrtc",
+        "mode": "public",
+    }
+
+
+def test_voice_session_not_configured(client, settings):
+    settings.elevenlabs_agent_id = ""
+    assert client.get(f"{API}/voice/config").json()["mode"] == "off"
     r = client.post(f"{API}/voice/session")
     assert r.status_code == 503
     assert r.json()["error"]["code"] == "voice_not_configured"
@@ -74,13 +90,17 @@ def test_voice_session_returns_token_and_never_the_key(client, settings, monkeyp
     _mock_elevenlabs(monkeypatch, handler)
     r = client.post(f"{API}/voice/session")
     assert r.status_code == 200, r.text
-    assert r.json() == {"conversation_token": "short-lived-token", "connection_type": "webrtc"}
+    assert r.json() == {
+        "conversation_token": "short-lived-token",
+        "connection_type": "webrtc",
+        "mode": "token",
+    }
     assert "test-eleven-key" not in r.text
     assert seen["key"] == "test-eleven-key"
     assert seen["url"].startswith(
         "https://api.elevenlabs.io/v1/convai/conversation/token?agent_id=agent_test123"
     )
-    assert client.get(f"{API}/voice/config").json()["voice_configured"] is True
+    assert client.get(f"{API}/voice/config").json()["mode"] == "token"
 
 
 @pytest.mark.parametrize(

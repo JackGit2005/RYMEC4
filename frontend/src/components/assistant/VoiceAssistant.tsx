@@ -154,9 +154,10 @@ function VoicePanel() {
         setMic('denied')
         return
       }
-      let token: string
+      let auth: { conversationToken: string } | { agentId: string }
       try {
-        token = (await api.voiceSession()).conversation_token
+        const session = await api.voiceSession()
+        auth = session.mode === 'public' ? { agentId: session.agent_id } : { conversationToken: session.conversation_token }
       } catch (e) {
         const info = describeError(e)
         setProblem(info.serverMessage ?? t('voiceAssistant.errors.generic'))
@@ -167,7 +168,7 @@ function VoicePanel() {
       )
       lastContext.current = ''
       conversation.startSession({
-        conversationToken: token,
+        ...auth,
         connectionType: 'webrtc',
         clientTools,
         dynamicVariables: contextVars(),

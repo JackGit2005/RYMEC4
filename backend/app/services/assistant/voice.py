@@ -2,6 +2,7 @@
 
 The ElevenLabs API key is read from the server environment only. The browser asks this backend for a
 short-lived WebRTC conversation token for the configured agent; the key itself never leaves the server.
+Without a key the agent must be public in ElevenLabs, and the browser connects with the agent ID only.
 """
 
 from __future__ import annotations
@@ -26,16 +27,24 @@ class VoiceNotConfiguredError(AppError):
 def public_config(settings: Settings) -> dict[str, object]:
     return {
         "voice_configured": settings.voice_configured,
+        "mode": settings.voice_mode,
         "connection_type": "webrtc",
         "languages": ["en", "kn", "hi", "mr", "te", "ta", "ml"],
     }
 
 
 def conversation_token(settings: Settings, transport: httpx.BaseTransport | None = None) -> dict[str, str]:
-    if not settings.voice_configured or settings.elevenlabs_api_key is None:
+    if not settings.voice_configured:
         raise VoiceNotConfiguredError(
             "The voice assistant is not set up on this server yet. You can still type your question."
         )
+    if settings.elevenlabs_api_key is None:
+        # Public agent: no secret involved; the agent ID is public by design.
+        return {
+            "agent_id": settings.elevenlabs_agent_id.strip(),
+            "connection_type": "webrtc",
+            "mode": "public",
+        }
     url = settings.elevenlabs_base_url.rstrip("/") + TOKEN_PATH
     try:
         with httpx.Client(timeout=settings.elevenlabs_timeout_seconds, transport=transport) as client:
@@ -78,4 +87,4 @@ def conversation_token(settings: Settings, transport: httpx.BaseTransport | None
         token = None
     if not isinstance(token, str) or not token:
         raise ServiceUnavailableError("The voice service sent an unexpected reply.", code="voice_unavailable")
-    return {"conversation_token": token, "connection_type": "webrtc"}
+    return {"conversation_token": token, "connection_type": "webrtc", "mode": "token"}

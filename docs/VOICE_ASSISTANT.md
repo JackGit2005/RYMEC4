@@ -7,18 +7,23 @@ chatbot (`/assistant/chat`) is kept: it answers typed questions when no voice ca
 ## How it works
 
 ```
-Browser (VoiceAssistant.tsx)                     Backend (FastAPI)                 ElevenLabs
+Browser (VoiceAssistant.tsx)                     Backend (FastAPI)
  1. asks for microphone permission
- 2. POST /api/v1/voice/session  ───────────────▶  uses ELEVENLABS_API_KEY  ───────▶ GET /v1/convai/conversation/token
-                                ◀── short-lived conversation token ───────────────
- 3. startSession({conversationToken, connectionType: "webrtc", clientTools, dynamicVariables, overrides})
-                                    ◀════════ voice call (WebRTC) with the agent ═══════▶
+ 2. POST /api/v1/voice/session  ───────────────▶  no ELEVENLABS_API_KEY  → {mode: "public", agent_id}
+                                                  with ELEVENLABS_API_KEY → {mode: "token", conversation_token}
+                                                  (the key is used only here, to get a short-lived token)
+ 3. startSession({agentId | conversationToken, connectionType: "webrtc", clientTools, dynamicVariables, overrides})
+                                    ◀════════ voice call (WebRTC) with the ElevenLabs agent ═══════▶
  4. agent calls a client tool
     • data tool  → POST /api/v1/assistant/tools/{name}  (validated, rate limited, read-only)
     • navigation → React Router + MarketContext in the browser (fixed list of pages)
 ```
 
-* The **API key never leaves the backend**. The browser receives only a short-lived token.
+* **Public mode (default, no key needed):** the AgriSense agent is public in ElevenLabs, so the
+  browser connects with the agent ID alone. The agent ID is not a secret.
+* **Token mode (optional):** turn on authentication for the agent in the ElevenLabs dashboard and put
+  `ELEVENLABS_API_KEY` in `backend/.env`. The key never leaves the backend; the browser gets only a
+  short-lived token.
 * All 17 tools are ElevenLabs **client tools** so they can use the local backend (which ElevenLabs
   cannot reach on `localhost`) and move the farmer's screen.
 * Current page, crop, state, district, mandi and language are sent as **dynamic variables** at the
@@ -60,21 +65,17 @@ answer `ok: true` only after the router really shows the page.
 
 ## Setup (code side, on your computer)
 
-1. In ElevenLabs: **Developers → API keys → Create key**, give it the *ElevenLabs Agents* permission.
-2. Add to `backend/.env` (never to frontend files):
+Nothing to configure: the backend uses the AgriSense agent ID by default
+(`ELEVENLABS_AGENT_ID` in `backend/.env` overrides it; an empty value turns voice off).
 
-   ```
-   ELEVENLABS_API_KEY=<your key>
-   ELEVENLABS_AGENT_ID=agent_9701m9p1k2n3ek1942dwszt6zng6
-   ```
-3. Restart `start-windows.bat`. `GET /api/v1/voice/config` should now show `"voice_configured": true`.
-4. Open the website, press the microphone button, then **Start talking** and allow the microphone.
+1. Pull the latest code and run `start-windows.bat` (it installs the new `@elevenlabs/react` package).
+2. Open the website, press the green microphone button, then **Start conversation** and allow the microphone.
 
-Without these two values the panel still opens and the typed assistant works; the voice button
-explains that voice is not set up.
+`GET /api/v1/voice/config` shows `"mode": "public"`, `"token"` or `"off"`.
 
-The free ElevenLabs plan includes a monthly credit allowance; voice minutes use it. Check usage in
-the ElevenLabs dashboard.
+Voice minutes use your ElevenLabs credits (free plan: a monthly allowance). Because a public agent can
+be used by anyone who knows its ID, add your website's domain under the agent's **Security →
+allowlist** before publishing the site, or switch to token mode.
 
 ## Manual steps in the ElevenLabs dashboard (optional)
 
@@ -103,7 +104,8 @@ threshold or a feature changes:
 
 ## Security
 
-* Key only in `backend/.env`; token endpoint rate limited (6 per minute per client by default).
+* No key in the browser, ever. In token mode the key is only in `backend/.env`; the session endpoint
+  is rate limited (6 per minute per client by default).
 * Tool endpoint: fixed list of tool names, Pydantic validation (lengths, characters, ranges, date
   format, allowed languages), rate limited (60 per minute), read-only queries only. No SQL, no data
   changes, no deletes; simulations never write.

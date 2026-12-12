@@ -15,6 +15,9 @@ APP_VERSION = "2.1.1"
 API_PREFIX = "/api/v1"
 
 
+DEFAULT_ELEVENLABS_AGENT_ID = "agent_9701m9p1k2n3ek1942dwszt6zng6"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -68,7 +71,11 @@ class Settings(BaseSettings):
     # ---- ElevenLabs voice assistant (optional). The API key stays on the server; the browser only
     # receives a short-lived conversation token from /voice/session.
     elevenlabs_api_key: SecretStr | None = None
-    elevenlabs_agent_id: str = Field(default="", max_length=80)
+    # Public agent ID of the "AgriSense Voice Assistant" (not a secret). Set ELEVENLABS_AGENT_ID to use another
+    # agent, or to an empty value to turn voice off.
+    elevenlabs_agent_id: str = Field(
+        default=DEFAULT_ELEVENLABS_AGENT_ID, max_length=80, pattern=r"^[A-Za-z0-9_-]*$"
+    )
     elevenlabs_base_url: str = "https://api.elevenlabs.io"
     elevenlabs_timeout_seconds: float = Field(default=15, ge=2, le=60)
     voice_session_rate_limit_per_minute: int = Field(default=6, ge=1, le=120)
@@ -107,7 +114,15 @@ class Settings(BaseSettings):
 
     @property
     def voice_configured(self) -> bool:
-        return self.elevenlabs_api_key is not None and bool(self.elevenlabs_agent_id.strip())
+        return bool(self.elevenlabs_agent_id.strip())
+
+    @property
+    def voice_mode(self) -> str:
+        """'token': private agent, the backend gets a short-lived token with the key.
+        'public': no key on this server, the browser connects to the public agent by its ID."""
+        if not self.voice_configured:
+            return "off"
+        return "token" if self.elevenlabs_api_key is not None else "public"
 
     @property
     def database_kind(self) -> str:

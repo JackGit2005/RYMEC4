@@ -3,6 +3,7 @@
 This is deliberately separate from the historical analytics dataset: a current reported
 mandi price does not imply that AGRI INTELLIGENCE has enough history to forecast it.
 """
+
 import json
 from datetime import UTC, datetime
 from urllib.error import HTTPError, URLError
@@ -11,7 +12,8 @@ from urllib.request import Request, urlopen
 
 from fastapi import APIRouter, HTTPException, Query
 
-from app.core.catalog import CROPS, crop as get_crop
+from app.core.catalog import CROPS
+from app.core.catalog import crop as get_crop
 
 router = APIRouter(prefix="/produce", tags=["Produce market"])
 
@@ -74,12 +76,16 @@ def produce_prices(
         "state": state,
         "data": payload.get("data", []),
         "total": payload.get("meta", {}).get("total", len(payload.get("data", []))),
-        "note": payload.get("meta", {}).get("note", "Daily market-reported prices; not a guaranteed sale price."),
+        "note": payload.get("meta", {}).get(
+            "note", "Daily market-reported prices; not a guaranteed sale price."
+        ),
         "source": {
             "name": source.get("name", "Current daily price of various commodities (Mandi)"),
             "url": source.get("url", "https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070"),
             "licence": source.get("licence", "Government Open Data License - India"),
-            "attribution": source.get("attribution", "Mandi prices from Agmarknet, published on data.gov.in."),
+            "attribution": source.get(
+                "attribution", "Mandi prices from Agmarknet, published on data.gov.in."
+            ),
             "retrieved": source.get("retrieved"),
             "checked_at": datetime.now(UTC).isoformat(),
         },

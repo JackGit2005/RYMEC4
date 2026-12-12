@@ -3,7 +3,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, field_validator
 
-from app.core.catalog import CROPS, CROP_IDS, LOCATION_IDS, LOCATIONS, MARKET_IDS, straight_line_km
+from app.core.catalog import CROP_IDS, CROPS, LOCATION_IDS, LOCATIONS, MARKET_IDS, straight_line_km
 from app.core.config import Settings, get_settings
 from app.core.errors import ValidationFailedError
 from app.db.session import DbSession

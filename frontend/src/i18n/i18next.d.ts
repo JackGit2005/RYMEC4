@@ -1,10 +1,12 @@
-import 'i18next'
-import type en from '@/locales/en.json'
 
-// Type-safe keys: a typo in t('...') becomes a TypeScript error.
+import 'i18next'
+import type { resources } from './index'
+
+// Keep TypeScript translation keys synchronized with the
+// complete runtime resources, including all produce labels.
 declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'translation'
-    resources: { translation: typeof en }
+    resources: typeof resources.en
   }
 }

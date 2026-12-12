@@ -5,7 +5,7 @@
 export const ILLUSTRATIONS = {
   landscape: '/illustrations/landscape.svg',
   farmer: '/illustrations/farmer.svg',
-  farmerAvatar: '/illustrations/farmer-avatar.svg',
+  farmerPhoto: '/illustrations/farmer-photo.jpg',
   cropsForeground: '/illustrations/crops-foreground.svg',
 } as const
 

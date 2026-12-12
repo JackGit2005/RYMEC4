@@ -77,7 +77,7 @@ design/generate_assets.py   generates the logo, favicon and illustrations
 
 ## Running locally
 
-Prerequisites: **Node 20.19+ / 22.12+** and **Python 3.11+**. On Windows you can double-click
+Prerequisites: **Node 20.19+ / 22.12+** and **Python 3.12+**. On Windows you can double-click
 `start-windows.bat`; on macOS/Linux run `./start-mac-linux.sh`. Manually:
 
 ```bash

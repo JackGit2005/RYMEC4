@@ -245,6 +245,14 @@ describe('backend health', () => {
     expect(screen.getByText(kn.health.deps.database)).toBeInTheDocument()
   })
 
+  it('keeps retrying while the server is starting and reloads data once it is online', async () => {
+    vi.mocked(api.health).mockRejectedValueOnce(new Error('Network down'))
+    renderAt('/')
+    expect(await screen.findAllByText(en.status.apiOffline)).not.toHaveLength(0)
+    expect(await screen.findAllByText(en.status.apiOnline, {}, { timeout: 6000 })).not.toHaveLength(0)
+    await vi.waitFor(() => expect(api.datasets).toHaveBeenCalledTimes(2))
+  }, 10000)
+
   it('shows a translated error state when the backend is unreachable', async () => {
     vi.mocked(api.health).mockRejectedValue(new Error('Network down'))
     renderAt('/settings')

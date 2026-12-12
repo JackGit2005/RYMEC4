@@ -24,7 +24,7 @@ REM Vite 8 needs Node 20.19+ or 22.12+
 node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)"
 if errorlevel 1 goto :old_node
 
-%PY% -c "import sys;sys.exit(0 if sys.version_info>=(3,11) else 1)"
+%PY% -c "import sys;sys.exit(0 if sys.version_info>=(3,12) else 1)"
 if errorlevel 1 goto :old_python
 
 echo.
@@ -34,8 +34,15 @@ if not exist "backend\.venv\Scripts\python.exe" (
   %PY% -m venv backend\.venv
   if errorlevel 1 goto :fail
 )
+"backend\.venv\Scripts\python.exe" -m pip install --upgrade pip >nul
+echo Installing Python packages - the first time this downloads about 150 MB and takes a few minutes...
 "backend\.venv\Scripts\python.exe" -m pip install -r backend\requirements.txt
 if errorlevel 1 goto :fail
+echo Checking that the backend can start...
+pushd backend
+".venv\Scripts\python.exe" -c "import app.main" 
+if errorlevel 1 ( popd & goto :fail )
+popd
 if not exist "backend\.env" copy "backend\.env.example" "backend\.env" >nul
 
 echo.
@@ -51,11 +58,27 @@ popd
 
 echo.
 echo === Starting servers (two new windows will open - keep them open) ===
-start "AGRI INTELLIGENCE - API :8000" cmd /k "cd /d "%~dp0backend" && .venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000"
-start "AGRI INTELLIGENCE - WEB :5173" cmd /k "cd /d "%~dp0frontend" && npm run dev"
+start "AGRI INTELLIGENCE - API :8000" /d "%~dp0backend" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000"
+start "AGRI INTELLIGENCE - WEB :5173" /d "%~dp0frontend" cmd /k "npm run dev"
 
-echo Waiting for servers to start...
-timeout /t 8 /nobreak >nul
+echo Waiting for the backend to answer (up to 2 minutes)...
+set /a TRIES=0
+:wait_api
+set /a TRIES+=1
+curl -s -o nul http://127.0.0.1:8000/api/v1/health && goto :api_ok
+if %TRIES% GEQ 60 goto :api_down
+timeout /t 2 /nobreak >nul
+goto :wait_api
+:api_down
+echo.
+echo WARNING: the backend did not answer on port 8000.
+echo          Look at the window "AGRI INTELLIGENCE - API :8000" for the error and send it to Claude.
+echo          If it says the port is in use, close other programs using port 8000 and run this file again.
+goto :open
+:api_ok
+echo Backend is running.
+:open
+timeout /t 3 /nobreak >nul
 start "" http://localhost:5173
 echo.
 echo App:     http://localhost:5173
@@ -79,7 +102,9 @@ goto :end
 echo ERROR: Your Node.js is too old. Vite needs Node 20.19+ or 22.12+. Install the current LTS from https://nodejs.org
 goto :end
 :old_python
-echo ERROR: Python 3.11 or newer is required.
+echo ERROR: Python 3.12 or newer is required (the analysis libraries have no Windows packages for older versions).
+echo        Install Python 3.13 from https://www.python.org/downloads/windows/ and tick "Add python.exe to PATH".
+echo        Then delete the folder backend\.venv and run this file again.
 goto :end
 :fail
 echo.

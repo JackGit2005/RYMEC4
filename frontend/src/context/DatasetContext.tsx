@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useHealthContext } from '@/components/layout/HealthContext'
 import { api, describeError, type ApiErrorInfo } from '@/lib/api'
 import type { DatasetSummary } from '@/types/analytics'
 
@@ -45,6 +46,17 @@ export function DatasetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void load()
   }, [load])
+
+  // When the server comes back online after being unreachable, reload so every page refetches.
+  const healthError = useHealthContext().error !== null
+  const wasOffline = useRef(false)
+  useEffect(() => {
+    if (healthError) wasOffline.current = true
+    else if (wasOffline.current) {
+      wasOffline.current = false
+      void load()
+    }
+  }, [healthError, load])
 
   const value = useMemo(
     () => ({ active: datasets.find((d) => d.id === activeId) ?? null, datasets, loading, error, version, refresh }),

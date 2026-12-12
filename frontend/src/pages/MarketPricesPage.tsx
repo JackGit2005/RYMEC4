@@ -27,7 +27,7 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
-  const [crop, setCrop] = useState<AnalyticsCropId>(() => loadPreferences().crops.find((item): item is AnalyticsCropId => item === 'tomato' || item === 'onion') ?? 'tomato')
+  const [crop, setCrop] = useState<AnalyticsCropId>(() => loadPreferences().crops[0] ?? 'tomato')
   const [days, setDays] = useState<number>(90)
   const prices = useApiQuery(() => api.prices(crop), [crop, version])
   const history = useApiQuery(() => api.history(crop, days), [crop, days, version])

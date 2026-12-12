@@ -174,15 +174,18 @@ function TodayPrices({ crops, version, synthetic }: { crops: CropId[]; version: 
         <p className="text-muted-foreground">{t('myCrops.todayEmpty')}</p>
       ) : (
         <QueryView q={q}>
-          {(d) => (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {d.prices
-                .filter((p) => crops.includes(p.commodity))
-                .map((p) => (
+          {(d) => {
+            const selectedPrices = d.prices.filter((p) => crops.includes(p.commodity))
+            return selectedPrices.length === 0 ? (
+              <p className="text-muted-foreground text-sm">{t('produce.noHistoricalPrices')}</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {selectedPrices.map((p) => (
                   <MarketPriceCard key={`${p.commodity}-${p.market}`} data={toMarketPrice(p, synthetic)} />
                 ))}
-            </div>
-          )}
+              </div>
+            )
+          }}
         </QueryView>
       )}
       <p className="mt-3 text-sm text-muted-foreground">{t('produce.myCropsPricesNote')} <Link className="font-semibold text-primary underline underline-offset-4" to={findNavItem('marketPrices').path}>{t('produce.marketPricesLink')}</Link></p>

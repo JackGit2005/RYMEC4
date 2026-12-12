@@ -147,3 +147,15 @@ data (`frontend/src/test/fixtures/`).
 4. No live prices are invented. Simulated results are labelled **SIMULATED**.
 5. Model limitations: future arrivals are assumed to stay at recent levels; transport cost is an estimate
    from straight-line distance × a road factor; demand defaults to normal arrivals when not configured.
+
+---
+
+## Troubleshooting (Windows)
+
+* **"An Application Control policy has blocked this file"** — Windows *Smart App Control* blocks some
+  compiled Python files. The launcher handles this: SQLAlchemy runs in its pure-Python mode, and if
+  scikit-learn or statsmodels are blocked, the Random Forest / ARIMA methods are skipped (shown as
+  unavailable, with a note under the prediction) while every other feature keeps working.
+  `backend\check_install.py` lists exactly which library is blocked.
+* **"Server offline"** — look at the window *AGRI INTELLIGENCE - API :8000*; the website reconnects by
+  itself once the backend is running.

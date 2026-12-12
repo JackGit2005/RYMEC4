@@ -274,7 +274,8 @@
       "gaps_filled": "Some missing days (market holidays) were filled in for calculation only.",
       "short_history": "Less than 6 months of history: predictions are less reliable.",
       "stale_data": "The latest record is old. The prediction starts after the last record, not from today.",
-      "few_test_windows": "Only a few past periods were available for testing accuracy."
+      "few_test_windows": "Only a few past periods were available for testing accuracy.",
+      "models_unavailable": "Some prediction methods could not run on this computer (a library is missing or was blocked by Windows), so they were skipped."
     },
     "startsAfter": "Prediction starts the day after the last record ({{date}})."
   },

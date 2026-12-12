@@ -136,6 +136,7 @@ export type Limitation =
   | 'short_history'
   | 'stale_data'
   | 'few_test_windows'
+  | 'models_unavailable'
 
 export interface ForecastResponse {
   dataset: DatasetInfo

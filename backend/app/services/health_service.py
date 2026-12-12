@@ -10,7 +10,9 @@ from app.schemas.health import DependencyHealth, HealthResponse
 _STARTED_AT = time.monotonic()
 
 # Libraries the analytics engine depends on; a missing one means a broken deploy.
-_REQUIRED_LIBS = ("pandas", "numpy", "sklearn", "statsmodels")
+_REQUIRED_LIBS = ("pandas", "numpy")
+# Optional: without them the ARIMA / Random Forest models are skipped (other features keep working).
+_OPTIONAL_LIBS = {"sklearn": "sklearn.ensemble", "statsmodels": "statsmodels.tsa.arima.model"}
 
 
 def check_analytics_stack() -> DependencyHealth:
@@ -18,9 +20,21 @@ def check_analytics_stack() -> DependencyHealth:
     for lib in _REQUIRED_LIBS:
         try:
             mod = importlib.import_module(lib)
-        except ImportError:
-            return DependencyHealth(name="analytics_stack", status="error", detail=f"{lib} is not installed")
+        except Exception:
+            return DependencyHealth(name="analytics_stack", status="error", detail=f"{lib} cannot be loaded")
         versions.append(f"{lib} {getattr(mod, '__version__', '?')}")
+    missing: list[str] = []
+    for lib, probe in _OPTIONAL_LIBS.items():
+        try:
+            importlib.import_module(probe)
+            versions.append(f"{lib} {getattr(importlib.import_module(lib), '__version__', '?')}")
+        except Exception:  # not installed, or blocked by Windows Smart App Control
+            missing.append(lib)
+    if missing:
+        detail = (
+            ", ".join(versions) + f" — cannot load {', '.join(missing)}: some prediction methods are skipped"
+        )
+        return DependencyHealth(name="analytics_stack", status="degraded", detail=detail)
     return DependencyHealth(name="analytics_stack", status="ok", detail=", ".join(versions))
 
 

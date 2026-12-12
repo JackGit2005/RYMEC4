@@ -24,7 +24,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
 
 from app.core.config import Settings
 from app.core.errors import InsufficientDataError
@@ -32,6 +31,26 @@ from app.core.errors import InsufficientDataError
 logger = logging.getLogger(__name__)
 
 MODEL_IDS = ("naive", "seasonal_naive", "moving_average", "arima", "random_forest")
+# Models that need an optional compiled library. If the library cannot be loaded (not installed,
+# or blocked by Windows Smart App Control) the model is skipped and reported as unavailable.
+_MODEL_LIBRARY = {"arima": "statsmodels.tsa.arima.model", "random_forest": "sklearn.ensemble"}
+_library_ok: dict[str, bool] = {}
+
+
+def model_available(name: str) -> bool:
+    lib = _MODEL_LIBRARY.get(name)
+    if lib is None:
+        return True
+    if lib not in _library_ok:
+        try:
+            __import__(lib)
+            _library_ok[lib] = True
+        except Exception as exc:  # ImportError, or OSError from a blocked DLL
+            logger.warning("model %s disabled: cannot load %s (%s)", name, lib, exc)
+            _library_ok[lib] = False
+    return _library_ok[lib]
+
+
 BASELINE = "naive"
 INTERVAL_LEVEL = 0.8
 MAX_GAP_FILL_DAYS = 7
@@ -149,6 +168,8 @@ def _arrival_pressure(a: pd.Series) -> np.ndarray:
 
 
 def _random_forest(p: pd.Series, a: pd.Series, h: int) -> np.ndarray:
+    from sklearn.ensemble import RandomForestRegressor
+
     logp = np.log(p.to_numpy())
     pressure = _arrival_pressure(a)
     dates = p.index
@@ -201,7 +222,7 @@ def backtest(prep: Prepared, horizon: int, windows: int, min_train: int) -> dict
             code="insufficient_history",
             details={"days_available": n, "days_needed": min_train + horizon},
         )
-    preds: dict[str, list[np.ndarray]] = {m: [] for m in MODELS}
+    preds: dict[str, list[np.ndarray]] = {m: [] for m in MODELS if model_available(m)}
     actuals: list[np.ndarray] = []
     steps: list[np.ndarray] = []
     cutoffs: list[pd.Timestamp] = []
@@ -212,14 +233,15 @@ def backtest(prep: Prepared, horizon: int, windows: int, min_train: int) -> dict
         actuals.append(actual)
         steps.append(np.arange(1, horizon + 1))
         cutoffs.append(prep.price.index[cut])
-        for name, fn in MODELS.items():
+        for name in preds:
+            fn = MODELS[name]
             try:
                 preds[name].append(np.asarray(fn(train_p, train_a, horizon), dtype=float))
             except Exception as exc:  # a model failing must not break the others
                 logger.warning("model %s failed in backtest: %s", name, exc)
                 preds[name].append(np.full(horizon, np.nan))
     actual_all = np.concatenate(actuals)
-    results: dict[str, Any] = {}
+    results: dict[str, Any] = {m: None for m in MODELS}
     for name, chunks in preds.items():
         p = np.concatenate(chunks)
         if np.isnan(p).any():
@@ -322,6 +344,8 @@ def forecast(
         limitations.append("stale_data")
     if bt["windows"] < settings.backtest_windows:
         limitations.append("few_test_windows")
+    if not all(model_available(m) for m in MODEL_IDS):
+        limitations.append("models_unavailable")
 
     result = {
         "horizon": horizon,

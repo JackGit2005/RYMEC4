@@ -76,3 +76,18 @@ def test_short_gaps_filled_for_modelling_and_counted(settings):
     s = _series(200).drop(index=_series(200).index[[100, 101, 150]])
     prep = forecasting.prepare(s)
     assert prep.filled_days == 3 and prep.price.isna().sum() == 0
+
+
+def test_works_when_optional_model_libraries_cannot_load(settings, monkeypatch):
+    """Windows Smart App Control may block scikit-learn / statsmodels DLLs: skip those models."""
+    forecasting.clear_cache()
+    monkeypatch.setattr(
+        forecasting, "_library_ok", {"sklearn.ensemble": False, "statsmodels.tsa.arima.model": False}
+    )
+    r = forecasting.forecast(_series(300), 7, settings)
+    avail = {m["id"]: m["available"] for m in r["models"]}
+    assert avail["random_forest"] is False and avail["arima"] is False
+    assert avail["naive"] and avail["moving_average"]
+    assert r["selected_model"] in {"naive", "seasonal_naive", "moving_average"}
+    assert "models_unavailable" in r["limitations"]
+    assert len(r["forecast"]) == 7

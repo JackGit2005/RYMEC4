@@ -1,9 +1,9 @@
-from typing import Annotated, Literal
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
-from app.core.catalog import CROPS, LOCATION_IDS, LOCATIONS, MARKET_IDS, straight_line_km
+from app.core.catalog import CROPS, CROP_IDS, LOCATION_IDS, LOCATIONS, MARKET_IDS, straight_line_km
 from app.core.config import Settings, get_settings
 from app.core.errors import ValidationFailedError
 from app.db.session import DbSession
@@ -12,13 +12,18 @@ from app.services import datasets, engine, settings_service
 
 router = APIRouter(tags=["Analytics"])
 SettingsDep = Annotated[Settings, Depends(get_settings)]
-Crop = Annotated[Literal["tomato", "onion"], Query()]
+Crop = Annotated[str, Query(min_length=2, max_length=64)]
 Market = Annotated[Literal["hubballi", "bengaluru", "belagavi"], Query()]
 
 
 def _ctx(db):
     ds, a = engine.require(db)
     return ds, a, datasets.dataset_info(ds)
+
+
+def _validate_crop(commodity: str) -> None:
+    if commodity not in CROP_IDS:
+        raise ValidationFailedError(f"Unknown crop '{commodity}'.", code="unknown_crop")
 
 
 @router.get("/catalog", summary="Crops, markets and locations")
@@ -40,12 +45,15 @@ def catalog(db: DbSession):
 
 @router.get("/markets/prices", summary="Latest observed price in each market")
 def prices(db: DbSession, commodity: Crop | None = None):
+    if commodity is not None:
+        _validate_crop(commodity)
     ds, _, info = _ctx(db)
     return {"dataset": info, "prices": engine.latest_prices(db, ds, commodity)}
 
 
 @router.get("/markets/history", summary="Observed price history for all markets")
 def history(db: DbSession, commodity: Crop, days: Annotated[int, Query(ge=7, le=1095)] = 180):
+    _validate_crop(commodity)
     ds, _, info = _ctx(db)
     return {"dataset": info, **engine.price_history(db, ds, commodity, days)}
 
@@ -58,6 +66,7 @@ def forecast(
     market: Market,
     horizon: Annotated[int, Query(ge=1, le=14)] = 7,
 ):
+    _validate_crop(commodity)
     ds, _, info = _ctx(db)
     return {
         "dataset": info,
@@ -71,6 +80,7 @@ def forecast(
 def compare(
     db: DbSession, settings: SettingsDep, commodity: Crop, horizon: Annotated[int, Query(ge=1, le=14)] = 7
 ):
+    _validate_crop(commodity)
     ds, _, info = _ctx(db)
     out = []
     for m in engine.available_markets(db, ds, commodity):
@@ -102,12 +112,23 @@ def compare(
 
 @router.get("/intelligence", summary="Supply-demand status and alerts")
 def intelligence(db: DbSession, settings: SettingsDep, commodity: Crop | None = None):
+    if commodity is not None:
+        _validate_crop(commodity)
     ds, a, info = _ctx(db)
     return {"dataset": info, **engine.intelligence(db, settings, ds, a, commodity)}
 
 
-class RecommendationRequest(BaseModel):
-    commodity: Literal["tomato", "onion"]
+class CropRequest(BaseModel):
+    commodity: str
+
+    @field_validator("commodity")
+    @classmethod
+    def validate_commodity(cls, value: str) -> str:
+        _validate_crop(value)
+        return value
+
+
+class RecommendationRequest(CropRequest):
     quantity_qtl: float = Field(gt=0, le=10_000)
     origin: str
     sell_in_days: int = Field(0, ge=0, le=14)
@@ -137,8 +158,7 @@ def recommend(body: RecommendationRequest, db: DbSession, settings: SettingsDep)
     }
 
 
-class SimulationRequest(BaseModel):
-    commodity: Literal["tomato", "onion"]
+class SimulationRequest(CropRequest):
     arrival_change_pct: float = Field(0, ge=-90, le=300)
     demand_change_pct: float = Field(0, ge=-90, le=300)
     storage_change_pct: float = Field(0, ge=-100, le=500)
@@ -175,6 +195,7 @@ def simulate(body: SimulationRequest, db: DbSession, settings: SettingsDep):
 
 @router.get("/analytics", summary="Volatility, seasonality, price-arrival relationship, model comparison")
 def analytics(db: DbSession, settings: SettingsDep, commodity: Crop):
+    _validate_crop(commodity)
     ds, a, info = _ctx(db)
     return {"dataset": info, **engine.analytics(db, settings, ds, a, commodity)}
 

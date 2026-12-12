@@ -1,17 +1,13 @@
 # Netlify: builds and hosts the React frontend only. The FastAPI backend runs elsewhere (see render.yaml).
-# Set VITE_API_BASE_URL in Netlify → Site configuration → Environment variables, e.g.
-#   https://agri-intelligence-api.onrender.com/api/v1
-# Never put secrets in VITE_* variables: they ship to the browser.
+# The site calls /api/v1 on its own address (frontend/.env.netlify) and Netlify forwards it to
+# the backend on Render (frontend/public/_redirects). Never put secrets in VITE_* variables.
 [build]
   base = "frontend"
-  command = "npm run build"
+  command = "npm run build:netlify"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
 
-# Single-page app: every path loads index.html, React Router shows the page.
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Redirects live in frontend/public/_redirects (API proxy to Render, then single-page app),
+# so a dragged-and-dropped dist folder behaves the same as a Git deploy.

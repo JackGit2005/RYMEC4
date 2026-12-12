@@ -164,7 +164,7 @@ data (`frontend/src/test/fixtures/`).
 
 * **Backend → Render:** Blueprint from `render.yaml`; set `CORS_ORIGINS` and `DATABASE_URL` in the dashboard.
 * **Frontend → Vercel:** root directory `frontend`; set `VITE_API_BASE_URL=https://<service>.onrender.com/api/v1`.
-* **Frontend → Netlify:** `netlify.toml` sets the base folder, build command, publish folder and page redirects; set `VITE_API_BASE_URL` in Netlify's environment variables, and add the Netlify address to the backend's `CORS_ORIGINS`.
+* **Frontend → Netlify:** `netlify.toml` runs `npm run build:netlify` (folder `frontend`, publish `dist`). The site calls `/api/v1` on its own address and `frontend/public/_redirects` forwards it to `https://agri-intelligence-api.onrender.com`, so no CORS or API URL setup is needed. A dragged-and-dropped `dist` from `npm run build:netlify` works the same way.
 
 ---
 

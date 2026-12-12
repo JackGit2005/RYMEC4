@@ -4,16 +4,22 @@ services:
   - type: web
     name: agri-intelligence-api
     runtime: python
+    plan: free
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
-        value: 3.12.8
+        value: 3.13.5
       - key: APP_ENV
         value: production
+      # Netlify forwards /api/* to this service (same-origin), so CORS is only for direct callers.
       - key: CORS_ORIGINS
-        sync: false   # e.g. https://agri-intelligence.vercel.app
-      - key: DATABASE_URL
-        sync: false   # Supabase Postgres connection string (contains the DB password - server only)
+        value: https://agri-intelligence-rymec.netlify.app
+      # Fetches official Agmarknet prices automatically ~20 s after start-up, then every 6 hours.
+      - key: DATA_GOV_IN_API_KEY
+        sync: false   # entered in the Render dashboard, never committed
+      # DATABASE_URL is optional: without it the built-in SQLite file is used (on the free plan it is
+      # wiped on restart and refilled by the automatic sync). For lasting data add a Supabase
+      # Postgres URL in the Render dashboard.

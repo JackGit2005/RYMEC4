@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { MarketLinesChart } from '@/components/charts/Charts'
 import { ChangeText } from '@/components/common/Badges'
 import { CropPicker } from '@/components/common/CropPicker'
+import { ProduceMarketBoard } from '@/components/produce/ProduceMarketBoard'
 import { DataGate } from '@/components/common/DataGate'
 import { DataProvenanceBadge } from '@/components/common/DataProvenanceBadge'
 import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
@@ -26,7 +27,7 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
-  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
+  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops.find((item) => item === 'tomato' || item === 'onion') ?? 'tomato')
   const [days, setDays] = useState<number>(90)
   const prices = useApiQuery(() => api.prices(crop), [crop, version])
   const history = useApiQuery(() => api.history(crop, days), [crop, days, version])
@@ -111,6 +112,7 @@ export function MarketPricesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader navKey="marketPrices" />
+      <ProduceMarketBoard />
       <DataGate>{(a, v) => <Content version={v} synthetic={a.source_type === 'synthetic'} />}</DataGate>
     </div>
   )

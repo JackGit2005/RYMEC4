@@ -20,7 +20,7 @@ import { dateLocale, formatCurrency, formatNumber } from '@/lib/format'
 import type { ForecastPoint } from '@/types/analytics'
 
 /** Shared, recessive chart styling. */
-const AXIS = { stroke: '#94a3b8', fontSize: 12, tickLine: false } as const
+const AXIS = { stroke: '#cbd5e1', fontSize: 12, tickLine: false, tick: { fill: '#475569' } } as const
 const GRID = { stroke: '#e2e8f0', strokeDasharray: '0', vertical: false } as const
 const TOOLTIP_STYLE = {
   contentStyle: { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px -12px rgb(0 0 0 / 0.35)', fontSize: 13 },

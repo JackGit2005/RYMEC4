@@ -15,7 +15,7 @@ const buttonVariants = cva(
         ghost: 'text-card-foreground hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         sun: 'bg-sun text-sun-foreground shadow-sm hover:bg-sun/90',
-        glass: 'glass-dark border text-white hover:bg-white/15',
+        glass: 'glass-dark border text-slate-800 hover:bg-white/80',
       },
       size: {
         default: 'h-9 px-4 py-2',

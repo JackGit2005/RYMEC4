@@ -25,7 +25,7 @@ export function Topbar() {
         <Link
           to="/settings"
           aria-label={t('nav.items.settings.label')}
-          className="flex min-h-10 items-center rounded-xl px-2.5 text-white/90 outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
+          className="flex min-h-10 items-center rounded-xl px-2.5 text-slate-700 outline-none hover:bg-emerald-600/10 focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
         >
           <Settings className="size-5" aria-hidden />
         </Link>

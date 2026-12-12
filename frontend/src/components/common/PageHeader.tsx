@@ -20,8 +20,8 @@ export function PageHeader({ navKey, actions }: PageHeaderProps) {
           <Icon className="size-6" aria-hidden />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{t(`nav.items.${navKey}.label`)}</h1>
-          <p className="mt-1 max-w-2xl text-base text-white/80">{t(`nav.items.${navKey}.description`)}</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{t(`nav.items.${navKey}.label`)}</h1>
+          <p className="mt-1 max-w-2xl text-base text-slate-600">{t(`nav.items.${navKey}.description`)}</p>
         </div>
       </div>
       {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

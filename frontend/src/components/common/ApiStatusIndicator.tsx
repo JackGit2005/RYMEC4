@@ -13,13 +13,13 @@ export function ApiStatusIndicator({ className, compact = false }: { className?:
     ],
   )
   const dot = {
-    checking: 'bg-white/50 animate-pulse',
+    checking: 'bg-slate-300 animate-pulse',
     offline: 'bg-red-400',
     online: 'bg-emerald-400 shadow-[0_0_0_3px_rgb(52_211_153/0.25)]',
     degraded: 'bg-amber-400',
   }[state]
   return (
-    <span className={cn('inline-flex items-center gap-2 text-sm font-medium text-white/85', className)} title={label}>
+    <span className={cn('inline-flex items-center gap-2 text-sm font-medium text-slate-700', className)} title={label}>
       <span className={cn('size-2.5 shrink-0 rounded-full', dot)} aria-hidden />
       <span className={compact ? 'sr-only' : undefined}>{label}</span>
     </span>

@@ -24,7 +24,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                       group === 'main' ? 'text-[15px]' : 'text-sm',
                       isActive
                         ? 'bg-sidebar-primary text-sidebar-primary-foreground font-semibold shadow-md'
-                        : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-white',
+                        : 'text-sidebar-foreground/85 hover:bg-sidebar-accent hover:text-emerald-900',
                     )
                   }
                 >

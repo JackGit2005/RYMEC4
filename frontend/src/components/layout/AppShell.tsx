@@ -2,24 +2,22 @@ import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { LoadingState } from '@/components/common/StateViews'
-import { ILLUSTRATIONS } from '@/lib/assets'
 import { MobileBottomNav } from './MobileBottomNav'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
 /**
- * Application frame. The landscape sits fixed behind everything under a deep
- * forest-green overlay, so it adds atmosphere without competing with content.
+ * Application frame: a white page with a few soft, blurred colour fields fixed behind
+ * everything, so the frosted-glass panels have something to frost.
  */
 export function AppShell() {
   const { t } = useTranslation()
   return (
     <div className="relative min-h-svh">
-      <div aria-hidden className="fixed inset-0 -z-10 print:hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ILLUSTRATIONS.landscape})` }} />
-        <div className="absolute inset-0 bg-[linear-gradient(160deg,oklch(0.2_0.05_155/0.9)_0%,oklch(0.24_0.06_155/0.86)_45%,oklch(0.17_0.045_160/0.94)_100%)]" />
-        <div className="absolute -top-32 right-[-10%] size-[38rem] rounded-full bg-[oklch(0.85_0.15_85/0.12)] blur-3xl" />
-        <div className="absolute bottom-[-20%] left-[10%] size-[40rem] rounded-full bg-[oklch(0.6_0.15_150/0.18)] blur-3xl" />
+      <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-white print:hidden">
+        <div className="absolute -top-40 -left-24 size-[36rem] rounded-full bg-[oklch(0.9_0.09_155/0.55)] blur-3xl" />
+        <div className="absolute top-[18%] -right-32 size-[34rem] rounded-full bg-[oklch(0.93_0.07_210/0.5)] blur-3xl" />
+        <div className="absolute bottom-[-18%] left-[28%] size-[38rem] rounded-full bg-[oklch(0.95_0.08_95/0.5)] blur-3xl" />
       </div>
       <a
         href="#main"

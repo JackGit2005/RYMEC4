@@ -20,7 +20,7 @@ export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: Lang
   return (
     <label className={cn('relative inline-flex items-center', className)}>
       <Languages
-        className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-white/80' : 'text-muted-foreground')}
+        className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-slate-500' : 'text-muted-foreground')}
         aria-hidden
       />
       <select
@@ -30,7 +30,7 @@ export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: Lang
         className={cn(
           'appearance-none rounded-xl border pr-3 pl-8 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50',
           size === 'lg' ? 'min-h-12 text-base' : 'min-h-10 text-sm',
-          tone === 'dark' ? 'border-white/15 bg-white/10 text-white [&>option]:text-slate-900' : 'bg-white/90 text-card-foreground',
+          tone === 'dark' ? 'border-slate-200 bg-white/70 text-slate-900' : 'bg-white/90 text-card-foreground',
         )}
       >
         {SUPPORTED_LANGUAGES.map((lng) => (

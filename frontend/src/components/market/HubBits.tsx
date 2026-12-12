@@ -15,7 +15,7 @@ const FRESH_STYLES: Record<Freshness['status'], string> = {
   today: 'bg-emerald-100 text-emerald-900 ring-1 ring-emerald-200',
   recent: 'bg-sky-100 text-sky-900 ring-1 ring-sky-200',
   historical: 'bg-amber-100 text-amber-900 ring-1 ring-amber-200',
-  unavailable: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
+  unavailable: 'bg-slate-100 text-slate-900 ring-1 ring-slate-200',
 }
 
 /** How current a price is. "Live" is only shown when the backend says the record was reported today and fetched in the last few hours. */

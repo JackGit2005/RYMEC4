@@ -78,7 +78,7 @@ export function SystemStatusCard() {
                   <div className="min-w-0">
                     <div className="font-semibold">{isKnownDep(d.name) ? t(`health.deps.${d.name}`) : d.name}</div>
                     {isKnownDep(d.name) && <div className="text-muted-foreground">{t(`health.depDescriptions.${d.name}`)}</div>}
-                    <div className="text-muted-foreground/80 mt-0.5 font-mono text-[11px] break-words" title={t('health.technicalDetail')}>
+                    <div className="text-muted-foreground mt-0.5 font-mono text-[11px] break-words" title={t('health.technicalDetail')}>
                       {d.detail}
                     </div>
                   </div>

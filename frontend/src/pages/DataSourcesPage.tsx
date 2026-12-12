@@ -24,7 +24,7 @@ const RUN_STYLES: Record<SyncRun['status'], string> = {
   partial: 'bg-amber-100 text-amber-900',
   failed: 'bg-red-100 text-red-800',
   running: 'bg-sky-100 text-sky-900',
-  skipped: 'bg-slate-100 text-slate-700',
+  skipped: 'bg-slate-100 text-slate-900',
 }
 
 function RunBadge({ status }: { status: SyncRun['status'] }) {
@@ -62,7 +62,7 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
           <p className="text-muted-foreground text-xs">{s.publisher}</p>
         </div>
         {s.access === 'not_integrated' ? (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{t('sources.notIntegrated')}</span>
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-900">{t('sources.notIntegrated')}</span>
         ) : s.configured ? (
           <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900">
             <CheckCircle2 className="size-3" aria-hidden /> {t('sources.configured')}

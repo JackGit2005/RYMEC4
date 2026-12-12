@@ -19,7 +19,7 @@ export function ApiStatusIndicator({ className, compact = false }: { className?:
     degraded: 'bg-amber-400',
   }[state]
   return (
-    <span className={cn('inline-flex items-center gap-2 text-sm font-medium text-slate-700', className)} title={label}>
+    <span className={cn('inline-flex items-center gap-2 text-sm font-medium text-slate-900', className)} title={label}>
       <span className={cn('size-2.5 shrink-0 rounded-full', dot)} aria-hidden />
       <span className={compact ? 'sr-only' : undefined}>{label}</span>
     </span>

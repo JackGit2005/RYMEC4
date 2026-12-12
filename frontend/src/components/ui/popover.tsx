@@ -44,7 +44,7 @@ export function Popover({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-slate-700 outline-none transition-colors hover:bg-emerald-600/10 focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
+        className="flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-slate-900 outline-none transition-colors hover:bg-emerald-600/10 focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
       >
         {trigger}
       </button>

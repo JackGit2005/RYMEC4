@@ -24,7 +24,7 @@ export function MobileBottomNav() {
           key={item.key}
           to={item.path}
           end={item.path === '/'}
-          className={({ isActive }) => cn(itemCls, isActive ? 'text-sidebar-primary' : 'text-slate-500 hover:text-slate-900')}
+          className={({ isActive }) => cn(itemCls, isActive ? 'text-sidebar-primary' : 'text-slate-700 hover:text-slate-900')}
         >
           {({ isActive }) => (
             <>
@@ -38,7 +38,7 @@ export function MobileBottomNav() {
       ))}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <button type="button" className={cn(itemCls, 'text-slate-500 hover:text-slate-900')} aria-label={t('nav.openMenu')}>
+          <button type="button" className={cn(itemCls, 'text-slate-700 hover:text-slate-900')} aria-label={t('nav.openMenu')}>
             <span className="flex h-8 w-12 items-center justify-center">
               <Menu className="size-5" aria-hidden />
             </span>

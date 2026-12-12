@@ -263,7 +263,7 @@ export function HomePage() {
         <FarmerAvatar decorative className="size-14 shrink-0 sm:size-16" />
         <div className="min-w-0">
           <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('dashboard.title')}</h1>
-          <p className="text-slate-600">{t('dashboard.subtitle', { place })}</p>
+          <p className="text-slate-800">{t('dashboard.subtitle', { place })}</p>
         </div>
       </section>
       <QueryView q={overview}>

@@ -38,7 +38,7 @@ export function EmptyState({ title, description, className, icon, farmer, childr
         </div>
       )}
       <h3 className="text-lg font-semibold">{title}</h3>
-      {description && <div className="mt-1 max-w-md text-base text-slate-600">{description}</div>}
+      {description && <div className="mt-1 max-w-md text-base text-slate-800">{description}</div>}
       {children && <div className="mt-5">{children}</div>}
     </div>
   )
@@ -61,7 +61,7 @@ export function ErrorState({
     <div role="alert" className={cn('border-destructive/30 bg-destructive/5 flex flex-col items-center rounded-xl border px-6 py-8 text-center', className)}>
       <AlertTriangle className="text-destructive mb-2 size-7" aria-hidden />
       <h3 className="text-lg font-semibold">{title}</h3>
-      {description && <p className="mt-1 max-w-md text-base text-slate-600">{description}</p>}
+      {description && <p className="mt-1 max-w-md text-base text-slate-800">{description}</p>}
       {onRetry && (
         <Button variant="outline" size="lg" className="mt-4" onClick={onRetry}>
           <RotateCw /> {t('common.retry')}

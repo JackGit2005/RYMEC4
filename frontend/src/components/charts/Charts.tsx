@@ -20,7 +20,7 @@ import { dateLocale, formatCurrency, formatNumber } from '@/lib/format'
 import type { ForecastPoint } from '@/types/analytics'
 
 /** Shared, recessive chart styling. */
-const AXIS = { stroke: '#cbd5e1', fontSize: 12, tickLine: false, tick: { fill: '#475569' } } as const
+const AXIS = { stroke: '#cbd5e1', fontSize: 12, tickLine: false, tick: { fill: '#1e293b' } } as const
 const GRID = { stroke: '#e2e8f0', strokeDasharray: '0', vertical: false } as const
 const TOOLTIP_STYLE = {
   contentStyle: { borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px -12px rgb(0 0 0 / 0.35)', fontSize: 13 },
@@ -78,7 +78,7 @@ export function PriceForecastChart({
             dot={{ r: 3, fill: color }}
             isAnimationActive={false}
           />
-          {last && <ReferenceLine x={last.date} stroke="#94a3b8" strokeDasharray="3 3" label={{ value: t('prediction.chart.lastRecord'), fontSize: 11, fill: '#64748b', position: 'insideTopLeft' }} />}
+          {last && <ReferenceLine x={last.date} stroke="#94a3b8" strokeDasharray="3 3" label={{ value: t('prediction.chart.lastRecord'), fontSize: 11, fill: '#334155', position: 'insideTopLeft' }} />}
         </ComposedChart>
       </ResponsiveContainer>
     </div>
@@ -235,10 +235,10 @@ export function StateRangeChart({ rows, label }: { rows: StateRange[]; label: st
                   <div>
                     {t('mandi.byState.median')}: <strong>{formatCurrency(r.median_price ?? 0)}</strong>
                   </div>
-                  <div className="text-slate-600">
+                  <div className="text-slate-800">
                     {t('mandi.byState.range')}: {formatCurrency(r.min_price ?? 0)} – {formatCurrency(r.max_price ?? 0)}
                   </div>
-                  <div className="text-slate-600">{t('mandi.byState.mandis', { count: r.mandis })}</div>
+                  <div className="text-slate-800">{t('mandi.byState.mandis', { count: r.mandis })}</div>
                 </div>
               )
             }}

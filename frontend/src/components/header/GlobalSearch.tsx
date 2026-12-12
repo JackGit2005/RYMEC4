@@ -110,7 +110,7 @@ export function GlobalSearch({ className }: { className?: string }) {
     <div ref={boxRef} className={cn('relative', className)}>
       <label className="relative block">
         <span className="sr-only">{t('header.search')}</span>
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-700" aria-hidden />
         <input
           role="combobox"
           aria-expanded={showList}
@@ -137,7 +137,7 @@ export function GlobalSearch({ className }: { className?: string }) {
               options[active].run()
             } else if (e.key === 'Escape') setOpen(false)
           }}
-          className="h-10 w-full rounded-xl border border-slate-200 bg-white/70 pr-3 pl-9 text-sm text-slate-900 outline-none placeholder:text-slate-500 focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
+          className="h-10 w-full rounded-xl border border-slate-200 bg-white/70 pr-3 pl-9 text-sm text-slate-900 outline-none placeholder:text-slate-700 focus-visible:bg-white focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
         />
       </label>
       {showList && (

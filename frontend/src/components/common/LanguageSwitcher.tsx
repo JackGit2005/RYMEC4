@@ -20,7 +20,7 @@ export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: Lang
   return (
     <label className={cn('relative inline-flex items-center', className)}>
       <Languages
-        className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-slate-500' : 'text-muted-foreground')}
+        className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-slate-700' : 'text-muted-foreground')}
         aria-hidden
       />
       <select

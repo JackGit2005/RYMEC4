@@ -352,7 +352,7 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
                       </>
                     ) : r?.available && r.gross !== undefined ? (
                       <>
-                        <span className="text-slate-700">{formatCurrency((r.gross ?? 0) - (r.other_expenses_total ?? 0))}</span>
+                        <span className="text-slate-900">{formatCurrency((r.gross ?? 0) - (r.other_expenses_total ?? 0))}</span>
                         <div className="text-muted-foreground text-xs">{t('mandi.net.beforeTransport')}</div>
                       </>
                     ) : (

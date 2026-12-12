@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AlertTriangle, CheckCircle2, FlaskConical, History, KeyRound, ListChecks, RefreshCw, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorView } from '@/components/common/ApiErrorView'
@@ -38,6 +38,7 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<ApiErrorInfo | null>(null)
   const [done, setDone] = useState<SyncRun | null>(null)
+  const running = s.last_run?.status === 'running'
 
   async function sync(force = false) {
     setBusy(true)
@@ -84,8 +85,14 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
               {t('sources.lastSuccess', { when: formatDateTime(s.last_success.finished_at ?? s.last_success.started_at, lang) })}
             </span>
           )}
-          {!s.last_success && <span className="text-muted-foreground text-xs">{t('sources.neverSynced')}</span>}
+          {!s.last_success && !running && <span className="text-muted-foreground text-xs">{t('sources.neverSynced')}</span>}
         </div>
+      )}
+      {running && !busy && (
+        <p className="flex items-start gap-1.5 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">
+          <RefreshCw className="mt-0.5 size-3.5 shrink-0 animate-spin" aria-hidden />
+          {t('sources.runningNow', { count: formatNumber(s.last_run?.fetched ?? 0) })}
+        </p>
       )}
       {s.stale_warning && (
         <p className="flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
@@ -100,11 +107,11 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
       )}
       {s.access === 'api_key' && (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={() => sync(false)} disabled={busy || !s.configured}>
+          <Button size="sm" onClick={() => sync(false)} disabled={busy || running || !s.configured}>
             <RefreshCw className={cn(busy && 'animate-spin')} /> {busy ? t('sources.syncing') : t('sources.syncNow')}
           </Button>
           {s.configured && (
-            <Button size="sm" variant="outline" onClick={() => sync(true)} disabled={busy}>
+            <Button size="sm" variant="outline" onClick={() => sync(true)} disabled={busy || running}>
               {t('sources.forceSync')}
             </Button>
           )}
@@ -115,7 +122,13 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
           {t('sources.syncResult', { fetched: done.fetched, inserted: done.inserted, updated: done.updated, duplicates: done.duplicates, rejected: done.rejected })}
         </p>
       )}
-      {error && <ApiErrorView error={error} />}
+      {error &&
+        (error.code === 'sync_too_soon' ? (
+          // Not a failure: the stored data is current. Shown as a note, not as an error.
+          <p className="rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">{t('errors.codes.sync_too_soon')}</p>
+        ) : (
+          <ApiErrorView error={error} />
+        ))}
       <a href={s.url} target="_blank" rel="noreferrer noopener" className="text-primary text-xs underline">
         {s.url}
       </a>
@@ -306,6 +319,14 @@ export function DataSourcesPage() {
   const { dataVersion, bumpData } = useMarket()
   const sources = useApiQuery(() => api.sources(), [dataVersion])
   const runs = useApiQuery(() => api.syncRuns(), [dataVersion])
+  // While a refresh runs in the background (scheduled or from another tab), re-read the status
+  // every few seconds so the record count and "last refresh" move without reloading the page.
+  const anyRunning = sources.data?.sources.some((s) => s.last_run?.status === 'running') ?? false
+  useEffect(() => {
+    if (!anyRunning) return
+    const id = window.setInterval(bumpData, 5000)
+    return () => window.clearInterval(id)
+  }, [anyRunning, bumpData])
 
   return (
     <div className="flex flex-col gap-6">

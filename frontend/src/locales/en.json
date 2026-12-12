@@ -349,7 +349,11 @@
       "unreadable_csv": "The file could not be read as CSV.",
       "no_valid_rows": "No valid rows to import — see the problems listed.",
       "unknown_location": "Unknown location.",
-      "unknown_crop": "Unknown crop."
+      "unknown_crop": "Unknown crop.",
+      "sync_too_soon": "Prices were refreshed a short while ago, so the stored data is current. To download again anyway, use the second refresh button.",
+      "sync_in_progress": "A refresh is already running. Please wait until it finishes.",
+      "source_not_configured": "The data.gov.in API key is not set on the server. Run set-api-key.bat, then restart the app.",
+      "rate_limited": "Too many requests. Please wait a minute and try again."
     }
   },
   "common": {
@@ -735,6 +739,7 @@
     "arrivals": "Includes arrival quantities",
     "lastSuccess": "Last successful refresh: {{when}}",
     "neverSynced": "Never refreshed",
+    "runningNow": "Refreshing in the background: {{count}} records received so far. This page updates by itself.",
     "staleWarning": "The latest refresh failed or the data is old. Showing stored data last reported {{date}}.",
     "lastError": "Last error",
     "syncNow": "Refresh now",

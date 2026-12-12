@@ -116,6 +116,13 @@ def latest_date(db: Session, **filters: Any) -> date | None:
     return db.scalar(q)
 
 
+def fingerprint(db: Session) -> tuple:
+    """Changes whenever records are added, updated or removed (used as a cache key)."""
+    return tuple(
+        db.execute(select(func.count(), func.max(MarketRecord.id), func.max(MarketRecord.retrieved_at))).one()
+    )
+
+
 def count(db: Session) -> int:
     return db.scalar(select(func.count()).select_from(MarketRecord)) or 0
 

@@ -6,12 +6,14 @@ so the frontend can display a consistent message regardless of where the failure
 """
 
 import logging
+import math
 from typing import Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 logger = logging.getLogger(__name__)
 
@@ -87,3 +89,60 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content=_body("internal_error", "An unexpected server error occurred."),
         )
+
+
+def _finite(o: Any) -> Any:
+    """NaN / infinity are not valid JSON; send them as null (= value not available)."""
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: _finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [_finite(v) for v in o]
+    return o
+
+
+class SafeJSONResponse(JSONResponse):
+    """Default response class: a missing number in real data must never turn into a 500."""
+
+    def render(self, content: Any) -> bytes:
+        return super().render(_finite(content))
+
+
+class CatchAllMiddleware:
+    """Turns an unexpected exception into the uniform JSON 500.
+
+    Installed *inside* the CORS middleware, so the browser receives the CORS headers and the
+    app can show "the server had an unexpected problem" instead of "cannot reach the server".
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def _send(message: dict) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, _send)
+        except Exception as exc:
+            logger.exception("Unhandled error on %s %s", scope.get("method"), scope.get("path"))
+            if started:
+                raise
+            response = JSONResponse(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                content=_body(
+                    "internal_error",
+                    f"An unexpected server error occurred ({type(exc).__name__}).",
+                    {"path": scope.get("path"), "error_type": type(exc).__name__},
+                ),
+            )
+            await response(scope, receive, send)

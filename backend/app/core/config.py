@@ -11,7 +11,7 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 APP_NAME = "AGRI INTELLIGENCE API"
 SERVICE_ID = "agri-intelligence-api"
-APP_VERSION = "2.0.1"
+APP_VERSION = "2.0.2"
 API_PREFIX = "/api/v1"
 
 

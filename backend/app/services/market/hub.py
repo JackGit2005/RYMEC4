@@ -7,6 +7,7 @@ Provenance vocabulary used in every response
   forecast   – produced by a forecasting model
 """
 
+import copy
 from datetime import date, timedelta
 from typing import Any
 
@@ -63,6 +64,11 @@ def _f(v: Any, nd: int = 2) -> float | None:
     return None if np.isnan(fv) else round(fv, nd)
 
 
+def _s(v: Any) -> Any:
+    """A text field from a DataFrame row: pandas may turn a missing value into NaN."""
+    return None if v is None or (isinstance(v, float) and np.isnan(v)) else v
+
+
 def _record_out(r: pd.Series) -> dict[str, Any]:
     retrieved = (
         r["retrieved_at"].to_pydatetime()
@@ -70,15 +76,15 @@ def _record_out(r: pd.Series) -> dict[str, Any]:
         else r["retrieved_at"]
     )
     return {
-        "market_key": r["market_key"],
-        "market": r["market"],
-        "district": r["district"],
-        "state": r["state"],
-        "state_code": r["state_code"],
-        "commodity": r["commodity"],
-        "crop_id": r["crop_id"],
-        "variety": r["variety"],
-        "grade": r["grade"],
+        "market_key": _s(r["market_key"]),
+        "market": _s(r["market"]),
+        "district": _s(r["district"]),
+        "state": _s(r["state"]),
+        "state_code": _s(r["state_code"]),
+        "commodity": _s(r["commodity"]),
+        "crop_id": _s(r["crop_id"]),
+        "variety": _s(r["variety"]),
+        "grade": _s(r["grade"]),
         "date": r["arrival_date"].isoformat(),
         "min_price": _f(r["min_price"]),
         "max_price": _f(r["max_price"]),
@@ -176,7 +182,9 @@ def _series(df: pd.DataFrame, variety: str | None) -> tuple[pd.DataFrame, str]:
         return df, ""
     if variety is None:
         recent = df[df["arrival_date"] >= df["arrival_date"].max() - timedelta(days=90)]
-        variety = recent["variety"].value_counts().idxmax()
+        counts = recent["variety"].value_counts()  # variety is always a string ("" when unreported)
+        # Most reported variety; ties go to the alphabetically first (same rule as _series_many).
+        variety = min(counts[counts == counts.max()].index)
     d = df[df["variety"] == variety]
     g = d.groupby("arrival_date").agg(
         modal_price=("modal_price", "median"),
@@ -187,6 +195,45 @@ def _series(df: pd.DataFrame, variety: str | None) -> tuple[pd.DataFrame, str]:
     )
     g.index = pd.to_datetime(g.index)
     return g.sort_index(), variety
+
+
+_SERIES_AGG = {"modal_price": "median", "min_price": "median", "max_price": "median"}
+
+
+def _series_many(df: pd.DataFrame) -> dict[tuple[str, str], tuple[pd.DataFrame, str]]:
+    """`_series` for every (crop_id, market_key) at once — one aggregation instead of one per market.
+
+    Same rules: the most reported variety in the market's last 90 days, median over grades,
+    arrivals / traded quantities summed (missing stays missing).
+    """
+    if df.empty:
+        return {}
+    keys = ["crop_id", "market_key"]
+    last = df.groupby(keys)["arrival_date"].transform("max")
+    recent = df[df["arrival_date"] >= last - timedelta(days=90)]
+    counts = recent.groupby([*keys, "variety"]).size().rename("n").reset_index()
+    counts = counts.sort_values([*keys, "n", "variety"], ascending=[True, True, False, True])
+    pick = counts.drop_duplicates(keys).set_index(keys)["variety"].rename("_variety")
+    chosen = pick.to_dict()
+    d = df.join(pick, on=keys)
+    d = d[d["variety"] == d["_variety"]].astype({"arrival_qtl": float, "traded_qtl": float})
+    grouped = d.groupby([*keys, "arrival_date"])
+    agg = grouped.agg(_SERIES_AGG)
+    agg["arrival_qtl"] = grouped["arrival_qtl"].sum(min_count=1)
+    agg["traded_qtl"] = grouped["traded_qtl"].sum(min_count=1)
+    agg = agg.reset_index()  # sorted by crop, market, date
+    cols = ["modal_price", "min_price", "max_price", "arrival_qtl", "traded_qtl"]
+    values = agg[cols].to_numpy(dtype=float)
+    dates = pd.DatetimeIndex(pd.to_datetime(agg["arrival_date"]), name="arrival_date")
+    pairs = list(zip(agg["crop_id"], agg["market_key"], strict=True))
+    out: dict[tuple[str, str], tuple[pd.DataFrame, str]] = {}
+    start = 0
+    for i in range(1, len(pairs) + 1):
+        if i == len(pairs) or pairs[i] != pairs[start]:
+            k = pairs[start]
+            out[k] = (pd.DataFrame(values[start:i], index=dates[start:i], columns=cols), chosen[k])
+            start = i
+    return out
 
 
 def history(
@@ -237,8 +284,50 @@ def history(
 SEVERITY_RANK = {"high": 0, "medium": 1, "low": 2}
 
 
+def _analyse_single_day(s: pd.DataFrame) -> dict[str, Any]:
+    """`analyse_series` for a one-day series (common right after the first sync): no baseline,
+    no change and no volatility can be measured, so there are never alerts. Same metrics."""
+    day = s.index[0].date().isoformat()
+    row = s.iloc[0]
+    supply = _f(row["arrival_qtl"], 1)
+    traded = _f(row["traded_qtl"], 1)
+    m: dict[str, Any] = {
+        "last_date": day,
+        "last_price": _f(row["modal_price"]),
+        "recent_points": 1,
+        "baseline_points": 0,
+        "recent_window": [day, day],
+        "baseline_window": None,
+        "baseline_price": None,
+        "recent_price": _f(row["modal_price"]),
+        "price_change_pct": None,
+        "last_change_pct": None,
+        "zscore": None,
+        "volatility_cv_pct": None,
+        "same_season_last_year_price": None,
+        "supply_qtl_per_day": supply,
+        "normal_arrivals_qtl_per_day": None,
+        "normal_arrivals_basis": None,
+        "arrival_ratio": None,
+        "traded_qtl_per_day": traded,
+        "estimated_demand_qtl_per_day": traded,
+        "demand_basis": "observed_traded_quantity" if traded is not None else "unavailable",
+    }
+    gap = supply - traded if supply is not None and traded is not None else None
+    m["estimated_surplus_qtl_per_day"] = (
+        _f(gap, 1) if gap is not None and gap > 0 else (0.0 if gap is not None else None)
+    )
+    m["estimated_shortage_qtl_per_day"] = (
+        _f(-gap, 1) if gap is not None and gap < 0 else (0.0 if gap is not None else None)
+    )
+    m["status"] = "unknown"
+    return {"metrics": m, "alerts": []}
+
+
 def analyse_series(s: pd.DataFrame, rules: SignalRules, shelf_life_days: int) -> dict[str, Any]:
     """Transparent indicators for one market series. Returns metrics + alerts (without location)."""
+    if len(s) == 1 and rules.min_baseline_points >= 1:
+        return _analyse_single_day(s)
     last = s.index.max()
     recent = s[s.index > last - pd.Timedelta(days=rules.recent_days)]
     base = s[
@@ -425,6 +514,10 @@ def analyse_series(s: pd.DataFrame, rules: SignalRules, shelf_life_days: int) ->
     return {"metrics": m, "alerts": alerts}
 
 
+_signals_cache: dict[tuple, dict[str, Any]] = {}
+_SIGNALS_CACHE_SIZE = 32
+
+
 def signals(
     db: Session,
     *,
@@ -434,7 +527,45 @@ def signals(
     market_key: str | None = None,
     limit: int = 200,
 ) -> dict[str, Any]:
+    """Cached per filter set; recomputed when records, rules or the date change."""
     rules = load_rules(db)
+    key = (
+        crop_id,
+        state_code,
+        district,
+        market_key,
+        limit,
+        rules.model_dump_json(),
+        rec_repo.fingerprint(db),
+        freshness.today_ist(),
+    )
+    hit = _signals_cache.get(key)
+    if hit is None:
+        hit = _compute_signals(
+            db,
+            rules,
+            crop_id=crop_id,
+            state_code=state_code,
+            district=district,
+            market_key=market_key,
+            limit=limit,
+        )
+        if len(_signals_cache) >= _SIGNALS_CACHE_SIZE:
+            _signals_cache.pop(next(iter(_signals_cache)))
+        _signals_cache[key] = hit
+    return copy.deepcopy(hit)
+
+
+def _compute_signals(
+    db: Session,
+    rules: SignalRules,
+    *,
+    crop_id: str | None,
+    state_code: str | None,
+    district: str | None,
+    market_key: str | None,
+    limit: int,
+) -> dict[str, Any]:
     end = rec_repo.latest_date(db, crop_id=crop_id, state_code=state_code, market_key=market_key)
     if end is None:
         return {"rules": rules.model_dump(), "markets": [], "alerts": [], "summary": _summary(pd.DataFrame())}
@@ -456,13 +587,19 @@ def signals(
     rec_arr = df[(df["arrival_date"] > recent_cut) & df["arrival_qtl"].notna()]
     state_tot = rec_arr.groupby(["crop_id", "state_code"])["arrival_qtl"].sum()
     mkt_tot = rec_arr.groupby(["crop_id", "state_code", "market_key"])["arrival_qtl"].sum()
-    for (cid, key), g in df.groupby(["crop_id", "market_key"]):
-        if g["arrival_date"].max() < cutoff:
-            continue
+    series = _series_many(
+        df[df.groupby(["crop_id", "market_key"])["arrival_date"].transform("max") >= cutoff]
+    )
+    # Per-market labels in one pass (the last row in date order carries the current names).
+    keys = ["crop_id", "market_key"]
+    last_rows = df.groupby(keys).tail(1).set_index(keys)
+    last_dates = df.groupby(keys)["arrival_date"].max()
+    kinds = df[[*keys, "data_kind"]].drop_duplicates().groupby(keys)["data_kind"].agg(sorted)
+    for cid, key in sorted(series):
         crop = crop_master.get(db, cid)
-        s, variety = _series(g, None)
+        s, variety = series[(cid, key)]
         res = analyse_series(s, rules, crop["shelf_life_days"] if crop else 30)
-        first = g.iloc[-1]
+        first = last_rows.loc[(cid, key)]
         share = None
         st = first["state_code"]
         if (cid, st, key) in mkt_tot.index and state_tot.get((cid, st)):
@@ -475,8 +612,8 @@ def signals(
             "state": first["state"],
             "state_code": st,
             "variety": variety,
-            "data_kinds": sorted(g["data_kind"].unique().tolist()),
-            "freshness": freshness.describe(g["arrival_date"].max()),
+            "data_kinds": list(kinds[(cid, key)]),
+            "freshness": freshness.describe(last_dates[(cid, key)]),
         }
         res["metrics"]["supply_share_in_state_pct"] = share
         rows.append({**loc, **res["metrics"]})
@@ -733,7 +870,10 @@ def _estimate_flexibility(s: pd.DataFrame) -> dict[str, Any]:
 def simulate(db: Session, req: SimulateRequest) -> dict[str, Any]:
     _require_crop(db, req.crop_id)
     df = rec_repo.frame(
-        db, crop_id=req.crop_id, market_keys=[req.market_key], date_from=freshness.today_ist() - timedelta(days=730)
+        db,
+        crop_id=req.crop_id,
+        market_keys=[req.market_key],
+        date_from=freshness.today_ist() - timedelta(days=730),
     )
     if df.empty:
         raise InsufficientDataError("No records for this crop in this market.", code="no_series")
@@ -755,7 +895,12 @@ def simulate(db: Session, req: SimulateRequest) -> dict[str, Any]:
     def money(p: float) -> dict[str, float]:
         gross = p * req.quantity_qtl
         costs = (req.transport_cost_per_qtl + req.other_expenses_per_qtl) * req.quantity_qtl
-        return {"price": round(p, 2), "gross": round(gross, 2), "costs": round(costs, 2), "net": round(gross - costs, 2)}
+        return {
+            "price": round(p, 2),
+            "gross": round(gross, 2),
+            "costs": round(costs, 2),
+            "net": round(gross - costs, 2),
+        }
 
     base, scen = money(price), money(sim_price)
     curve = [

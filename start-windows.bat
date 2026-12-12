@@ -86,7 +86,7 @@ echo Backend is running.
 timeout /t 3 /nobreak >nul
 start "" http://localhost:5173
 echo.
-echo AGRI INTELLIGENCE version 2.0.1 - the sidebar shows v2.0.1 at the bottom.
+echo AGRI INTELLIGENCE version 2.0.2 - the sidebar shows v2.0.2 at the bottom.
 echo Running from: %~dp0
 echo App:     http://localhost:5173
 echo API:     http://localhost:8000/api/v1/health

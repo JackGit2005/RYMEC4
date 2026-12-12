@@ -29,6 +29,11 @@ def _engine_for(url: str) -> Engine:
         @event.listens_for(engine, "connect")
         def _fk_on(dbapi_conn, _):  # SQLite needs this for ON DELETE CASCADE
             dbapi_conn.execute("PRAGMA foreign_keys=ON")
+            # Pages keep reading while a data.gov.in sync writes: WAL lets readers and the
+            # writer work at the same time, and waits (instead of failing) on a brief lock.
+            dbapi_conn.execute("PRAGMA busy_timeout=30000")
+            if path not in ("", ":memory:"):
+                dbapi_conn.execute("PRAGMA journal_mode=WAL")
     else:
         engine = create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5)
     Base.metadata.create_all(engine)

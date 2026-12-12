@@ -450,7 +450,12 @@ def test_compare_ranks_by_net_not_gross(hub_seeded):
 
 def test_simulate_more_arrivals_lowers_price(hub_seeded):
     c = hub_seeded
-    body = {"crop_id": "onion", "market_key": "mh|nashik|lasalgaon", "arrival_change_pct": 40, "quantity_qtl": 10}
+    body = {
+        "crop_id": "onion",
+        "market_key": "mh|nashik|lasalgaon",
+        "arrival_change_pct": 40,
+        "quantity_qtl": 10,
+    }
     r = c.post(f"{API}/market-data/simulate", json=body)
     assert r.status_code == 200
     j = r.json()

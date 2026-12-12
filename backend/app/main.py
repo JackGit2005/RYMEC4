@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.router import api_router
 from app.core.config import API_PREFIX, APP_NAME, APP_VERSION, Settings, get_settings
-from app.core.errors import register_exception_handlers
+from app.core.errors import CatchAllMiddleware, SafeJSONResponse, register_exception_handlers
 from app.core.logging import configure_logging
 from app.schemas.common import ErrorResponse
 
@@ -55,7 +55,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=APP_VERSION,
         description=DESCRIPTION,
         responses={500: {"model": ErrorResponse, "description": "Unexpected server error"}},
+        default_response_class=SafeJSONResponse,
     )
+    # Order matters: the last middleware added is the outermost, so CORS wraps the catch-all
+    # and error responses still carry the CORS headers.
+    app.add_middleware(CatchAllMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,

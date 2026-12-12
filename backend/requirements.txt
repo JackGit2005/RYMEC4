@@ -1,0 +1,11 @@
+# Runtime dependencies (pinned for reproducible deploys on Render).
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-multipart==0.0.34   # multipart/form-data for CSV upload (Phase 3)
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+statsmodels==0.15.0
+supabase==2.34.1           # Postgres via PostgREST + Storage (Phase 2)

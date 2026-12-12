@@ -3,6 +3,8 @@ from urllib.parse import parse_qs, urlparse
 
 from app.api.routes import produce
 
+API = "/api/v1"
+
 
 class FakeResponse:
     def __init__(self, payload: dict):
@@ -26,8 +28,8 @@ def test_produce_catalog_covers_fruits_and_vegetables(client):
     assert len(crops) >= 40
     assert crops["potato"]["category"] == "vegetable"
     assert crops["mango"]["category"] == "fruit"
-    assert crops["tomato"]["analytics_supported"] is True
-    assert crops["banana"]["analytics_supported"] is False
+    assert crops["tomato"]["has_bundled_demo_history"] is True
+    assert crops["banana"]["has_bundled_demo_history"] is False
 
 
 def test_live_produce_prices_map_internal_crop_and_preserve_source(monkeypatch, client):

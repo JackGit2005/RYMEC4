@@ -7,7 +7,7 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
 /**
- * Application frame: a rice-field photo fixed behind everything; the frosted white glass
+ * Application frame: a maize-field photo fixed behind everything; the frosted white glass
  * panels sit on top of it.
  */
 export function AppShell() {
@@ -15,7 +15,7 @@ export function AppShell() {
   return (
     <div className="relative min-h-svh">
       <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-white print:hidden">
-        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/backgrounds/rice-field.jpg')" }} />
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/backgrounds/maize-field.jpg')" }} />
       </div>
       <a
         href="#main"

@@ -36,6 +36,8 @@ def produce_catalog():
 def produce_prices(
     commodity: str = Query(min_length=2, max_length=64),
     state: str = Query(default="Karnataka", min_length=2, max_length=80),
+    district: str | None = Query(default=None, max_length=80),
+    market: str | None = Query(default=None, max_length=100),
 ):
     """Fetch the latest available daily market report. Empty data is a valid no-report result."""
     try:
@@ -46,7 +48,7 @@ def produce_prices(
     if not item.market_name:
         raise HTTPException(status_code=422, detail="No Agmarknet commodity mapping is configured.")
 
-    query = urlencode({"commodity": item.market_name, "state": state, "limit": 1000})
+    params = {"commodity": item.market_name, "state": state, "limit": 1000}\n    if district and district.strip():\n        params["district"] = district.strip()\n    if market and market.strip():\n        params["market"] = market.strip()\n    query = urlencode(params)
     url = f"https://api.dharun.dev/v1/mandi?{query}"
     request = Request(url, headers={"Accept": "application/json", "User-Agent": "AgriIntelligence/1.0"})
     try:

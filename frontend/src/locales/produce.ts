@@ -53,7 +53,8 @@ export const produceUi = {
     searchPlaceholder:'Choose produce',
   },
   kn: {
-    title:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',\n    vegetables:'ತರಕಾರಿಗಳು', fruits:'ಹಣ್ಣುಗಳು',
+    title:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',
+    vegetables:'ತರಕಾರಿಗಳು', fruits:'ಹಣ್ಣುಗಳು',
     subtitle:'ಮಾರುಕಟ್ಟೆಗಳು ವರದಿ ಮಾಡಿದ ಇತ್ತೀಚಿನ ದೈನಂದಿನ ಸಗಟು ಬೆಲೆಗಳು. ವರದಿಗಳು ಅವಧಿ ಅವಧಿಗೆ ನವೀಕರಿಸುತ್ತವೆ.',
     crop:'ಬೆಳೆ / ಉತ್ಪನ್ನ',
     state:'ರಾಜ್ಯ',

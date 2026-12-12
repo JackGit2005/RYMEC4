@@ -34,7 +34,8 @@ export const produceLabels = {
 
 export const produceUi = {
   en: {
-    title:'Live mandi prices',\n    vegetables:'Vegetables', fruits:'Fruits',
+    title:'Live mandi prices',
+    vegetables:'Vegetables', fruits:'Fruits',
     subtitle:'Latest daily market-reported wholesale prices. Reports are updated periodically, not tick-by-tick.',
     crop:'Produce',
     state:'State',

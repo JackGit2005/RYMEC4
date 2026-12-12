@@ -48,7 +48,12 @@ def produce_prices(
     if not item.market_name:
         raise HTTPException(status_code=422, detail="No Agmarknet commodity mapping is configured.")
 
-    params = {"commodity": item.market_name, "state": state, "limit": 1000}\n    if district and district.strip():\n        params["district"] = district.strip()\n    if market and market.strip():\n        params["market"] = market.strip()\n    query = urlencode(params)
+    params = {"commodity": item.market_name, "state": state, "limit": 1000}
+    if district and district.strip():
+        params["district"] = district.strip()
+    if market and market.strip():
+        params["market"] = market.strip()
+    query = urlencode(params)
     url = f"https://api.dharun.dev/v1/mandi?{query}"
     request = Request(url, headers={"Accept": "application/json", "User-Agent": "AgriIntelligence/1.0"})
     try:

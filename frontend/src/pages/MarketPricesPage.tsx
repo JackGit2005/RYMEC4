@@ -47,13 +47,17 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
       </div>
       <Section icon={<Tag className="size-5" />} title={t('marketPrices.latestTitle')} actions={<DataProvenanceBadge kind="observed" />}>
         <QueryView q={prices}>
-          {(d) => (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {d.prices.map((p) => (
-                <MarketPriceCard key={p.market} data={toMarketPrice(p, synthetic)} />
-              ))}
-            </div>
-          )}
+          {(d) =>
+            d.prices.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('produce.noHistoricalPrices')}</p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {d.prices.map((p) => (
+                  <MarketPriceCard key={p.market} data={toMarketPrice(p, synthetic)} />
+                ))}
+              </div>
+            )
+          }
         </QueryView>
       </Section>
       <Section icon={<LineChart className="size-5" />} title={t('marketPrices.historyTitle')} subtitle={t('marketPrices.historySubtitle')}>
@@ -84,7 +88,9 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
                 </tr>
               </thead>
               <tbody>
-                {d.prices.map((p) => (
+                {d.prices.length === 0 ? (
+                  <tr><Td colSpan={7} className="text-muted-foreground">{t('produce.noHistoricalPrices')}</Td></tr>
+                ) : d.prices.map((p) => (
                   <tr key={p.market}>
                     <Td className="font-semibold">{t(`markets.${p.market}`)}</Td>
                     <Td>{formatDate(p.date, lang)}</Td>

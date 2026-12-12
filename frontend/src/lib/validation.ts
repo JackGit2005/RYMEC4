@@ -1,4 +1,4 @@
-import { MAX_SELL_QUANTITY_QTL, SELL_DAY_OPTIONS, isCropId, isLocationId, type CropId, type LocationId } from '@/config/catalog'
+import { MAX_SELL_QUANTITY_QTL, SELL_DAY_OPTIONS, isAnalyticsCropId, isLocationId, type AnalyticsCropId, type LocationId } from '@/config/catalog'
 
 /**
  * Validation returns translation KEYS (not text), so messages re-render in the
@@ -28,7 +28,7 @@ export interface SellFormInput {
 }
 
 export interface SellRequest {
-  crop: CropId
+  crop: AnalyticsCropId
   quantity: number
   market: LocationId
   days: number
@@ -54,7 +54,7 @@ export function validateQuantity(raw: string, { required }: { required: boolean 
 
 export function validateSellForm(input: SellFormInput): { errors: SellFormErrors; value?: SellRequest } {
   const errors: SellFormErrors = {}
-  if (!isCropId(input.crop)) errors.crop = { key: 'validation.cropRequired' }
+  if (!isAnalyticsCropId(input.crop)) errors.crop = { key: 'validation.cropRequired' }
   const qErr = validateQuantity(input.quantity, { required: true })
   if (qErr) errors.quantity = qErr
   if (!isLocationId(input.market)) errors.market = { key: 'validation.marketRequired' }
@@ -63,7 +63,7 @@ export function validateSellForm(input: SellFormInput): { errors: SellFormErrors
   const days = (SELL_DAY_OPTIONS as readonly number[]).includes(d) ? d : 0
   return {
     errors,
-    value: { crop: input.crop as CropId, quantity: parseQuantity(input.quantity), market: input.market as LocationId, days },
+    value: { crop: input.crop as AnalyticsCropId, quantity: parseQuantity(input.quantity), market: input.market as LocationId, days },
   }
 }
 

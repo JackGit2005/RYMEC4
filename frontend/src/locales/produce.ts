@@ -51,6 +51,8 @@ export const produceUi = {
     source:'Source: Agmarknet data published through data.gov.in',
     analyticsNote:'Historical charts, forecasts and net-market recommendations remain available for crops with suitable historical records. Upload verified CSV history to expand these analytical features.',
     searchPlaceholder:'Choose produce',
+    myCropsPricesNote:'Daily mandi prices for the full fruit and vegetable catalog are available on the Market Prices page.',
+    marketPricesLink:'Open Market Prices',
   },
   kn: {
     title:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',
@@ -70,5 +72,7 @@ export const produceUi = {
     source:'ಮೂಲ: data.gov.in ನಲ್ಲಿ ಪ್ರಕಟವಾದ Agmarknet ಮಾಹಿತಿ',
     analyticsNote:'ಸಾಕಷ್ಟು ಹಿಂದಿನ ದಾಖಲೆಗಳಿರುವ ಬೆಳೆಗಳಿಗೆ ಐತಿಹಾಸಿಕ ಚಾರ್ಟ್‌ಗಳು ಮತ್ತು ಮುನ್ಸೂಚನೆಗಳು ಲಭ್ಯ. ಈ ವೈಶ್ಲೇಷಣಾ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ವಿಸ್ತರಿಸಲು ಪರಿಶೀಲಿತ CSV ಇತಿಹಾಸವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.',
     searchPlaceholder:'ಉತ್ಪನ್ನವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    myCropsPricesNote:'ಎಲ್ಲಾ ಹಣ್ಣುಗಳು ಮತ್ತು ತರಕಾರಿಗಳ ದೈನಂದಿನ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳ ಪುಟದಲ್ಲಿ ಲಭ್ಯವಿವೆ.',
+    marketPricesLink:'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳನ್ನು ತೆರೆಯಿರಿ',
   },
 } as const

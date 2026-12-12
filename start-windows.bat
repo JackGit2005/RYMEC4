@@ -38,9 +38,12 @@ if not exist "backend\.venv\Scripts\python.exe" (
 echo Installing Python packages - the first time this downloads about 150 MB and takes a few minutes...
 "backend\.venv\Scripts\python.exe" -m pip install -r backend\requirements.txt
 if errorlevel 1 goto :fail
+REM Windows Smart App Control can block SQLAlchemy's optional compiled speed-ups (*.pyd).
+REM SQLAlchemy ships pure-Python versions of the same modules, so remove the compiled ones.
+del /s /q "backend\.venv\Lib\site-packages\sqlalchemy\*.pyd" >nul 2>nul
 echo Checking that the backend can start...
 pushd backend
-".venv\Scripts\python.exe" -c "import app.main" 
+".venv\Scripts\python.exe" check_install.py
 if errorlevel 1 ( popd & goto :fail )
 popd
 if not exist "backend\.env" copy "backend\.env.example" "backend\.env" >nul

@@ -149,6 +149,27 @@ describe('language switcher', () => {
   })
 })
 
+describe('Mandi Prices with no rows', () => {
+  const emptyPrices = () =>
+    vi.mocked(api.marketPrices).mockResolvedValue({ rows: [], total: 0, summary: (hubPricesFx as unknown as PricesResult).summary })
+
+  it('explains that no data is stored yet and links to Data Sources', async () => {
+    emptyPrices()
+    renderAt('/mandi-prices')
+    expect(await screen.findByText(en.dashboard.empty.title)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: new RegExp(en.dashboard.empty.cta) })).toHaveAttribute('href', '/data-sources')
+    expect(screen.queryByText(en.mandi.table.emptyTitle)).not.toBeInTheDocument()
+  })
+
+  it('blames the filters when records exist', async () => {
+    emptyPrices()
+    vi.mocked(api.overview).mockResolvedValue(hubOverviewFx as unknown as Overview)
+    renderAt('/mandi-prices')
+    expect(await screen.findByText(en.mandi.table.emptyTitle)).toBeInTheDocument()
+    expect(screen.queryByText(en.dashboard.empty.title)).not.toBeInTheDocument()
+  })
+})
+
 describe('Best Market (all crops, all mandis)', () => {
   it('asks for a crop first and offers every crop in the crop master', async () => {
     renderAt('/best-market')

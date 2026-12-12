@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
-import { EmptyState } from '@/components/common/StateViews'
+import { EmptyOrNoData } from '@/components/common/NoDataYet'
 import { AreaPicker, CropSelect, DataKindBadge, FreshnessBadge, SourceLine, type AreaValue } from '@/components/market/HubBits'
 import { ForecastPanel, HistoryPanel, NetRevenuePanel } from '@/components/market/MarketPanels'
 import { Button } from '@/components/ui/button'
@@ -112,7 +112,7 @@ export function MandiPricesPage() {
         <QueryView q={prices}>
           {(d) =>
             d.rows.length === 0 ? (
-              <EmptyState title={t('mandi.table.emptyTitle')} description={t('mandi.table.emptyDescription')} />
+              <EmptyOrNoData title={t('mandi.table.emptyTitle')} description={t('mandi.table.emptyDescription')} />
             ) : (
               <>
                 {cropId && <p className="text-muted-foreground mb-2 text-sm">{t('mandi.table.selectHint', { max: MAX_SELECTED })}</p>}

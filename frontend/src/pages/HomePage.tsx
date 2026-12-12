@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowRight, BarChart3, Bell, CalendarClock, Database, LineChart, MapPin, Siren, Store, Truck, Wheat } from 'lucide-react'
+import { Activity, ArrowRight, BarChart3, Bell, CalendarClock, LineChart, MapPin, Siren, Store, Truck, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { TrendChart } from '@/components/charts/Charts'
 import { FarmerAvatar } from '@/components/common/Illustrations'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
+import { NoDataYet } from '@/components/common/NoDataYet'
 import { EmptyState } from '@/components/common/StateViews'
 import { CropSelect, DataKindBadge, FreshnessBadge } from '@/components/market/HubBits'
 import { SignalCard } from '@/components/market/SignalCard'
@@ -40,25 +41,6 @@ function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label:
         {hint && <div className="text-muted-foreground text-xs">{hint}</div>}
       </div>
     </div>
-  )
-}
-
-/** No market records yet: explain the three honest ways to get data in. */
-function NoDataYet() {
-  const { t } = useTranslation()
-  return (
-    <EmptyState farmer title={t('dashboard.empty.title')} description={t('dashboard.empty.description')}>
-      <div className="flex flex-col gap-2 text-left text-sm">
-        <p>• {t('dashboard.empty.optionApi')}</p>
-        <p>• {t('dashboard.empty.optionCsv')}</p>
-        <p>• {t('dashboard.empty.optionDemo')}</p>
-        <Button asChild size="lg" className="mt-2 self-center">
-          <Link to={findNavItem('dataSources').path}>
-            <Database /> {t('dashboard.empty.cta')}
-          </Link>
-        </Button>
-      </div>
-    </EmptyState>
   )
 }
 

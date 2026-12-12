@@ -1,27 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import i18n from 'i18next'
 import { env } from '@/config/env'
-import type { CropId, MarketId } from '@/config/catalog'
 import type { ApiErrorBody, HealthResponse } from '@/types/api'
-import type {
-  AnalyticsResponse,
-  Assumptions,
-  Catalog,
-  CompareResponse,
-  DatasetList,
-  DatasetSummary,
-  ForecastResponse,
-  HistoryResponse,
-  ImportOptions,
-  IntelligenceResponse,
-  PreviewResponse,
-  PricesResponse,
-  RecommendationRequest,
-  RecommendationResponse,
-  ReportSummary,
-  SimulationRequest,
-  SimulationResponse,
-} from '@/types/analytics'
 import type {
   ChatContext,
   ChatResponse,
@@ -40,6 +20,8 @@ import type {
   SearchResult,
   SignalRules,
   SignalsResult,
+  SimulateRequest,
+  SimulateResult,
   SourcesResult,
   SyncRun,
 } from '@/types/market'
@@ -99,43 +81,8 @@ export function describeError(err: unknown): ApiErrorInfo {
 const get = async <T,>(url: string, params?: object) =>
   (await apiClient.get<T>(url, { params: params ? clean(params as Record<string, unknown>) : undefined, paramsSerializer: { indexes: null } })).data
 
-function uploadForm(file: File, options: ImportOptions, extra: Record<string, string> = {}) {
-  const fd = new FormData()
-  fd.append('file', file)
-  for (const [k, v] of Object.entries({ ...options, ...extra })) fd.append(k, v)
-  return fd
-}
-
 export const api = {
   health: () => get<HealthResponse>('/health'),
-  catalog: () => get<Catalog>('/catalog'),
-
-  datasets: () => get<DatasetList>('/datasets'),
-  previewCsv: async (file: File, options: ImportOptions) =>
-    (await apiClient.post<PreviewResponse>('/datasets/preview', uploadForm(file, options))).data,
-  importCsv: async (file: File, options: ImportOptions, meta: { name: string; source_type: string; source_note: string }) =>
-    (await apiClient.post<DatasetSummary>('/datasets', uploadForm(file, options, meta))).data,
-  createSynthetic: async (days = 540) => (await apiClient.post<DatasetSummary>('/datasets/synthetic', { days })).data,
-  activateDataset: async (id: number) => (await apiClient.post<DatasetSummary>(`/datasets/${id}/activate`)).data,
-  deleteDataset: async (id: number) => {
-    await apiClient.delete(`/datasets/${id}`)
-  },
-  cleanedCsvUrl: (id: number) => `${env.apiBaseUrl}/datasets/${id}/cleaned.csv`,
-  templateCsvUrl: () => `${env.apiBaseUrl}/datasets/template.csv`,
-
-  prices: (commodity?: CropId) => get<PricesResponse>('/markets/prices', commodity ? { commodity } : undefined),
-  history: (commodity: CropId, days: number) => get<HistoryResponse>('/markets/history', { commodity, days }),
-  forecast: (commodity: CropId, market: MarketId, horizon: number) =>
-    get<ForecastResponse>('/forecasts', { commodity, market, horizon }),
-  compare: (commodity: CropId, horizon: number) => get<CompareResponse>('/forecasts/compare', { commodity, horizon }),
-  intelligence: (commodity?: CropId) =>
-    get<IntelligenceResponse>('/intelligence', commodity ? { commodity } : undefined),
-  recommend: async (body: RecommendationRequest) =>
-    (await apiClient.post<RecommendationResponse>('/recommendations', body)).data,
-  simulate: async (body: SimulationRequest) => (await apiClient.post<SimulationResponse>('/simulations', body)).data,
-  analytics: (commodity: CropId) => get<AnalyticsResponse>('/analytics', { commodity }),
-  report: (commodity: CropId) => get<ReportSummary>('/reports/summary', { commodity }),
-  reportCsvUrl: (commodity: CropId) => `${env.apiBaseUrl}/reports/summary.csv?commodity=${commodity}`,
 
   // ---- Pan-India market hub ----
   crops: () => get<CropList>('/crops'),
@@ -155,6 +102,7 @@ export const api = {
   marketForecast: (crop_id: string, market_key: string, horizon = 7) =>
     get<MarketForecast>('/market-data/forecast', { crop_id, market_key, horizon }),
   marketCompare: async (body: CompareRequest) => (await apiClient.post<CompareResult>('/market-data/compare', body)).data,
+  marketSimulate: async (body: SimulateRequest) => (await apiClient.post<SimulateResult>('/market-data/simulate', body)).data,
   overview: (f: AreaFilter) => get<Overview>('/market-data/overview', f),
   signalRules: () => get<SignalRules>('/market-data/rules'),
   saveSignalRules: async (r: SignalRules) => (await apiClient.put<SignalRules>('/market-data/rules', r)).data,
@@ -163,8 +111,9 @@ export const api = {
   // ---- Data sources ----
   sources: () => get<SourcesResult>('/sources'),
   syncRuns: () => get<{ runs: SyncRun[] }>('/sources/runs'),
-  syncNow: async (body: { source?: string; state?: string; commodity?: string; force?: boolean }) =>
-    (await apiClient.post<SyncRun>('/sources/sync', clean(body))).data,
+  // A history load can page through tens of thousands of official records: allow up to 15 minutes.
+  syncNow: async (body: { source?: string; state?: string; state_code?: string | null; crop_id?: string | null; commodity?: string; force?: boolean }) =>
+    (await apiClient.post<SyncRun>('/sources/sync', clean(body), { timeout: 900_000 })).data,
   importRecords: async (file: File, meta: { data_kind: 'observed' | 'synthetic'; source_note: string; price_unit: 'quintal' | 'kg' }) => {
     const fd = new FormData()
     fd.append('file', file)
@@ -181,7 +130,4 @@ export const api = {
   chat: async (body: { message: string; language: string; history: ChatTurn[]; context: ChatContext }) =>
     (await apiClient.post<ChatResponse>('/assistant/chat', body)).data,
 
-  settings: () => get<Assumptions>('/settings'),
-  saveSettings: async (a: Assumptions) => (await apiClient.put<Assumptions>('/settings', a)).data,
-  resetSettings: async () => (await apiClient.delete<Assumptions>('/settings')).data,
 }

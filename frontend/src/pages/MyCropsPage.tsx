@@ -1,188 +1,183 @@
-import { useState, type FormEvent } from 'react'
-import { Check, CheckCircle2, Lock, Save, Tag } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { CheckCircle2, Search, Sprout, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { CropIcon } from '@/components/common/CropIcon'
 import { PageHeader } from '@/components/common/PageHeader'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { FormField } from '@/components/ui/form-field'
-import { Input } from '@/components/ui/input'
-import { NativeSelect } from '@/components/ui/native-select'
-import { DataGate } from '@/components/common/DataGate'
-import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
+import { EmptyState } from '@/components/common/StateViews'
+import { uniqueMandis } from '@/components/market/CropArea'
+import { FreshnessBadge } from '@/components/market/HubBits'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
-import { CROP_IDS, LOCATION_IDS, isLocationId, type CropId } from '@/config/catalog'
+import { formatCurrency } from '@/lib/format'
 import { loadPreferences, savePreferences } from '@/lib/preferences'
-import { parseQuantity, validateQuantity, type FieldError } from '@/lib/validation'
 import { cn } from '@/lib/utils'
 
-/** Farmer preferences, stored only on this device. Used to pre-fill the Home form. */
-export function MyCropsPage() {
+const MAX_CROPS = 12
+
+function CropSummary({ cropId, onRemove }: { cropId: string; onRemove: () => void }) {
   const { t } = useTranslation()
-  const initial = loadPreferences()
-  const [crops, setCrops] = useState<CropId[]>(initial.crops)
-  const [quantity, setQuantity] = useState(initial.usualQuantity ? String(initial.usualQuantity) : '')
-  const [market, setMarket] = useState<string>(initial.homeMarket ?? '')
-  const [errors, setErrors] = useState<{ crops?: FieldError; quantity?: FieldError }>({})
-  const [saved, setSaved] = useState(false)
-
-  const toggle = (c: CropId) => {
-    setSaved(false)
-    setErrors((e) => ({ ...e, crops: undefined }))
-    setCrops((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))
-  }
-
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    const next = {
-      crops: crops.length ? undefined : ({ key: 'validation.atLeastOneCrop' } as FieldError),
-      quantity: validateQuantity(quantity, { required: false }),
-    }
-    setErrors(next)
-    if (next.crops || next.quantity) {
-      setSaved(false)
-      return
-    }
-    savePreferences({
-      crops,
-      usualQuantity: quantity.trim() ? parseQuantity(quantity) : undefined,
-      homeMarket: isLocationId(market) ? market : undefined,
-    })
-    setSaved(true)
-  }
-
+  const { cropName, location, regionName, dataVersion } = useMarket()
+  const q = useApiQuery(
+    () => api.marketPrices({ crop_id: cropId, state_code: location.state_code, district: location.district, limit: 200 }),
+    [cropId, location.state_code, location.district, dataVersion],
+  )
+  const link = (path: string) => `${path}?crop=${encodeURIComponent(cropId)}`
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader navKey="myCrops" />
-      <Card>
-        <CardContent>
-          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-6">
-            <fieldset aria-describedby={errors.crops ? 'crops-error' : 'crops-hint'}>
-              <legend className="text-lg font-semibold">{t('myCrops.chooseTitle')}</legend>
-              <p id="crops-hint" className="text-muted-foreground mt-1 text-sm">
-                {t('myCrops.chooseHint')}
-              </p>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {CROP_IDS.map((c) => {
-                  const on = crops.includes(c)
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggle(c)}
-                      className={cn(
-                        'flex min-h-20 items-center gap-4 rounded-2xl border-2 bg-white/70 p-4 text-left transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                        on ? 'border-primary bg-secondary shadow-md' : 'hover:border-primary/40 border-transparent',
-                      )}
-                    >
-                      <CropIcon crop={c} className="size-12" />
-                      <span className="flex-1 text-lg font-semibold">{t(`crops.${c}`)}</span>
-                      <span
-                        className={cn('flex size-7 items-center justify-center rounded-full border-2', on ? 'bg-primary border-primary text-white' : 'border-input')}
-                        aria-hidden
-                      >
-                        {on && <Check className="size-4" />}
-                      </span>
-                      {on && <span className="sr-only">{t('myCrops.selected')}</span>}
-                    </button>
-                  )
-                })}
-              </div>
-              {errors.crops && (
-                <p id="crops-error" role="alert" className="text-destructive mt-2 text-sm font-medium">
-                  {t(errors.crops.key)}
-                </p>
-              )}
-            </fieldset>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                id="usual-quantity"
-                label={`${t('myCrops.usualQuantity')} (${t('units.quintals')})`}
-                hint={t('myCrops.usualQuantityHint')}
-                error={errors.quantity ? t(errors.quantity.key, errors.quantity.params ?? {}) : undefined}
-              >
-                {(aria) => (
-                  <Input
-                    {...aria}
-                    inputMode="decimal"
-                    value={quantity}
-                    placeholder={t('sellForm.quantityPlaceholder')}
-                    onChange={(e) => {
-                      setSaved(false)
-                      setQuantity(e.target.value)
-                    }}
-                  />
-                )}
-              </FormField>
-              <FormField id="home-market" label={t('myCrops.homeMarket')} hint={t('myCrops.homeMarketHint')}>
-                {(aria) => (
-                  <NativeSelect
-                    {...aria}
-                    value={market}
-                    onChange={(e) => {
-                      setSaved(false)
-                      setMarket(e.target.value)
-                    }}
-                  >
-                    <option value="">{t('sellForm.marketPlaceholder')}</option>
-                    {LOCATION_IDS.map((m) => (
-                      <option key={m} value={m}>
-                        {t(`locations.${m}`)}
-                      </option>
-                    ))}
-                  </NativeSelect>
-                )}
-              </FormField>
+    <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white/90 p-4 text-slate-900">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-bold">{cropName(cropId)}</h3>
+          <p className="text-muted-foreground text-xs">{location.state_code ? regionName(location.state_code) : t('location.allIndia')}</p>
+        </div>
+        <Button variant="ghost" size="icon" aria-label={t('myCrops.remove', { crop: cropName(cropId) })} onClick={onRemove}>
+          <X />
+        </Button>
+      </div>
+      <QueryView q={q}>
+        {(d) => {
+          const top = uniqueMandis(d.rows).slice(0, 3)
+          return top.length ? (
+            <div className="flex flex-col gap-1">
+              <p className="text-muted-foreground text-xs font-semibold uppercase">{t('myCrops.topPrices')}</p>
+              {top.map((m) => (
+                <div key={m.market_key} className="flex justify-between gap-2 text-sm">
+                  <span className="truncate">
+                    {m.market}, {m.district}
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatCurrency(m.modal_price)}</span>
+                </div>
+              ))}
+              <FreshnessBadge f={d.summary.freshness} className="mt-1 self-start" />
             </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button type="submit" size="xl">
-                <Save /> {t('myCrops.save')}
-              </Button>
-              <p className="text-muted-foreground flex items-center gap-1.5 text-sm">
-                <Lock className="size-4" aria-hidden /> {t('myCrops.storedNote')}
-              </p>
-            </div>
-            <div role="status" aria-live="polite">
-              {saved && (
-                <p className="flex items-center gap-2 rounded-xl bg-emerald-50 p-3 font-medium text-emerald-800">
-                  <CheckCircle2 className="size-5" aria-hidden /> {t('myCrops.saved')}
-                </p>
-              )}
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-      <DataGate>{(a, v) => <TodayPrices crops={crops} version={v} synthetic={a.source_type === 'synthetic'} />}</DataGate>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('myCrops.noPrices')}</p>
+          )
+        }}
+      </QueryView>
+      <div className="flex flex-wrap gap-2">
+        <Button asChild size="sm">
+          <Link to={link('/best-market')}>{t('nav.items.bestMarket.label')}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to={link('/mandi-prices')}>{t('nav.items.mandiPrices.label')}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline">
+          <Link to={link('/price-prediction')}>{t('nav.items.pricePrediction.label')}</Link>
+        </Button>
+      </div>
     </div>
   )
 }
 
-function TodayPrices({ crops, version, synthetic }: { crops: CropId[]; version: number; synthetic: boolean }) {
+/** The farmer's crops and usual quantity, stored on this device; used to prefill every page. */
+export function MyCropsPage() {
   const { t } = useTranslation()
-  const q = useApiQuery(() => api.prices(), [version])
+  const { crops, categories, cropName } = useMarket()
+  const [prefs, setPrefs] = useState(loadPreferences)
+  const [qty, setQty] = useState(prefs.usualQuantity ? String(prefs.usualQuantity) : '')
+  const [search, setSearch] = useState('')
+  const [saved, setSaved] = useState(false)
+
+  const update = (crops: string[], usualQuantity = prefs.usualQuantity) => {
+    const next = { crops, usualQuantity }
+    setPrefs(next)
+    savePreferences(next)
+    setSaved(true)
+  }
+  const toggle = (id: string) =>
+    update(prefs.crops.includes(id) ? prefs.crops.filter((c) => c !== id) : prefs.crops.length >= MAX_CROPS ? prefs.crops : [...prefs.crops, id])
+
+  const needle = search.trim().toLowerCase()
+  const visible = useMemo(
+    () =>
+      crops.filter(
+        (c) => !needle || cropName(c.id).toLowerCase().includes(needle) || Object.values(c.names).some((n) => n && n.toLowerCase().includes(needle)),
+      ),
+    [crops, needle, cropName],
+  )
+  const quantity = Number(qty)
+  const qtyValid = qty === '' || (quantity > 0 && quantity <= 100_000)
+
   return (
-    <Section icon={<Tag className="size-5" />} title={t('myCrops.todayTitle')}>
-      {crops.length === 0 ? (
-        <p className="text-muted-foreground">{t('myCrops.todayEmpty')}</p>
+    <div className="flex flex-col gap-6">
+      <PageHeader navKey="myCrops" />
+      {prefs.crops.length > 0 ? (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {prefs.crops.map((c) => (
+            <CropSummary key={c} cropId={c} onRemove={() => toggle(c)} />
+          ))}
+        </div>
       ) : (
-        <QueryView q={q}>
-          {(d) => (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {d.prices
-                .filter((p) => crops.includes(p.commodity))
-                .map((p) => (
-                  <MarketPriceCard key={`${p.commodity}-${p.market}`} data={toMarketPrice(p, synthetic)} />
-                ))}
-            </div>
-          )}
-        </QueryView>
+        <EmptyState icon={<Sprout className="size-6" />} title={t('myCrops.emptyTitle')} description={t('myCrops.emptyHint')} />
       )}
-    </Section>
+
+      <Section icon={<Sprout className="size-5" />} title={t('myCrops.chooseTitle')} subtitle={t('myCrops.chooseSubtitle', { max: MAX_CROPS })}>
+        <div className="grid gap-3 sm:grid-cols-[1fr_14rem]">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="mc-search">{t('myCrops.search')}</Label>
+            <div className="relative">
+              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
+              <Input id="mc-search" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('myCrops.searchPlaceholder')} />
+            </div>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="mc-qty">{t('myCrops.usualQuantity')}</Label>
+            <Input
+              id="mc-qty"
+              type="number"
+              inputMode="decimal"
+              min={0}
+              value={qty}
+              aria-invalid={!qtyValid}
+              onChange={(e) => setQty(e.target.value)}
+              onBlur={() => qtyValid && update(prefs.crops, qty === '' ? undefined : quantity)}
+            />
+          </div>
+        </div>
+        {saved && (
+          <p className="mt-2 flex items-center gap-1 text-sm text-emerald-700" role="status">
+            <CheckCircle2 className="size-4" /> {t('myCrops.saved')}
+          </p>
+        )}
+        <div className="mt-4 flex flex-col gap-4">
+          {categories.map((cat) => {
+            const list = visible.filter((c) => c.category === cat).sort((a, b) => cropName(a.id).localeCompare(cropName(b.id)))
+            if (!list.length) return null
+            return (
+              <div key={cat}>
+                <h3 className="mb-2 text-sm font-semibold">{t(`categories.${cat}` as 'categories.cereals')}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {list.map((c) => {
+                    const on = prefs.crops.includes(c.id)
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        aria-pressed={on}
+                        disabled={!on && prefs.crops.length >= MAX_CROPS}
+                        onClick={() => toggle(c.id)}
+                        className={cn(
+                          'focus-visible:ring-ring rounded-full border px-3 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50',
+                          on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white/70 text-slate-800 hover:bg-white',
+                        )}
+                      >
+                        {cropName(c.id)}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })}
+          {!visible.length && <p className="text-muted-foreground text-sm">{t('myCrops.noMatch')}</p>}
+        </div>
+      </Section>
+    </div>
   )
 }

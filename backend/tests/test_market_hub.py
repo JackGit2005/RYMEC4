@@ -272,6 +272,25 @@ def test_manual_sync_without_key_explains(client):
     assert r.status_code == 503 and r.json()["error"]["code"] == "source_not_configured"
 
 
+def test_history_load_uses_source_spelling_and_state_name(client, monkeypatch):
+    sync_limiter.reset()
+    seen: dict = {}
+
+    def fake_sync(db, settings, **kw):
+        seen.update(kw)
+        return {"status": "success"}
+
+    monkeypatch.setattr(sync, "sync_ogd", fake_sync)
+    r = client.post(
+        f"{API}/sources/sync", json={"source": "ogd_variety", "crop_id": "guar_seed", "state_code": "RJ"}
+    )
+    assert r.status_code == 200
+    assert seen["filters"] == {"State": "Rajasthan", "Commodity": "Guar Seed"} and seen["force"] is True
+    assert seen["resource"] == "ogd_variety"
+    bad = client.post(f"{API}/sources/sync", json={"source": "ogd_variety", "crop_id": "not_a_crop"})
+    assert bad.status_code in (400, 422)
+
+
 # ---- CSV import ---------------------------------------------------------------------------------
 
 
@@ -427,6 +446,22 @@ def test_compare_ranks_by_net_not_gross(hub_seeded):
     assert j["missing_transport"] == ["mh|pune|pune"]
     row = next(r for r in j["rows"] if r["market_key"] == "mh|nashik|lasalgaon")
     assert row["net"] == pytest.approx(row["gross"] - row["transport_total"])
+
+
+def test_simulate_more_arrivals_lowers_price(hub_seeded):
+    c = hub_seeded
+    body = {"crop_id": "onion", "market_key": "mh|nashik|lasalgaon", "arrival_change_pct": 40, "quantity_qtl": 10}
+    r = c.post(f"{API}/market-data/simulate", json=body)
+    assert r.status_code == 200
+    j = r.json()
+    assert j["kind"] == "simulated" and j["data_kinds"] == ["synthetic"]
+    assert j["flexibility_basis"] in ("estimated_from_history", "assumed")
+    assert j["scenario"]["price"] < j["baseline"]["price"]
+    assert j["scenario"]["net"] == pytest.approx(j["scenario"]["gross"] - j["scenario"]["costs"])
+    less = c.post(f"{API}/market-data/simulate", json={**body, "arrival_change_pct": -30}).json()
+    assert less["scenario"]["price"] > less["baseline"]["price"]
+    missing = c.post(f"{API}/market-data/simulate", json={**body, "crop_id": "cashew"})
+    assert missing.status_code in (404, 422)
 
 
 def test_search_and_directory(hub_seeded):

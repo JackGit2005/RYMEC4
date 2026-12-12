@@ -1,11 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { AlertTriangle, CheckCircle2, FlaskConical, KeyRound, ListChecks, RefreshCw, Trash2, Upload } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FlaskConical, History, KeyRound, ListChecks, RefreshCw, Trash2, Upload } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ApiErrorView } from '@/components/common/ApiErrorView'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
-import { DataKindBadge, FreshnessBadge } from '@/components/market/HubBits'
+import { CropSelect, DataKindBadge, FreshnessBadge } from '@/components/market/HubBits'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -120,6 +120,67 @@ function SourceCard({ s, onSynced }: { s: SourceStatus; onSynced: () => void }) 
         {s.url}
       </a>
     </article>
+  )
+}
+
+/** Past prices for one crop in one state from the official variety-wise dataset (needs the data.gov.in key). */
+function HistoryLoader({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation()
+  const { regions, location } = useMarket()
+  const [crop, setCrop] = useState<string | null>(null)
+  const [state, setState] = useState<string>(location.state_code ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<ApiErrorInfo | null>(null)
+  const [done, setDone] = useState<SyncRun | null>(null)
+
+  async function load() {
+    if (!crop || !state) return
+    setBusy(true)
+    setError(null)
+    setDone(null)
+    try {
+      setDone(await api.syncNow({ source: 'ogd_variety', crop_id: crop, state_code: state }))
+      onDone()
+    } catch (e) {
+      setError(describeError(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="hl-crop">{t('filters.crop')}</Label>
+          <CropSelect id="hl-crop" value={crop} onChange={setCrop} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="hl-state">{t('location.state')}</Label>
+          <NativeSelect id="hl-state" value={state} onChange={(e) => setState(e.target.value)}>
+            <option value="" disabled>
+              {t('sources.history.chooseState')}
+            </option>
+            {regions.map((r) => (
+              <option key={r.code} value={r.code}>
+                {r.name}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+      </div>
+      <Button className="self-start" onClick={load} disabled={busy || !crop || !state}>
+        <History className={cn(busy && 'animate-pulse')} /> {busy ? t('sources.history.loading') : t('sources.history.load')}
+      </Button>
+      {busy && <p className="text-muted-foreground text-xs">{t('sources.history.wait')}</p>}
+      {done && (
+        <p className="text-xs text-emerald-800">
+          {t('sources.syncResult', { fetched: done.fetched, inserted: done.inserted, updated: done.updated, duplicates: done.duplicates, rejected: done.rejected })}
+        </p>
+      )}
+      {done && done.fetched === 0 && <p className="text-xs text-amber-800">{t('sources.history.none')}</p>}
+      {error && <ApiErrorView error={error} />}
+    </div>
   )
 }
 
@@ -277,6 +338,11 @@ export function DataSourcesPage() {
                   <li>{t('sources.key.step4')}</li>
                 </ol>
                 <p className="text-muted-foreground mt-2 text-xs">{t('sources.key.note')}</p>
+              </Section>
+            )}
+            {d.sources.some((s) => s.id === 'ogd_variety' && s.configured) && (
+              <Section icon={<History className="size-5" />} title={t('sources.history.title')} subtitle={t('sources.history.subtitle')}>
+                <HistoryLoader onDone={bumpData} />
               </Section>
             )}
             <div className="grid gap-6 lg:grid-cols-2">

@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.errors import InsufficientDataError, NotFoundError
 from app.repositories import records as rec_repo
-from app.schemas.market import CompareRequest, SignalRules
+from app.schemas.market import CompareRequest, SignalRules, SimulateRequest
 from app.services import forecasting
 from app.services.market import crop_master, freshness, regions
 
@@ -697,4 +697,90 @@ def overview(
         "arrival_trend": arrivals,
         "best_prices": best,
         "regional_activity": activity,
+    }
+
+
+# ---------------------------------------------------------------------------------------------
+# What-if simulation (SIMULATED output; never shown as a forecast or as reported data)
+# ---------------------------------------------------------------------------------------------
+
+MIN_ELASTICITY_POINTS = 30
+
+
+def _estimate_flexibility(s: pd.DataFrame) -> dict[str, Any]:
+    """Price flexibility from the mandi's own history: OLS slope of log(price) on log(arrivals).
+
+    Flexibility f means "1% more arrivals goes with about f% lower price". Only accepted when there
+    are enough days with both values and the relationship is inverse (negative slope)."""
+    d = s[(s["arrival_qtl"] > 0) & (s["modal_price"] > 0)].dropna(subset=["arrival_qtl", "modal_price"])
+    n = len(d)
+    if n < MIN_ELASTICITY_POINTS:
+        return {"usable": False, "reason": "too_few_arrival_days", "points": n}
+    x = np.log(d["arrival_qtl"].to_numpy(dtype=float))
+    y = np.log(d["modal_price"].to_numpy(dtype=float))
+    if float(np.std(x)) == 0:
+        return {"usable": False, "reason": "arrivals_constant", "points": n}
+    slope, intercept = np.polyfit(x, y, 1)
+    pred = slope * x + intercept
+    ss_res = float(np.sum((y - pred) ** 2))
+    ss_tot = float(np.sum((y - y.mean()) ** 2)) or 1.0
+    r2 = max(0.0, 1 - ss_res / ss_tot)
+    if slope >= 0:
+        return {"usable": False, "reason": "no_inverse_relationship", "points": n, "r2": round(r2, 3)}
+    return {"usable": True, "flexibility": round(float(min(-slope, 3.0)), 3), "points": n, "r2": round(r2, 3)}
+
+
+def simulate(db: Session, req: SimulateRequest) -> dict[str, Any]:
+    _require_crop(db, req.crop_id)
+    df = rec_repo.frame(
+        db, crop_id=req.crop_id, market_keys=[req.market_key], date_from=freshness.today_ist() - timedelta(days=730)
+    )
+    if df.empty:
+        raise InsufficientDataError("No records for this crop in this market.", code="no_series")
+    s, v = _series(df, req.variety)
+    if s.empty:
+        raise InsufficientDataError("This variety is not reported in this market.", code="no_series")
+    mandi = rec_repo.mandi(db, req.market_key)
+    last = s.index.max()
+    price = float(s["modal_price"].iloc[-1])
+    recent = s[s.index > last - pd.Timedelta(days=7)]["arrival_qtl"].dropna()
+    base_arrivals = float(recent.mean()) if len(recent) else None
+
+    est = _estimate_flexibility(s)
+    flex = est["flexibility"] if est["usable"] else req.assumed_flexibility
+    basis = "estimated_from_history" if est["usable"] else "assumed"
+    factor = 1 + req.arrival_change_pct / 100
+    sim_price = price * factor ** (-flex)
+
+    def money(p: float) -> dict[str, float]:
+        gross = p * req.quantity_qtl
+        costs = (req.transport_cost_per_qtl + req.other_expenses_per_qtl) * req.quantity_qtl
+        return {"price": round(p, 2), "gross": round(gross, 2), "costs": round(costs, 2), "net": round(gross - costs, 2)}
+
+    base, scen = money(price), money(sim_price)
+    curve = [
+        {"arrival_change_pct": c, "price": round(price * (1 + c / 100) ** (-flex), 2)}
+        for c in range(-50, 101, 10)
+    ]
+    return {
+        "crop_id": req.crop_id,
+        "market_key": req.market_key,
+        "market": mandi.name if mandi else req.market_key,
+        "district": mandi.district if mandi else "",
+        "state": mandi.state if mandi else "",
+        "variety": v,
+        "data_kinds": sorted(df["data_kind"].unique().tolist()),
+        "last_date": last.date().isoformat(),
+        "base_arrivals_qtl": _f(base_arrivals, 1),
+        "scenario_arrivals_qtl": _f(base_arrivals * factor, 1) if base_arrivals is not None else None,
+        "arrival_change_pct": req.arrival_change_pct,
+        "flexibility": flex,
+        "flexibility_basis": basis,
+        "estimate": est,
+        "baseline": base,
+        "scenario": scen,
+        "price_change_pct": round((sim_price / price - 1) * 100, 2),
+        "net_change": round(scen["net"] - base["net"], 2),
+        "curve": curve,
+        "kind": "simulated",
     }

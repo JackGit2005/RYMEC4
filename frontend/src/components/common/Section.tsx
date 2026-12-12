@@ -24,7 +24,7 @@ export function Section({
     <Card className={className}>
       <CardHeader className="flex flex-row flex-wrap items-start gap-3">
         {icon && <span className="bg-secondary text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">{icon}</span>}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-[1_1_12rem]">
           <CardTitle className="text-lg">{title}</CardTitle>
           {subtitle && <CardDescription className="mt-1 text-sm">{subtitle}</CardDescription>}
         </div>

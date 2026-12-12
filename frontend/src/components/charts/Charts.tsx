@@ -10,14 +10,10 @@ import {
   LineChart,
   ReferenceLine,
   ResponsiveContainer,
-  Scatter,
-  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
-  ZAxis,
 } from 'recharts'
-import { MARKET_COLORS, type MarketId } from '@/config/catalog'
 import type { Language } from '@/i18n'
 import { dateLocale, formatCurrency, formatNumber } from '@/lib/format'
 import type { ForecastPoint } from '@/types/analytics'
@@ -88,118 +84,6 @@ export function PriceForecastChart({
   )
 }
 
-/** One line per market (fixed market colours), e.g. price or arrival history. */
-export function MarketLinesChart({
-  points,
-  markets,
-  suffix = '',
-  valueFormat = 'rupees',
-  label,
-  height = 300,
-}: {
-  points: Record<string, number | string | null | undefined>[]
-  markets: MarketId[]
-  suffix?: '' | '_arrival'
-  valueFormat?: 'rupees' | 'qtl'
-  label: string
-  height?: number
-}) {
-  const { t, i18n } = useTranslation()
-  const lang = i18n.language as Language
-  const fmt = valueFormat === 'rupees' ? rupees : (v: number) => formatNumber(v, 0)
-  return (
-    <div role="img" aria-label={label} style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
-          <CartesianGrid {...GRID} />
-          <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
-          <YAxis {...AXIS} width={64} tickFormatter={fmt} domain={['auto', 'auto']} />
-          <Tooltip
-            {...TOOLTIP_STYLE}
-            labelFormatter={(d) => shortDate(String(d), lang)}
-            formatter={(v, name) => [valueFormat === 'rupees' ? formatCurrency(Number(v)) : `${formatNumber(Number(v), 0)} ${t('units.qtl')}`, name]}
-          />
-          <Legend wrapperStyle={{ fontSize: 13 }} />
-          {markets.map((m) => (
-            <Line
-              key={m}
-              dataKey={`${m}${suffix}`}
-              name={t(`markets.${m}`)}
-              stroke={MARKET_COLORS[m]}
-              strokeWidth={2}
-              dot={false}
-              connectNulls
-              isAnimationActive={false}
-            />
-          ))}
-        </LineChart>
-      </ResponsiveContainer>
-    </div>
-  )
-}
-
-/** Grouped bars per category with up to two measures sharing one unit. */
-export function GroupedBars({
-  data,
-  bars,
-  label,
-  height = 280,
-  format = (v: number) => formatNumber(v, 0),
-}: {
-  data: Record<string, string | number | null>[]
-  bars: { key: string; name: string; color: string }[]
-  label: string
-  height?: number
-  format?: (v: number) => string
-}) {
-  return (
-    <div role="img" aria-label={label} style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 4 }} barGap={2}>
-          <CartesianGrid {...GRID} />
-          <XAxis dataKey="name" {...AXIS} />
-          <YAxis {...AXIS} width={64} tickFormatter={format} />
-          <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: 'rgb(15 23 42 / 0.05)' }} formatter={(v, name) => [format(Number(v)), name]} />
-          {bars.length > 1 && <Legend wrapperStyle={{ fontSize: 13 }} />}
-          {bars.map((b) => (
-            <Bar key={b.key} dataKey={b.key} name={b.name} fill={b.color} radius={[4, 4, 0, 0]} maxBarSize={44} isAnimationActive={false} />
-          ))}
-        </BarChart>
-      </ResponsiveContainer>
-    </div>
-  )
-}
-
-/** Price against arrivals: one dot per day, coloured by market. */
-export function PriceArrivalScatter({
-  series,
-  label,
-  height = 300,
-}: {
-  series: { market: MarketId; points: { arrival: number; price: number }[] }[]
-  label: string
-  height?: number
-}) {
-  const { t } = useTranslation()
-  return (
-    <div role="img" aria-label={label} style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <ScatterChart margin={{ top: 10, right: 12, bottom: 8, left: 4 }}>
-          <CartesianGrid {...GRID} vertical />
-          <XAxis type="number" dataKey="arrival" name={t('supplyDemand.supply')} {...AXIS} tickFormatter={(v) => formatNumber(v, 0)} unit={` ${t('units.qtl')}`} />
-          <YAxis type="number" dataKey="price" {...AXIS} width={64} tickFormatter={rupees} domain={['auto', 'auto']} />
-          <ZAxis range={[36, 36]} />
-          <Tooltip {...TOOLTIP_STYLE} formatter={(v, name) => [name === 'price' ? formatCurrency(Number(v)) : formatNumber(Number(v), 0), name]} />
-          <Legend wrapperStyle={{ fontSize: 13 }} />
-          {series.map((s) => (
-            <Scatter key={s.market} name={t(`markets.${s.market}`)} data={s.points} fill={MARKET_COLORS[s.market]} fillOpacity={0.55} isAnimationActive={false} />
-          ))}
-        </ScatterChart>
-      </ResponsiveContainer>
-    </div>
-  )
-}
-
 /** Fixed-order categorical palette for up to 6 markets (validated for colour-blind separation). Colour follows the market, not its rank. */
 export const SERIES_COLORS = ['#0f9d6b', '#2563eb', '#d97706', '#9333ea', '#db2777', '#0891b2'] as const
 
@@ -211,6 +95,7 @@ export function TrendChart({
   name,
   format = 'rupees',
   height = 220,
+  categoryAxis,
 }: {
   data: { date: string; value: number | null }[]
   kind: 'line' | 'bar'
@@ -218,10 +103,13 @@ export function TrendChart({
   name: string
   format?: 'rupees' | 'qtl'
   height?: number
+  /** x values are labels (e.g. "+30%"), not dates */
+  categoryAxis?: boolean
 }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const fmt = format === 'rupees' ? rupees : (v: number) => formatNumber(v, 0)
+  const xf = (d: unknown) => (categoryAxis ? String(d) : shortDate(String(d), lang))
   const tip = (v: unknown) => (format === 'rupees' ? formatCurrency(Number(v)) : `${formatNumber(Number(v), 0)} ${t('units.qtl')}`)
   return (
     <div role="img" aria-label={label} style={{ height }}>
@@ -229,17 +117,17 @@ export function TrendChart({
         {kind === 'line' ? (
           <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
             <CartesianGrid {...GRID} />
-            <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
+            <XAxis dataKey="date" {...AXIS} tickFormatter={xf} minTickGap={28} />
             <YAxis {...AXIS} width={64} tickFormatter={fmt} domain={['auto', 'auto']} />
-            <Tooltip {...TOOLTIP_STYLE} labelFormatter={(d) => shortDate(String(d), lang)} formatter={(v) => [tip(v), name]} />
+            <Tooltip {...TOOLTIP_STYLE} labelFormatter={xf} formatter={(v) => [tip(v), name]} />
             <Line dataKey="value" name={name} stroke={SERIES_COLORS[0]} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
           </LineChart>
         ) : (
           <BarChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
             <CartesianGrid {...GRID} />
-            <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
+            <XAxis dataKey="date" {...AXIS} tickFormatter={xf} minTickGap={28} />
             <YAxis {...AXIS} width={64} tickFormatter={fmt} />
-            <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: 'rgb(15 23 42 / 0.05)' }} labelFormatter={(d) => shortDate(String(d), lang)} formatter={(v) => [tip(v), name]} />
+            <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: 'rgb(15 23 42 / 0.05)' }} labelFormatter={xf} formatter={(v) => [tip(v), name]} />
             <Bar dataKey="value" name={name} fill={SERIES_COLORS[1]} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
           </BarChart>
         )}

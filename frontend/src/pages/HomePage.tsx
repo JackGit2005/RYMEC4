@@ -113,8 +113,21 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
   const topStates = (o.regional_activity ?? []).slice(0, 8)
   const maxRecords = Math.max(1, ...topStates.map((s) => s.records))
 
+  const demoOnly = (o.data_kinds ?? []).length > 0 && (o.data_kinds ?? []).every((k) => k === 'synthetic')
+
   return (
     <>
+      {demoOnly && (
+        <div role="alert" className="flex flex-col gap-2 rounded-2xl border-2 border-violet-300 bg-violet-50 p-4 text-violet-950 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold">{t('dashboard.demoBanner.title')}</p>
+            <p className="text-sm">{t('dashboard.demoBanner.text')}</p>
+          </div>
+          <Button asChild className="shrink-0">
+            <Link to="/data-sources">{t('dashboard.demoBanner.cta')}</Link>
+          </Button>
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi icon={CalendarClock} label={t('dashboard.kpi.latest')} value={o.latest_date ? formatDate(o.latest_date, lang) : '—'} hint={<FreshnessBadge f={o.freshness} />} />
         <Kpi icon={Store} label={t('dashboard.kpi.markets')} value={formatNumber(o.markets_reporting ?? 0)} hint={t('dashboard.kpi.onLatest')} />

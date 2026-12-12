@@ -177,6 +177,17 @@ def varieties(db: Session, crop_id: str) -> list[tuple[str, int]]:
     return [(v, n) for v, n in db.execute(stmt)]
 
 
+def commodity_names(db: Session, crop_id: str, data_kind: str = "observed") -> list[str]:
+    """Commodity spellings the source used for this crop, most frequent first."""
+    stmt = (
+        select(MarketRecord.commodity, func.count())
+        .where(MarketRecord.crop_id == crop_id, MarketRecord.data_kind == data_kind)
+        .group_by(MarketRecord.commodity)
+        .order_by(func.count().desc())
+    )
+    return [c for c, _ in db.execute(stmt)]
+
+
 def crop_coverage(db: Session) -> dict[str, tuple[int, date | None]]:
     stmt = select(
         MarketRecord.crop_id,

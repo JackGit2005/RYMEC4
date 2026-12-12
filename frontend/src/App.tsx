@@ -6,7 +6,6 @@ import { AppShell } from '@/components/layout/AppShell'
 import { HealthProvider } from '@/components/layout/HealthContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { LEGACY_REDIRECTS, NAV_ITEMS, type NavKey } from '@/config/navigation'
-import { DatasetProvider } from '@/context/DatasetContext'
 import { DetailsProvider } from '@/context/DetailsContext'
 import { MarketProvider } from '@/context/MarketContext'
 import { HomePage } from '@/pages/HomePage'
@@ -25,15 +24,10 @@ const PAGES: Record<NavKey, ComponentType> = {
   marketMap: page(() => import('@/pages/MarketMapPage'), 'MarketMapPage'),
   dataSources: page(() => import('@/pages/DataSourcesPage'), 'DataSourcesPage'),
   myCrops: page(() => import('@/pages/MyCropsPage'), 'MyCropsPage'),
-  marketPrices: page(() => import('@/pages/MarketPricesPage'), 'MarketPricesPage'),
   pricePrediction: page(() => import('@/pages/PricePredictionPage'), 'PricePredictionPage'),
   bestMarket: page(() => import('@/pages/BestMarketPage'), 'BestMarketPage'),
-  supplyDemand: page(() => import('@/pages/SupplyDemandPage'), 'SupplyDemandPage'),
   simulation: page(() => import('@/pages/SimulationPage'), 'SimulationPage'),
-  alerts: page(() => import('@/pages/AlertsPage'), 'AlertsPage'),
   reports: page(() => import('@/pages/ReportsPage'), 'ReportsPage'),
-  dataManagement: page(() => import('@/pages/DataManagementPage'), 'DataManagementPage'),
-  advanced: page(() => import('@/pages/AdvancedPage'), 'AdvancedPage'),
   settings: page(() => import('@/pages/SettingsPage'), 'SettingsPage'),
 }
 
@@ -66,9 +60,7 @@ export function Providers({ children }: { children: JSX.Element }) {
     <TooltipProvider>
       <DetailsProvider>
         <HealthProvider>
-          <MarketProvider>
-            <DatasetProvider>{children}</DatasetProvider>
-          </MarketProvider>
+          <MarketProvider>{children}</MarketProvider>
         </HealthProvider>
       </DetailsProvider>
     </TooltipProvider>

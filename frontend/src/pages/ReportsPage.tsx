@@ -1,218 +1,179 @@
-import { useState } from 'react'
-import { Download, Printer } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Download, FileText, Printer, Siren } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { AlertCard } from '@/components/common/AlertCard'
-import { ChangeText, StatusBadge } from '@/components/common/Badges'
-import { CropPicker } from '@/components/common/CropPicker'
-import { DataGate, DataSourceBanner } from '@/components/common/DataGate'
-import { BrandLogoMark } from '@/components/common/Illustrations'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
+import { Section } from '@/components/common/Section'
+import { StatCard } from '@/components/common/StatCard'
+import { EmptyState } from '@/components/common/StateViews'
+import { CropAreaFilters, uniqueMandis, useCropArea } from '@/components/market/CropArea'
+import { DataKindBadge, FreshnessBadge, SourceLine } from '@/components/market/HubBits'
+import { SignalCard } from '@/components/market/SignalCard'
 import { Button } from '@/components/ui/button'
-import { Table, Td, Th, num } from '@/components/ui/table'
-import type { CropId } from '@/config/catalog'
+import { num, Table, Td, Th } from '@/components/ui/table'
+import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
-import type { Language } from '@/i18n'
 import { api } from '@/lib/api'
-import { formatCurrency, formatDate, formatDateTime, formatNumber } from '@/lib/format'
-import { loadPreferences } from '@/lib/preferences'
-import type { ReportSummary } from '@/types/analytics'
+import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
+import type { Language } from '@/i18n'
+import type { PriceRow } from '@/types/market'
 
-function H({ children }: { children: string }) {
-  return <h2 className="mt-6 mb-2 border-b-2 border-emerald-600 pb-1 text-lg font-bold text-emerald-900">{children}</h2>
+const CSV_COLUMNS: (keyof PriceRow)[] = [
+  'state',
+  'district',
+  'market',
+  'commodity',
+  'variety',
+  'grade',
+  'date',
+  'min_price',
+  'max_price',
+  'modal_price',
+  'arrival_qtl',
+  'price_unit',
+  'source',
+  'data_kind',
+]
+
+function csvCell(v: unknown): string {
+  const s = v === null || v === undefined ? '' : String(v)
+  // Quote everything; neutralise spreadsheet formulas.
+  const safe = /^[=+\-@]/.test(s) ? `'${s}` : s
+  return `"${safe.replace(/"/g, '""')}"`
 }
 
-function Report({ r }: { r: ReportSummary }) {
+function downloadCsv(rows: PriceRow[], name: string) {
+  const text = [CSV_COLUMNS.join(','), ...rows.map((r) => CSV_COLUMNS.map((c) => csvCell(r[c])).join(','))].join('\r\n')
+  const url = URL.createObjectURL(new Blob(['﻿', text], { type: 'text/csv;charset=utf-8' }))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = name
+  a.click()
+  URL.revokeObjectURL(url)
+}
+
+/** Printable market report for one crop in an area: prices in every mandi, spread and alerts. */
+export function ReportsPage() {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
-  const mk = (m: string) => t(`markets.${m}` as 'markets.hubballi')
-  return (
-    <article className="rounded-2xl bg-white p-5 text-slate-900 shadow-xl sm:p-8 print:p-0 print:shadow-none">
-      <header className="flex flex-wrap items-center gap-4 border-b pb-4">
-        <BrandLogoMark className="size-14" />
-        <div className="flex-1">
-          <div className="text-xl font-extrabold tracking-wide text-emerald-900">{t('app.name')}</div>
-          <div className="text-xs font-semibold tracking-[0.2em] text-emerald-700">{t('app.tagline')}</div>
-        </div>
-        <div className="text-right">
-          <div className="text-lg font-bold">
-            {t('reports.title')}: {t(`crops.${r.commodity}`)}
-          </div>
-          <div className="text-sm text-slate-600">{t('reports.generated', { date: formatDateTime(r.generated_at, lang) })}</div>
-        </div>
-      </header>
-      <DataSourceBanner dataset={r.dataset} className="mt-4 print:border print:bg-white print:text-black" />
-
-      <H>{t('reports.pricesTitle')}</H>
-      <Table>
-        <thead>
-          <tr>
-            <Th>{t('marketPrices.table.market')}</Th>
-            <Th>{t('marketPrices.table.date')}</Th>
-            <Th className={num}>{t('marketPrices.table.price')}</Th>
-            <Th className={num}>{t('marketPrices.table.avg7')}</Th>
-            <Th className={num}>{t('marketPrices.table.arrival')}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {r.prices.map((p) => (
-            <tr key={p.market}>
-              <Td className="font-semibold">{mk(p.market)}</Td>
-              <Td>{formatDate(p.date, lang)}</Td>
-              <Td className={num}>{formatCurrency(p.modal_price)}</Td>
-              <Td className={num}>{formatCurrency(p.avg_7d)}</Td>
-              <Td className={num}>{p.arrival_qtl === null ? '—' : formatNumber(p.arrival_qtl, 0)}</Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <H>{t('reports.forecastTitle')}</H>
-      <Table>
-        <thead>
-          <tr>
-            <Th>{t('marketPrices.table.market')}</Th>
-            {r.forecasts.find((f) => f.forecast)?.forecast?.map((p) => (
-              <Th key={p.date} className={num}>
-                {formatDate(p.date, lang)}
-              </Th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {r.forecasts.map((f) => (
-            <tr key={f.market}>
-              <Td className="font-semibold">{mk(f.market)}</Td>
-              {f.forecast ? (
-                f.forecast.map((p) => (
-                  <Td key={p.date} className={num}>
-                    {formatNumber(p.price, 0)}
-                  </Td>
-                ))
-              ) : (
-                <Td className="text-muted-foreground">{t('prediction.compare.unavailable')}</Td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <H>{t('reports.accuracyTitle')}</H>
-      <Table>
-        <thead>
-          <tr>
-            <Th>{t('marketPrices.table.market')}</Th>
-            <Th>{t('prediction.accuracy.model')}</Th>
-            <Th className={num}>MAE</Th>
-            <Th className={num}>RMSE</Th>
-            <Th className={num}>
-              {t('prediction.accuracy.baseline')} MAE / RMSE
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {r.forecasts
-            .filter((f) => !f.unavailable)
-            .map((f) => (
-              <tr key={f.market}>
-                <Td className="font-semibold">{mk(f.market)}</Td>
-                <Td>{f.selected_model ? t(`prediction.models.${f.selected_model}`) : '—'}</Td>
-                <Td className={num}>₹{formatNumber(f.mae ?? 0, 0)}</Td>
-                <Td className={num}>₹{formatNumber(f.rmse ?? 0, 0)}</Td>
-                <Td className={num}>
-                  ₹{formatNumber(f.baseline_mae ?? 0, 0)} / ₹{formatNumber(f.baseline_rmse ?? 0, 0)}
-                </Td>
-              </tr>
-            ))}
-        </tbody>
-      </Table>
-
-      <H>{t('reports.situationTitle')}</H>
-      <Table>
-        <thead>
-          <tr>
-            <Th>{t('supplyDemand.table.market')}</Th>
-            <Th className={num}>{t('supplyDemand.table.supply')}</Th>
-            <Th className={num}>{t('supplyDemand.table.demand')}</Th>
-            <Th className={num}>{t('supplyDemand.table.trend')}</Th>
-            <Th>{t('supplyDemand.table.status')}</Th>
-          </tr>
-        </thead>
-        <tbody>
-          {r.intelligence.map((row) => (
-            <tr key={row.market}>
-              <Td className="font-semibold">{mk(row.market)}</Td>
-              <Td className={num}>{row.supply_qtl_per_day === null ? '—' : formatNumber(row.supply_qtl_per_day, 0)}</Td>
-              <Td className={num}>{row.demand_qtl_per_day === null ? '—' : formatNumber(row.demand_qtl_per_day, 0)}</Td>
-              <Td className={num}>
-                <ChangeText pct={row.price_trend_pct} />
-              </Td>
-              <Td>
-                <StatusBadge status={row.status} />
-              </Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
-
-      <H>{t('reports.alertsTitle')}</H>
-      {r.alerts.length ? (
-        <div className="grid gap-2 sm:grid-cols-2 print:grid-cols-2">
-          {r.alerts.map((a) => (
-            <AlertCard key={a.id} alert={a} compact showRule />
-          ))}
-        </div>
-      ) : (
-        <p>{t('reports.noAlerts')}</p>
-      )}
-
-      <H>{t('reports.assumptionsTitle')}</H>
-      <p className="text-sm">
-        {t('bestMarket.assumptions', {
-          handling: formatNumber(r.assumptions.transport.handling_per_qtl),
-          rate: formatNumber(r.assumptions.transport.rate_per_qtl_per_km),
-          factor: formatNumber(r.assumptions.transport.road_factor),
-        })}
-      </p>
-      <footer className="mt-6 border-t pt-3 text-xs text-slate-600">
-        {t('reports.footer')} {t('prediction.limitations.not_guaranteed')}
-      </footer>
-    </article>
+  const { cropName, regionName, dataVersion } = useMarket()
+  const ca = useCropArea()
+  const { cropId, prices, area } = ca
+  const signals = useApiQuery(
+    cropId ? () => api.marketSignals({ crop_id: cropId, state_code: area.state_code, district: area.district }) : null,
+    [cropId, area.state_code, area.district, dataVersion],
   )
-}
+  const areaName = area.district ? `${area.district}, ${regionName(area.state_code)}` : area.state_code ? regionName(area.state_code) : t('location.allIndia')
 
-function Content({ version }: { version: number }) {
-  const { t } = useTranslation()
-  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
-  const q = useApiQuery(() => api.report(crop), [crop, version])
-  return (
-    <>
-      <div className="flex flex-wrap items-center gap-3 print:hidden">
-        <CropPicker value={crop} onChange={setCrop} />
-        <div className="flex-1" />
-        <Button size="lg" variant="glass" onClick={() => window.print()} disabled={!q.data}>
-          <Printer /> {t('reports.print')}
-        </Button>
-        <Button asChild size="lg" variant="sun">
-          <a href={api.reportCsvUrl(crop)} download>
-            <Download /> {t('reports.csv')}
-          </a>
-        </Button>
-      </div>
-      <QueryView q={q} slow>
-        {(r) => <Report r={r} />}
-      </QueryView>
-    </>
-  )
-}
-
-export function ReportsPage() {
   return (
     <div className="flex flex-col gap-6">
+      <PageHeader navKey="reports" />
       <div className="print:hidden">
-        <PageHeader navKey="reports" />
+        <CropAreaFilters idPrefix="rp" {...ca} />
       </div>
-      <DataGate showBanner={false}>{(_, v) => <Content version={v} />}</DataGate>
+      {!cropId ? (
+        <EmptyState title={t('bestMarket.chooseCrop')} description={t('reports.chooseCropHint')} />
+      ) : (
+        <QueryView q={prices}>
+          {(d) => {
+            const mandis = uniqueMandis(d.rows)
+            if (!mandis.length)
+              return (
+                <EmptyState title={t('bestMarket.noPrices', { crop: cropName(cropId) })} description={t('bestMarket.noPricesHint')}>
+                  <Button asChild variant="outline">
+                    <Link to="/data-sources">{t('nav.items.dataSources.label')}</Link>
+                  </Button>
+                </EmptyState>
+              )
+            const modal = mandis.map((m) => m.modal_price)
+            const avg = modal.reduce((a, b) => a + b, 0) / modal.length
+            const hi = mandis[0]
+            const lo = mandis[mandis.length - 1]
+            const fileName = `${cropId}-${(area.district ?? area.state_code ?? 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-report.csv`
+            return (
+              <>
+                <Section
+                  icon={<FileText className="size-5" />}
+                  title={t('reports.title', { crop: cropName(cropId), area: areaName })}
+                  subtitle={t('reports.generated', { date: formatDate(new Date().toISOString().slice(0, 10), lang) })}
+                  actions={
+                    <div className="flex flex-wrap gap-2 print:hidden">
+                      <Button variant="outline" onClick={() => window.print()}>
+                        <Printer /> {t('reports.print')}
+                      </Button>
+                      <Button onClick={() => downloadCsv(d.rows, fileName)}>
+                        <Download /> {t('reports.csv')}
+                      </Button>
+                    </div>
+                  }
+                >
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard label={t('reports.mandis')} value={formatNumber(mandis.length, 0)} hint={<FreshnessBadge f={d.summary.freshness} />} />
+                    <StatCard label={t('reports.average')} value={formatCurrency(avg)} hint={t('reports.perQtl')} />
+                    <StatCard label={t('reports.highest')} value={formatCurrency(hi.modal_price)} hint={`${hi.market}, ${hi.state}`} />
+                    <StatCard label={t('reports.lowest')} value={formatCurrency(lo.modal_price)} hint={`${lo.market}, ${lo.state}`} />
+                  </div>
+                  <div className="mt-4 overflow-x-auto">
+                    <Table>
+                      <thead>
+                        <tr>
+                          <Th>{t('location.mandi')}</Th>
+                          <Th>{t('filters.variety')}</Th>
+                          <Th className={num}>{t('mandi.table.min')}</Th>
+                          <Th className={num}>{t('mandi.table.max')}</Th>
+                          <Th className={num}>{t('mandi.table.modal')}</Th>
+                          <Th className={num}>{t('mandi.table.arrivals')}</Th>
+                          <Th>{t('mandi.table.date')}</Th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {mandis.slice(0, 100).map((r) => (
+                          <tr key={r.market_key}>
+                            <Td>
+                              <div className="font-medium">{r.market}</div>
+                              <div className="text-muted-foreground text-xs">
+                                {r.district}, {r.state}
+                              </div>
+                            </Td>
+                            <Td>{r.variety}</Td>
+                            <Td className={num}>{r.min_price !== null ? formatCurrency(r.min_price) : '—'}</Td>
+                            <Td className={num}>{r.max_price !== null ? formatCurrency(r.max_price) : '—'}</Td>
+                            <Td className={`${num} font-bold`}>{formatCurrency(r.modal_price)}</Td>
+                            <Td className={num}>{r.arrival_qtl !== null ? `${formatNumber(r.arrival_qtl, 1)} ${t('units.qtl')}` : '—'}</Td>
+                            <Td className="whitespace-nowrap">{formatDate(r.date, lang)}</Td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </Table>
+                  </div>
+                  <p className="text-muted-foreground mt-2 text-xs">
+                    {t('mandi.table.units')} {mandis.length > 100 ? t('mandi.table.truncated', { shown: 100, total: mandis.length }) : ''}
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    <SourceLine sources={d.summary.sources} latest={d.summary.latest_date} />
+                    <DataKindBadge kinds={d.summary.data_kinds} />
+                  </div>
+                </Section>
+                <Section icon={<Siren className="size-5" />} title={t('reports.alerts')}>
+                  <QueryView q={signals}>
+                    {(s) =>
+                      s.alerts.length ? (
+                        <div className="grid gap-3 md:grid-cols-2">
+                          {s.alerts.slice(0, 8).map((a, i) => (
+                            <SignalCard key={a.id ?? i} alert={a} compact />
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-muted-foreground text-sm">{t('reports.noAlerts')}</p>
+                      )
+                    }
+                  </QueryView>
+                </Section>
+              </>
+            )
+          }}
+        </QueryView>
+      )}
     </div>
   )
 }

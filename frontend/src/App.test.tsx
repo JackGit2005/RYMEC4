@@ -2,8 +2,6 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { vi } from 'vitest'
 import { AppRoutes, Providers } from '@/App'
-import { MarketPriceCard } from '@/components/common/MarketPriceCard'
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { NAV_ITEMS } from '@/config/navigation'
 import i18n, { LANGUAGE_STORAGE_KEY, detectInitialLanguage } from '@/i18n'
 import { api } from '@/lib/api'
@@ -11,17 +9,15 @@ import en from '@/locales/en.json'
 import kn from '@/locales/kn.json'
 import hi from '@/locales/hi.json'
 // Real responses captured from the backend running on SYNTHETIC demo data (see README → Testing).
-import datasetsFx from '@/test/fixtures/datasets.json'
-import intelligenceFx from '@/test/fixtures/intelligence.json'
-import pricesFx from '@/test/fixtures/prices.json'
-import recommendFx from '@/test/fixtures/recommend.json'
 import hubChatFx from '@/test/fixtures/hub_chat.json'
+import hubCompareFx from '@/test/fixtures/hub_compare.json'
+import hubPricesFx from '@/test/fixtures/hub_prices.json'
+import hubSimulateFx from '@/test/fixtures/hub_simulate.json'
 import hubCropsFx from '@/test/fixtures/hub_crops.json'
 import hubOverviewFx from '@/test/fixtures/hub_overview.json'
 import hubRegionsFx from '@/test/fixtures/hub_regions.json'
 import hubSignalsFx from '@/test/fixtures/hub_signals.json'
-import type { DatasetList, IntelligenceResponse, PricesResponse, RecommendationResponse } from '@/types/analytics'
-import type { ChatResponse, CropList, Overview, Region, SignalsResult } from '@/types/market'
+import type { ChatResponse, CompareResult, CropList, Overview, PricesResult, Region, SignalsResult, SimulateResult } from '@/types/market'
 
 const LOCALES = { en, kn } as const
 
@@ -50,19 +46,11 @@ function renderAt(path: string) {
   )
 }
 
-/** Simulate a backend that has the synthetic demo dataset loaded. */
-function withData() {
-  vi.mocked(api.datasets).mockResolvedValue(datasetsFx as DatasetList)
-  vi.spyOn(api, 'prices').mockResolvedValue(pricesFx as PricesResponse)
-  vi.spyOn(api, 'intelligence').mockResolvedValue(intelligenceFx as unknown as IntelligenceResponse)
-  vi.spyOn(api, 'recommend').mockResolvedValue(recommendFx as RecommendationResponse)
-  vi.spyOn(api, 'compare').mockImplementation(never)
-}
-
 /** Simulate a market hub holding (SYNTHETIC) mandi records. */
 function withHubData() {
   vi.mocked(api.overview).mockResolvedValue(hubOverviewFx as unknown as Overview)
   vi.mocked(api.marketSignals).mockResolvedValue(hubSignalsFx as unknown as SignalsResult)
+  vi.mocked(api.marketPrices).mockResolvedValue(hubPricesFx as unknown as PricesResult)
 }
 
 const switchTo = (lang: 'en' | 'kn' | 'hi') =>
@@ -70,9 +58,6 @@ const switchTo = (lang: 'en' | 'kn' | 'hi') =>
 
 beforeEach(() => {
   vi.spyOn(api, 'health').mockResolvedValue(healthy)
-  vi.spyOn(api, 'datasets').mockResolvedValue({ datasets: [], active_id: null })
-  vi.spyOn(api, 'settings').mockImplementation(never)
-  vi.spyOn(api, 'catalog').mockImplementation(never)
   vi.spyOn(api, 'crops').mockResolvedValue(hubCropsFx as unknown as CropList)
   vi.spyOn(api, 'regions').mockResolvedValue(hubRegionsFx as unknown as { regions: Region[] })
   vi.spyOn(api, 'overview').mockResolvedValue({ has_data: false, records_total: 0 })
@@ -84,14 +69,15 @@ beforeEach(() => {
   vi.spyOn(api, 'syncRuns').mockImplementation(never)
   vi.spyOn(api, 'signalRules').mockImplementation(never)
   vi.spyOn(api, 'districts').mockImplementation(never)
+  vi.spyOn(api, 'marketHistory').mockImplementation(never)
 })
 afterEach(() => vi.restoreAllMocks())
 
 describe('navigation', () => {
-  it('lists all 16 sections with working links', async () => {
+  it('lists all 11 sections with working links', async () => {
     renderAt('/')
     const nav = screen.getAllByRole('navigation', { name: en.nav.groups.main })[0]
-    expect(NAV_ITEMS).toHaveLength(16)
+    expect(NAV_ITEMS).toHaveLength(11)
     for (const item of NAV_ITEMS) {
       expect(within(nav).getByRole('link', { name: en.nav.items[item.key].label })).toHaveAttribute('href', item.path)
     }
@@ -114,9 +100,16 @@ describe('navigation', () => {
     }
   }, 30000)
 
-  it('redirects old Phase 1 addresses to the new pages', async () => {
-    renderAt('/recommendations')
-    expect(await screen.findByRole('heading', { level: 1, name: en.nav.items.bestMarket.label })).toBeInTheDocument()
+  it.each([
+    ['/recommendations', 'bestMarket'],
+    ['/market-prices', 'mandiPrices'],
+    ['/alerts', 'marketSignals'],
+    ['/supply-demand', 'marketSignals'],
+    ['/data', 'dataSources'],
+    ['/advanced', 'pricePrediction'],
+  ] as const)('redirects the old address %s to the all-India page', async (from, key) => {
+    renderAt(from)
+    expect(await screen.findByRole('heading', { level: 1, name: en.nav.items[key].label })).toBeInTheDocument()
   })
 
   it('shows a 404 page for unknown routes', () => {
@@ -133,7 +126,7 @@ describe('language switcher', () => {
     expect(screen.getByRole('heading', { level: 1, name: en.dashboard.title })).toBeInTheDocument()
     await act(async () => switchTo('kn'))
     expect(screen.getByRole('heading', { level: 1, name: kn.dashboard.title })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: kn.nav.items.alerts.label }).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('link', { name: kn.nav.items.marketSignals.label }).length).toBeGreaterThan(0)
     expect(document.documentElement.lang).toBe('kn')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('kn')
     expect(detectInitialLanguage()).toBe('kn')
@@ -144,42 +137,50 @@ describe('language switcher', () => {
   })
 })
 
-describe('Find Best Market form', () => {
-  it('shows validation errors that follow the selected language', async () => {
+describe('Best Market (all crops, all mandis)', () => {
+  it('asks for a crop first and offers every crop in the crop master', async () => {
     renderAt('/best-market')
-    fireEvent.click(await screen.findByRole('button', { name: new RegExp(en.sellForm.submit) }))
-    expect(screen.getByText(en.validation.cropRequired)).toBeInTheDocument()
-    expect(screen.getByText(en.validation.quantityRequired)).toBeInTheDocument()
-    expect(screen.getByText(en.validation.marketRequired)).toBeInTheDocument()
-    expect(screen.getByLabelText(en.sellForm.crop)).toHaveAttribute('aria-invalid', 'true')
-
-    await act(async () => switchTo('kn'))
-    expect(screen.getByText(kn.validation.cropRequired)).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText(kn.sellForm.quantity), { target: { value: '0' } })
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(kn.sellForm.submit) }))
-    expect(screen.getByText(kn.validation.quantityPositive)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: en.bestMarket.chooseCrop })).toBeInTheDocument()
+    const crop = screen.getByLabelText(en.filters.crop)
+    expect(await within(crop).findByRole('option', { name: /Coriander Leaves/ })).toBeInTheDocument()
+    expect(within(crop).getAllByRole('option').length).toBeGreaterThan(100)
   })
 
-  it('sends the request to the backend and shows the net-revenue ranking', async () => {
-    withData()
-    renderAt('/best-market')
-    fireEvent.change(await screen.findByLabelText(en.sellForm.crop), { target: { value: 'tomato' } })
-    fireEvent.change(screen.getByLabelText(en.sellForm.quantity), { target: { value: '20' } })
-    fireEvent.change(screen.getByLabelText(en.sellForm.market), { target: { value: 'hubballi' } })
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.sellForm.submit) }))
-
-    const best = (recommendFx as RecommendationResponse).markets[0]
-    expect(await screen.findByText(`Sell in ${en.markets[best.market]}`)).toBeInTheDocument()
-    expect(api.recommend).toHaveBeenCalledWith({ commodity: 'tomato', quantity_qtl: 20, origin: 'hubballi', sell_in_days: 0 })
-    expect(screen.getByText(en.bestMarket.formula)).toBeInTheDocument()
-    expect(screen.getAllByText(en.dataSource.synthetic).length).toBeGreaterThan(0)
+  it('compares the mandis that reported the crop by what the farmer keeps', async () => {
+    withHubData()
+    const compare = vi.spyOn(api, 'marketCompare').mockResolvedValue(hubCompareFx as unknown as CompareResult)
+    renderAt('/best-market?crop=tomato')
+    const rows = (hubPricesFx as unknown as PricesResult).rows
+    for (const r of rows) expect((await screen.findAllByText(r.market)).length).toBeGreaterThan(0)
+    for (const [i, r] of rows.entries())
+      fireEvent.change(screen.getByLabelText(en.mandi.net.distanceFor.replace('{{market}}', r.market)), { target: { value: String([30, 70, 400][i]) } })
+    fireEvent.change(screen.getByLabelText(en.mandi.net.quantity), { target: { value: '20' } })
+    await act(async () => fireEvent.click(screen.getByRole('button', { name: en.mandi.net.run })))
+    expect(compare).toHaveBeenCalledWith(expect.objectContaining({ crop_id: 'tomato', quantity_qtl: 20 }))
+    const best = (hubCompareFx as unknown as CompareResult).rows.find((r) => r.rank === 1)!
+    expect(await screen.findByText(new RegExp(en.mandi.net.best.replace('{{market}}', best.market).replace('.', '\\.')))).toBeInTheDocument()
   })
 
-  it('Best Market without a valid request asks what to sell', async () => {
-    withData()
-    renderAt('/best-market?crop=tomato&qty=abc&market=hubballi')
-    expect(await screen.findByText(en.bestMarket.noRequestTitle)).toBeInTheDocument()
-    expect(api.recommend).not.toHaveBeenCalled()
+  it('without records for the crop it says so and links to Data Sources (no invented prices)', async () => {
+    vi.mocked(api.marketPrices).mockResolvedValue({ rows: [], total: 0, summary: (hubPricesFx as unknown as PricesResult).summary })
+    renderAt('/best-market?crop=cashew')
+    expect(await screen.findByText(/No recent .* prices in this area/)).toBeInTheDocument()
+    expect(screen.queryByText(/₹\s?\d/)).not.toBeInTheDocument()
+  })
+})
+
+describe('What-if', () => {
+  it('runs a simulation for a mandi and labels the result as simulated', async () => {
+    withHubData()
+    const sim = vi.spyOn(api, 'marketSimulate').mockResolvedValue(hubSimulateFx as unknown as SimulateResult)
+    renderAt('/what-if?crop=tomato')
+    const run = await screen.findByRole('button', { name: en.simulation.run }, { timeout: 3000 }).catch((e) => {
+      screen.debug(undefined, 4000)
+      throw e
+    })
+    await act(async () => fireEvent.click(run))
+    expect(sim).toHaveBeenCalledWith(expect.objectContaining({ crop_id: 'tomato', arrival_change_pct: 30 }))
+    expect(await screen.findByText(en.simulation.label)).toBeInTheDocument()
   })
 })
 
@@ -222,60 +223,27 @@ describe('Agri AI Assistant', () => {
 })
 
 describe('honest data display', () => {
-  it('with synthetic data the dataset pages carry the SYNTHETIC label', async () => {
-    withData()
-    renderAt('/market-prices')
-    expect(await screen.findAllByText(en.dataSource.synthetic)).not.toHaveLength(0)
-  })
-
-  it('alerts come from the backend rules with a severity and an explanation', async () => {
-    withData()
-    renderAt('/alerts')
-    const alerts = (intelligenceFx as unknown as IntelligenceResponse).alerts
-    expect(alerts.length).toBeGreaterThan(0)
-    const title = en.alerts.types[alerts[0].type].title
-    expect((await screen.findAllByText(title)).length).toBeGreaterThan(0)
-    expect(screen.getAllByText(en.alerts.severity[alerts[0].severity]).length).toBeGreaterThan(0)
-  })
-
-  it('price card shows observed price, trend only from real history, in both languages', async () => {
-    const { rerender } = render(
-      <TooltipProvider>
-        <MarketPriceCard data={{ crop: 'tomato', market: 'hubballi', price: 2100, previousPrice: 2000, observedOn: '2026-12-10' }} />
-      </TooltipProvider>,
-    )
-    expect(screen.getByText('₹2,100')).toBeInTheDocument()
-    expect(screen.getByText(en.priceCard.up)).toBeInTheDocument()
-    expect(screen.getByText(en.provenance.observed.label)).toBeInTheDocument()
-    await act(() => i18n.changeLanguage('kn'))
-    expect(screen.getByText(kn.priceCard.up)).toBeInTheDocument()
-    expect(screen.getByText(kn.crops.tomato)).toBeInTheDocument()
-    rerender(
-      <TooltipProvider>
-        <MarketPriceCard data={{ crop: 'onion', market: 'belagavi', price: 1800, observedOn: '2026-12-10', isSynthetic: true }} />
-      </TooltipProvider>,
-    )
-    expect(screen.getByText(kn.priceCard.noTrend)).toBeInTheDocument()
-    expect(screen.getByText(kn.provenance.synthetic.label)).toBeInTheDocument()
+  it('with demo records the mandi price table carries the demo label', async () => {
+    withHubData()
+    renderAt('/mandi-prices?crop=tomato')
+    expect(await screen.findAllByText(en.dataKind.synthetic)).not.toHaveLength(0)
   })
 })
 
 describe('My Crops', () => {
-  it('requires a crop, saves on the device and pre-fills the Best Market form', async () => {
+  it('saves any crop on the device and opens the other pages with it', async () => {
+    withHubData()
     const { unmount } = renderAt('/my-crops')
-    fireEvent.click(await screen.findByRole('button', { name: new RegExp(en.myCrops.save) }))
-    expect(screen.getByText(en.validation.atLeastOneCrop)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: /Onion/ }))
-    fireEvent.change(screen.getByLabelText(/Usual selling quantity/), { target: { value: '15' } })
-    fireEvent.change(screen.getByLabelText(en.myCrops.homeMarket), { target: { value: 'belagavi' } })
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.myCrops.save) }))
+    expect(await screen.findByText(en.myCrops.emptyTitle)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText(en.myCrops.search), { target: { value: 'tom' } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Tomato' }))
     expect(screen.getByText(en.myCrops.saved)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tomato' })).toHaveAttribute('aria-pressed', 'true')
+    expect((await screen.findAllByText((hubPricesFx as unknown as PricesResult).rows[0].market, { exact: false })).length).toBeGreaterThan(0)
     unmount()
 
     renderAt('/best-market')
-    expect(await screen.findByLabelText(en.sellForm.crop)).toHaveValue('onion')
-    expect(screen.getByLabelText(en.sellForm.quantity)).toHaveValue('15')
-    expect(screen.getByLabelText(en.sellForm.market)).toHaveValue('belagavi')
+    expect(await screen.findByLabelText(en.filters.crop)).toHaveValue('tomato')
   })
 })
 
@@ -294,7 +262,7 @@ describe('backend health', () => {
     renderAt('/')
     expect(await screen.findAllByText(en.status.apiOffline)).not.toHaveLength(0)
     expect(await screen.findAllByText(en.status.apiOnline, {}, { timeout: 6000 })).not.toHaveLength(0)
-    await vi.waitFor(() => expect(api.datasets).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(api.crops).toHaveBeenCalledTimes(2))
   }, 10000)
 
   it('shows a translated error state when the backend is unreachable', async () => {

@@ -1,191 +1,54 @@
-import { useState, type FormEvent } from 'react'
-import { FlaskConical, Play, RotateCcw, Sigma } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { FlaskConical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { GroupedBars } from '@/components/charts/Charts'
-import { AlertCard } from '@/components/common/AlertCard'
+import { TrendChart } from '@/components/charts/Charts'
 import { ApiErrorView } from '@/components/common/ApiErrorView'
-import { ChangeText, StatusBadge } from '@/components/common/Badges'
-import { CropPicker } from '@/components/common/CropPicker'
-import { DataGate } from '@/components/common/DataGate'
-import { DataProvenanceBadge } from '@/components/common/DataProvenanceBadge'
 import { PageHeader } from '@/components/common/PageHeader'
+import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
-import { LoadingState } from '@/components/common/StateViews'
+import { EmptyState } from '@/components/common/StateViews'
+import { CropAreaFilters, uniqueMandis, useCropArea } from '@/components/market/CropArea'
+import { DataKindBadge } from '@/components/market/HubBits'
 import { Button } from '@/components/ui/button'
-import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
-import { Table, Td, Th, num } from '@/components/ui/table'
-import { LOCATION_IDS, MARKET_IDS, SELL_DAY_OPTIONS, type CropId, type LocationId, type MarketId } from '@/config/catalog'
-import { useDetails } from '@/context/DetailsContext'
-import { DetailsToggle } from '@/components/common/DetailsToggle'
+import { num, Table, Td, Th } from '@/components/ui/table'
+import { useMarket } from '@/context/MarketContext'
 import { api, describeError, type ApiErrorInfo } from '@/lib/api'
-import { formatCurrency, formatNumber } from '@/lib/format'
+import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
 import { loadPreferences } from '@/lib/preferences'
-import { cn } from '@/lib/utils'
-import { validateQuantity, parseQuantity, type FieldError } from '@/lib/validation'
-import type { SimulationResponse } from '@/types/analytics'
+import type { Language } from '@/i18n'
+import type { PriceRow, SimulateResult } from '@/types/market'
 
-function PercentSlider({ id, label, value, min, max, onChange }: { id: string; label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-base font-semibold">
-          {label}
-        </label>
-        <output htmlFor={id} className={cn('rounded-lg px-2 py-0.5 font-bold tabular-nums', value > 0 ? 'bg-emerald-100 text-emerald-800' : value < 0 ? 'bg-red-100 text-red-800' : 'bg-slate-100')}>
-          {value > 0 ? '+' : ''}
-          {value}%
-        </output>
-      </div>
-      <input id={id} type="range" min={min} max={max} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="accent-primary h-8 w-full cursor-pointer" />
-    </div>
-  )
-}
-
-interface Scenario {
-  arrival: number
-  demand: number
-  storage: number
-  transport: number
-  applyTo: 'all' | MarketId
-}
-const ZERO: Scenario = { arrival: 0, demand: 0, storage: 0, transport: 0, applyTo: 'all' }
-
-function Results({ r }: { r: SimulationResponse }) {
-  const { t } = useTranslation()
-  const { showDetails: isAdvanced } = useDetails()
-  const orig = r.recommendation.original
-  const sim = r.recommendation.simulated
-  const netOf = (rec: typeof orig, m: MarketId) => rec.markets.find((x) => x.market === m)?.net_revenue ?? 0
-  const mk = (m: string) => t(`markets.${m}` as 'markets.hubballi')
-  return (
-    <div className="flex flex-col gap-6">
-      <div role="note" className="rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/95 px-4 py-3 text-center font-bold tracking-wide text-amber-900">
-        {t('simulation.label')}
-      </div>
-      <div className={cn('rounded-2xl p-5 text-lg font-semibold', r.recommendation.changed ? 'bg-amber-400 text-amber-950' : 'bg-emerald-600 text-white')}>
-        {r.recommendation.changed
-          ? t('simulation.recommendationChanged', { from: mk(orig.explanation.recommended), to: mk(sim.explanation.recommended) })
-          : t('simulation.recommendationSame', { market: mk(sim.explanation.recommended) })}
-      </div>
-      <Section icon={<FlaskConical className="size-5" />} title={t('simulation.resultTitle')} actions={<DataProvenanceBadge kind="simulated" />}>
-        <Table>
-          <thead>
-            <tr>
-              <Th>{t('simulation.table.market')}</Th>
-              <Th className={num}>
-                {t('simulation.table.price')} · {t('simulation.original')}
-              </Th>
-              <Th className={num}>
-                {t('simulation.table.price')} · {t('simulation.simulated')}
-              </Th>
-              <Th className={num}>{t('simulation.table.priceChange')}</Th>
-              <Th className={num}>{t('simulation.table.ratio')}</Th>
-              <Th>{t('simulation.table.status')}</Th>
-              <Th className={num}>{t('simulation.table.net')}</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {r.markets.map((m) => (
-              <tr key={m.market}>
-                <Td className="font-semibold">
-                  {mk(m.market)}
-                  {m.affected && r.scenario.apply_to !== 'all' && <span className="ml-1 text-xs font-normal text-amber-700">({t('simulation.affected')})</span>}
-                </Td>
-                <Td className={num}>{formatCurrency(m.original.expected_price.price)}</Td>
-                <Td className={num}>{formatCurrency(m.simulated.expected_price.price)}</Td>
-                <Td className={num}>
-                  <ChangeText pct={m.price_change_pct} />
-                </Td>
-                <Td className={num}>
-                  {m.original.ratio === null ? '—' : formatNumber(m.original.ratio, 2)} → {m.simulated.ratio === null ? '—' : formatNumber(m.simulated.ratio, 2)}
-                </Td>
-                <Td>
-                  <div className="flex flex-wrap items-center gap-1">
-                    <StatusBadge status={m.original.status} /> <span aria-hidden>→</span> <StatusBadge status={m.simulated.status} />
-                  </div>
-                </Td>
-                <Td className={num}>
-                  {formatCurrency(netOf(orig, m.market))}
-                  <div className="text-xs font-semibold">→ {formatCurrency(netOf(sim, m.market))}</div>
-                </Td>
-              </tr>
-            ))}
-          </tbody>
-        </Table>
-      </Section>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section title={t('simulation.table.net')} subtitle={t('bestMarket.formula')}>
-          <GroupedBars
-            label={t('simulation.table.net')}
-            data={r.markets.map((m) => ({ name: mk(m.market), original: netOf(orig, m.market), simulated: netOf(sim, m.market) }))}
-            bars={[
-              { key: 'original', name: t('simulation.original'), color: '#94a3b8' },
-              { key: 'simulated', name: t('simulation.simulated'), color: '#d97706' },
-            ]}
-            format={(v) => formatCurrency(v)}
-          />
-        </Section>
-        <Section title={t('simulation.newAlerts')}>
-          {r.alerts.simulated.length ? (
-            <div className="flex flex-col gap-2">
-              {r.alerts.simulated.map((a) => (
-                <AlertCard key={`${a.type}-${a.market}`} alert={{ ...a, id: `${a.type}-${a.market}`, rank: 0 }} compact showRule={isAdvanced} />
-              ))}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">{t('simulation.noAlerts')}</p>
-          )}
-        </Section>
-      </div>
-      <Section icon={<Sigma className="size-5" />} title={t('simulation.methodTitle')} subtitle={t('simulation.method')}>
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-          {r.markets.map((m) => (
-            <li key={m.market}>
-              {t(m.price_flexibility.source === 'estimated' ? 'simulation.sensitivity.estimated' : 'simulation.sensitivity.assumption', {
-                market: mk(m.market),
-                value: formatNumber(m.price_flexibility.value, 2),
-              })}
-            </li>
-          ))}
-        </ul>
-      </Section>
-    </div>
-  )
-}
-
-function Content() {
-  const { t } = useTranslation()
-  const prefs = loadPreferences()
-  const [crop, setCrop] = useState<CropId>(prefs.crops[0] ?? 'tomato')
-  const [s, setS] = useState<Scenario>(ZERO)
-  const [quantity, setQuantity] = useState(String(prefs.usualQuantity ?? 20))
-  const [origin, setOrigin] = useState<LocationId>(prefs.homeMarket ?? 'hubballi')
-  const [days, setDays] = useState(0)
-  const [qtyErr, setQtyErr] = useState<FieldError | undefined>()
-  const [result, setResult] = useState<SimulationResponse | null>(null)
+function SimulationForm({ cropId, mandis }: { cropId: string; mandis: PriceRow[] }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Language
+  const [market, setMarket] = useState(mandis[0]?.market_key ?? '')
+  const [change, setChange] = useState(30)
+  const [qty, setQty] = useState(String(loadPreferences().usualQuantity ?? 10))
+  const [transport, setTransport] = useState('0')
+  const [other, setOther] = useState('0')
+  const [flex, setFlex] = useState('0.5')
+  const [result, setResult] = useState<SimulateResult | null>(null)
   const [error, setError] = useState<ApiErrorInfo | null>(null)
   const [busy, setBusy] = useState(false)
+  const valid = !!market && Number(qty) > 0 && Number(transport) >= 0 && Number(other) >= 0 && Number(flex) >= 0 && Number(flex) <= 3
 
-  const run = async (scenario: Scenario) => {
-    const err = validateQuantity(quantity, { required: true })
-    setQtyErr(err)
-    if (err) return
+  async function run() {
     setBusy(true)
     setError(null)
     try {
       setResult(
-        await api.simulate({
-          commodity: crop,
-          arrival_change_pct: scenario.arrival,
-          demand_change_pct: scenario.demand,
-          storage_change_pct: scenario.storage,
-          transport_change_pct: scenario.transport,
-          apply_to: scenario.applyTo,
-          quantity_qtl: parseQuantity(quantity),
-          origin,
-          sell_in_days: days,
+        await api.marketSimulate({
+          crop_id: cropId,
+          market_key: market,
+          arrival_change_pct: change,
+          quantity_qtl: Number(qty),
+          transport_cost_per_qtl: Number(transport),
+          other_expenses_per_qtl: Number(other),
+          assumed_flexibility: Number(flex),
         }),
       )
     } catch (e) {
@@ -195,99 +58,148 @@ function Content() {
       setBusy(false)
     }
   }
-  const preset = (p: Scenario) => {
-    setS(p)
-    void run(p)
-  }
-  const onSubmit = (e: FormEvent) => {
-    e.preventDefault()
-    void run(s)
-  }
-  const set = (k: keyof Scenario) => (v: number) => setS((x) => ({ ...x, [k]: v }))
+
+  const curve = useMemo(() => result?.curve.map((c) => ({ date: `${c.arrival_change_pct > 0 ? '+' : ''}${c.arrival_change_pct}%`, value: c.price })) ?? [], [result])
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
-      <form onSubmit={onSubmit} noValidate className="glass flex flex-col gap-5 self-start rounded-2xl p-5">
-        <CropPicker value={crop} onChange={setCrop} size="sm" />
-        <div>
-          <h2 className="mb-2 text-sm font-semibold">{t('simulation.presetsTitle')}</h2>
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => preset({ ...ZERO, arrival: 30 })}>
-              {t('simulation.presets.arrivals30')}
-            </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => preset({ ...ZERO, demand: 20 })}>
-              {t('simulation.presets.demand20')}
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setS(ZERO)}>
-              <RotateCcw /> {t('simulation.presets.reset')}
-            </Button>
+    <Section icon={<FlaskConical className="size-5" />} title={t('simulation.title')} subtitle={t('simulation.subtitle')}>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sim-market">{t('location.mandi')}</Label>
+          <NativeSelect id="sim-market" value={market} onChange={(e) => (setMarket(e.target.value), setResult(null))}>
+            {mandis.map((m) => (
+              <option key={m.market_key} value={m.market_key}>
+                {m.market}, {m.state} · {formatCurrency(m.modal_price)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="flex flex-col gap-1.5 lg:col-span-2">
+          <Label htmlFor="sim-change">{t('simulation.arrivalChange', { pct: `${change > 0 ? '+' : ''}${change}` })}</Label>
+          <input
+            id="sim-change"
+            type="range"
+            min={-50}
+            max={100}
+            step={5}
+            value={change}
+            onChange={(e) => setChange(Number(e.target.value))}
+            className="h-10 accent-[#0f9d6b]"
+          />
+          <div className="text-muted-foreground flex justify-between text-xs">
+            <span>{t('simulation.fewer')}</span>
+            <span>{t('simulation.more')}</span>
           </div>
         </div>
-        <PercentSlider id="sim-arrival" label={t('simulation.controls.arrival')} value={s.arrival} min={-50} max={100} onChange={set('arrival')} />
-        <PercentSlider id="sim-demand" label={t('simulation.controls.demand')} value={s.demand} min={-50} max={100} onChange={set('demand')} />
-        <PercentSlider id="sim-storage" label={t('simulation.controls.storage')} value={s.storage} min={-50} max={200} onChange={set('storage')} />
-        <PercentSlider id="sim-transport" label={t('simulation.controls.transport')} value={s.transport} min={-50} max={100} onChange={set('transport')} />
-        <FormField id="sim-apply" label={t('simulation.controls.applyTo')}>
-          {(aria) => (
-            <NativeSelect {...aria} value={s.applyTo} onChange={(e) => setS((x) => ({ ...x, applyTo: e.target.value as Scenario['applyTo'] }))}>
-              <option value="all">{t('simulation.controls.allMarkets')}</option>
-              {MARKET_IDS.map((m) => (
-                <option key={m} value={m}>
-                  {t(`markets.${m}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
-        <FormField id="sim-qty" label={t('sellForm.quantity')} hint={t('sellForm.quantityHint')} error={qtyErr ? t(qtyErr.key, qtyErr.params ?? {}) : undefined}>
-          {(aria) => <Input {...aria} inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} />}
-        </FormField>
-        <FormField id="sim-origin" label={t('sellForm.market')}>
-          {(aria) => (
-            <NativeSelect {...aria} value={origin} onChange={(e) => setOrigin(e.target.value as LocationId)}>
-              {LOCATION_IDS.map((l) => (
-                <option key={l} value={l}>
-                  {t(`locations.${l}`)}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
-        <FormField id="sim-days" label={t('sellForm.when')}>
-          {(aria) => (
-            <NativeSelect {...aria} value={String(days)} onChange={(e) => setDays(Number(e.target.value))}>
-              {SELL_DAY_OPTIONS.map((d) => (
-                <option key={d} value={d}>
-                  {d === 0 ? t('sellForm.today') : t('sellForm.inDays', { count: d })}
-                </option>
-              ))}
-            </NativeSelect>
-          )}
-        </FormField>
-        <Button type="submit" size="xl" disabled={busy}>
-          <Play /> {t('simulation.controls.run')}
-        </Button>
-      </form>
-      <div className="min-w-0">
-        {busy ? (
-          <LoadingState className="glass rounded-2xl" title={t('common.calculating')} />
-        ) : error ? (
-          <ApiErrorView error={error} onRetry={() => void run(s)} className="glass" />
-        ) : result ? (
-          <Results r={result} />
-        ) : (
-          <div className="glass text-muted-foreground rounded-2xl p-6 text-base">{t('simulation.method')}</div>
-        )}
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sim-qty">{t('mandi.net.quantity')}</Label>
+          <Input id="sim-qty" type="number" inputMode="decimal" min={0} value={qty} onChange={(e) => setQty(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sim-transport">{t('simulation.transport')}</Label>
+          <Input id="sim-transport" type="number" inputMode="decimal" min={0} value={transport} onChange={(e) => setTransport(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sim-other">{t('mandi.net.other')}</Label>
+          <Input id="sim-other" type="number" inputMode="decimal" min={0} value={other} onChange={(e) => setOther(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sim-flex">{t('simulation.flexibility')}</Label>
+          <Input id="sim-flex" type="number" inputMode="decimal" min={0} max={3} step="0.1" value={flex} onChange={(e) => setFlex(e.target.value)} />
+          <span className="text-muted-foreground text-xs">{t('simulation.flexibilityHint')}</span>
+        </div>
       </div>
-    </div>
+      <Button size="lg" className="mt-4" onClick={run} disabled={!valid || busy}>
+        <FlaskConical /> {busy ? t('common.calculating') : t('simulation.run')}
+      </Button>
+      {error && <ApiErrorView error={error} onRetry={run} />}
+      {result && (
+        <div className="mt-4 flex flex-col gap-3">
+          <p className="rounded-lg bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-900">{t('simulation.label')}</p>
+          <Table>
+            <thead>
+              <tr>
+                <Th />
+                <Th className={num}>{t('simulation.now')}</Th>
+                <Th className={num}>{t('simulation.scenario')}</Th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <Td>{t('simulation.arrivals')}</Td>
+                <Td className={num}>{result.base_arrivals_qtl !== null ? `${formatNumber(result.base_arrivals_qtl, 0)} ${t('units.qtl')}` : '—'}</Td>
+                <Td className={num}>{result.scenario_arrivals_qtl !== null ? `${formatNumber(result.scenario_arrivals_qtl, 0)} ${t('units.qtl')}` : '—'}</Td>
+              </tr>
+              <tr>
+                <Td>{t('simulation.price')}</Td>
+                <Td className={num}>{formatCurrency(result.baseline.price)}</Td>
+                <Td className={`${num} font-bold`}>
+                  {formatCurrency(result.scenario.price)}{' '}
+                  <span className={result.price_change_pct < 0 ? 'text-red-700' : 'text-emerald-700'}>
+                    ({result.price_change_pct > 0 ? '+' : ''}
+                    {result.price_change_pct.toFixed(1)}%)
+                  </span>
+                </Td>
+              </tr>
+              <tr>
+                <Td>{t('mandi.net.net')}</Td>
+                <Td className={num}>{formatCurrency(result.baseline.net)}</Td>
+                <Td className={`${num} font-bold`}>{formatCurrency(result.scenario.net)}</Td>
+              </tr>
+            </tbody>
+          </Table>
+          <p className="text-sm">
+            {result.net_change < 0
+              ? t('simulation.youLose', { amount: formatCurrency(-result.net_change) })
+              : t('simulation.youGain', { amount: formatCurrency(result.net_change) })}
+          </p>
+          <TrendChart data={curve} kind="line" label={t('simulation.curve')} name={t('simulation.price')} height={220} categoryAxis />
+          <p className="text-muted-foreground text-xs">
+            {result.flexibility_basis === 'estimated_from_history'
+              ? t('simulation.basisEstimated', { flex: result.flexibility, points: result.estimate.points, r2: result.estimate.r2 ?? 0 })
+              : t('simulation.basisAssumed', {
+                  flex: result.flexibility,
+                  reason: t(`simulation.reasons.${result.estimate.reason ?? 'too_few_arrival_days'}` as 'simulation.reasons.too_few_arrival_days', {
+                    points: result.estimate.points,
+                  }),
+                })}{' '}
+            {t('simulation.lastReport', { variety: result.variety, date: formatDate(result.last_date, lang) })}
+          </p>
+          <DataKindBadge kinds={result.data_kinds} className="self-start" />
+        </div>
+      )}
+    </Section>
   )
 }
 
+/** What-if: how the price in one mandi could move if arrivals change. Output is always labelled SIMULATED. */
 export function SimulationPage() {
+  const { t } = useTranslation()
+  const { cropName } = useMarket()
+  const ca = useCropArea()
+  const { cropId, prices } = ca
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="simulation" actions={<DetailsToggle />} />
-      <DataGate>{() => <Content />}</DataGate>
+      <PageHeader navKey="simulation" />
+      <CropAreaFilters idPrefix="sim" {...ca} />
+      {!cropId ? (
+        <EmptyState title={t('bestMarket.chooseCrop')} description={t('simulation.chooseCropHint')} />
+      ) : (
+        <QueryView q={prices}>
+          {(d) => {
+            const mandis = uniqueMandis(d.rows).slice(0, 80)
+            return mandis.length ? (
+              <SimulationForm key={`${cropId}|${mandis[0].market_key}`} cropId={cropId} mandis={mandis} />
+            ) : (
+              <EmptyState title={t('bestMarket.noPrices', { crop: cropName(cropId) })} description={t('bestMarket.noPricesHint')}>
+                <Button asChild variant="outline">
+                  <Link to="/data-sources">{t('nav.items.dataSources.label')}</Link>
+                </Button>
+              </EmptyState>
+            )
+          }}
+        </QueryView>
+      )}
     </div>
   )
 }

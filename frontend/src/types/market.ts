@@ -364,3 +364,45 @@ export type MarketForecast = Omit<ForecastResponse, 'dataset' | 'commodity' | 'm
   variety: string
   data_kinds: DataKind[]
 }
+
+export interface SimulateRequest {
+  crop_id: string
+  market_key: string
+  variety?: string | null
+  arrival_change_pct: number
+  quantity_qtl: number
+  transport_cost_per_qtl: number
+  other_expenses_per_qtl: number
+  assumed_flexibility: number
+}
+
+interface SimMoney {
+  price: number
+  gross: number
+  costs: number
+  net: number
+}
+
+/** What-if output. Always SIMULATED: never shown as a forecast or as reported data. */
+export interface SimulateResult {
+  crop_id: string
+  market_key: string
+  market: string
+  district: string
+  state: string
+  variety: string
+  data_kinds: DataKind[]
+  last_date: string
+  base_arrivals_qtl: number | null
+  scenario_arrivals_qtl: number | null
+  arrival_change_pct: number
+  flexibility: number
+  flexibility_basis: 'estimated_from_history' | 'assumed'
+  estimate: { usable: boolean; reason?: string; points: number; r2?: number; flexibility?: number }
+  baseline: SimMoney
+  scenario: SimMoney
+  price_change_pct: number
+  net_change: number
+  curve: { arrival_change_pct: number; price: number }[]
+  kind: 'simulated'
+}

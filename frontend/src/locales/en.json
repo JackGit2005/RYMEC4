@@ -14,8 +14,8 @@
   "nav": {
     "groups": {
       "main": "Mandi markets (India)",
-      "tools": "Data & settings",
-      "workspace": "Dataset workspace"
+      "workspace": "Plan & reports",
+      "tools": "Data & settings"
     },
     "openMenu": "Open menu",
     "menuTitle": "Menu",
@@ -29,57 +29,32 @@
       "myCrops": {
         "label": "My Crops",
         "technical": "Farmer preferences",
-        "description": "Save the crops you grow, your usual quantity and your location."
-      },
-      "marketPrices": {
-        "label": "Market Prices",
-        "technical": "Market intelligence",
-        "description": "Recorded prices and crop arrivals in each market."
+        "description": "Choose the crops you grow and your usual quantity. Every page starts with them."
       },
       "pricePrediction": {
         "label": "Price Prediction",
         "technical": "Price forecasting",
-        "description": "Expected prices for the coming days, with how accurate the method has been."
+        "description": "Expected prices for the next 7 days in any mandi, with how accurate the method has been there."
       },
       "bestMarket": {
         "label": "Best Market",
         "technical": "Net-revenue recommendation",
-        "description": "Plan a sale on the dataset workspace: where you keep the most after transport costs."
-      },
-      "supplyDemand": {
-        "label": "Supply & Demand",
-        "technical": "Supply-demand intelligence",
-        "description": "Which markets have too many or too few crops arriving."
+        "description": "Where you keep the most money after transport and other costs, among mandis that reported your crop."
       },
       "simulation": {
         "label": "What-if",
         "technical": "What-if simulation",
-        "description": "See what happens to prices and the best market if arrivals, demand or costs change."
-      },
-      "alerts": {
-        "label": "Alerts",
-        "technical": "Alerts & notifications",
-        "description": "Warnings about price falls, wastage and shortages, with the reason for each."
+        "description": "See how the price in a mandi could move if more or fewer crops arrive. Results are simulated, not forecasts."
       },
       "reports": {
         "label": "Reports",
-        "technical": "Reports",
-        "description": "A printable market report you can save as PDF or download as CSV."
-      },
-      "dataManagement": {
-        "label": "Data Management",
-        "technical": "Historical data ingestion",
-        "description": "Upload market CSV files, check them, and manage datasets."
-      },
-      "advanced": {
-        "label": "Advanced Analytics",
-        "technical": "Advanced analytics",
-        "description": "Volatility, seasonality, price-arrival relationship, model comparison and the market map."
+        "technical": "Market report",
+        "description": "A printable report of one crop's prices across mandis in your area, with alerts. Save as PDF or download CSV."
       },
       "settings": {
         "label": "Settings",
-        "technical": "Settings & assumptions",
-        "description": "Language, transport costs, storage, demand and alert rules."
+        "technical": "Settings",
+        "description": "Language, alert thresholds and system status."
       },
       "mandiPrices": {
         "label": "Mandi Prices",
@@ -115,81 +90,11 @@
     "days": "days",
     "quintalExplained": "1 quintal = 100 kg"
   },
-  "crops": {
-    "tomato": "Tomato",
-    "onion": "Onion"
-  },
-  "markets": {
-    "hubballi": "Hubballi",
-    "bengaluru": "Bengaluru",
-    "belagavi": "Belagavi"
-  },
-  "locations": {
-    "hubballi": "Hubballi",
-    "bengaluru": "Bengaluru",
-    "belagavi": "Belagavi",
-    "dharwad": "Dharwad",
-    "haveri": "Haveri",
-    "gadag": "Gadag",
-    "davanagere": "Davanagere",
-    "tumakuru": "Tumakuru",
-    "kolar": "Kolar",
-    "chikkaballapur": "Chikkaballapur"
-  },
   "status": {
     "apiChecking": "Checking server…",
     "apiOnline": "Server online",
     "apiOffline": "Server offline",
     "apiDegraded": "Server has problems"
-  },
-  "dataSource": {
-    "label": "Data used",
-    "observed": "Observed market records",
-    "synthetic": "SYNTHETIC DEMO DATA",
-    "syntheticWarning": "Generated for demonstration — these are not real market prices.",
-    "range": "{{from}} to {{to}}",
-    "noneTitle": "No market data yet",
-    "noneText": "Upload a CSV of market records, or load the clearly-labelled demo data, to start.",
-    "goToData": "Go to Data Management",
-    "loadDemo": "Load demo data",
-    "loadingDemo": "Creating demo data…"
-  },
-  "pickers": {
-    "crop": "Crop",
-    "market": "Market",
-    "location": "Your location",
-    "horizon": "Days ahead",
-    "period": "Period",
-    "lastDays": "Last {{count}} days"
-  },
-  "sellForm": {
-    "title": "What do you want to sell?",
-    "crop": "Your crop",
-    "cropPlaceholder": "Choose your crop",
-    "quantity": "Quantity to sell",
-    "quantityHint": "In quintals (1 quintal = 100 kg)",
-    "quantityPlaceholder": "For example 20",
-    "market": "Where are you now?",
-    "marketPlaceholder": "Choose your town",
-    "when": "When will you sell?",
-    "today": "Today (latest recorded price)",
-    "inDays_one": "In {{count}} day (predicted price)",
-    "inDays_other": "In {{count}} days (predicted price)",
-    "submit": "Find Best Market"
-  },
-  "validation": {
-    "cropRequired": "Please choose a crop.",
-    "quantityRequired": "Please enter how many quintals you want to sell.",
-    "quantityNumber": "Please enter a number, for example 20.",
-    "quantityPositive": "Quantity must be more than 0.",
-    "quantityTooLarge": "This looks too large. Please check (maximum {{max}} quintals).",
-    "marketRequired": "Please choose where you are.",
-    "atLeastOneCrop": "Please choose at least one crop.",
-    "fileRequired": "Please choose a CSV file.",
-    "nameRequired": "Please give the dataset a name.",
-    "sourceRequired": "Please say where this data came from (at least 3 characters).",
-    "numberRange": "Enter a number between {{min}} and {{max}}.",
-    "fixErrors": "Please correct the highlighted fields."
   },
   "assistant": {
     "title": "Agri AI Assistant",
@@ -274,91 +179,29 @@
       "help": "I can tell you: today's price, the best market after transport, a 7-day forecast, arrivals, where supply is too high, why an alert was raised, a market report and transport cost."
     }
   },
-  "priceCard": {
-    "latestPrice": "Latest price",
-    "observedOn": "Recorded on {{date}}",
-    "up": "Price increased",
-    "down": "Price decreased",
-    "flat": "No significant change",
-    "noTrend": "Not enough history to show a change",
-    "change": "{{percent}} since previous record",
-    "arrivals": "Arrivals: {{qty}} qtl",
-    "filled": "Filled value"
-  },
   "myCrops": {
-    "chooseTitle": "Which crops do you grow?",
-    "chooseHint": "Tap to select. You can choose more than one.",
-    "usualQuantity": "Usual selling quantity",
-    "usualQuantityHint": "Optional. In quintals.",
-    "homeMarket": "Where is your farm?",
-    "homeMarketHint": "Optional. Used to estimate transport costs.",
-    "save": "Save my crops",
-    "saved": "Saved! Your crops will be filled in automatically.",
-    "storedNote": "Saved only on this device. Nothing is sent to the server.",
-    "selected": "Selected",
-    "todayTitle": "Your crops today",
-    "todayEmpty": "Choose your crops above to see their prices here."
-  },
-  "marketPrices": {
-    "latestTitle": "Latest recorded prices",
-    "historyTitle": "Price history",
-    "historySubtitle": "Recorded modal price in each market (₹ per quintal)",
-    "arrivalsTitle": "Crop arrivals",
-    "arrivalsSubtitle": "Quintals arriving in each market per day",
-    "tableTitle": "Latest records",
-    "table": {
-      "market": "Market",
-      "date": "Date",
-      "price": "Modal price",
-      "range": "Min – Max",
-      "arrival": "Arrivals (qtl)",
-      "change": "Change",
-      "avg7": "7-day average"
-    }
+    "emptyTitle": "No crops chosen yet",
+    "emptyHint": "Tap your crops below. Best Market, Price Prediction, What-if and Reports will open with them.",
+    "chooseTitle": "Choose your crops",
+    "chooseSubtitle": "All crops reported in Indian mandis. Up to {{max}}. Saved on this device only.",
+    "search": "Find a crop",
+    "searchPlaceholder": "Type in any language, e.g. tomato, ಟೊಮೆಟೊ, टमाटर",
+    "usualQuantity": "Usual quantity (quintals)",
+    "saved": "Saved on this device.",
+    "noMatch": "No crop matches this name.",
+    "remove": "Remove {{crop}}",
+    "topPrices": "Highest prices in your area",
+    "noPrices": "No recent prices in your area."
   },
   "prediction": {
-    "chartTitle": "Recorded and predicted price",
-    "chart": {
-      "history": "Recorded price",
-      "forecast": "Predicted price",
-      "range": "Likely range (80%)",
-      "lastRecord": "Last record"
-    },
-    "summary": {
-      "expected": "Expected price on {{date}}",
-      "range": "Likely between {{low}} and {{high}}",
-      "change": "compared with the last recorded price ({{price}})"
-    },
-    "how": {
-      "title": "How was this prediction made?",
-      "data": "We used {{days}} days of recorded prices for {{crop}} in {{market}}.",
-      "tested": "We tested {{count}} methods by predicting past dates they had not seen, then checked the real prices.",
-      "chose": "The most accurate method was used: {{model}}.",
-      "beat": "It was {{pct}} more accurate than simply repeating the last price.",
-      "notBeat": "No method beat simply repeating the last price, so that is what we show."
-    },
+    "chooseCropHint": "Pick your crop above to see a 7-day price forecast for mandis in your area.",
     "accuracy": {
-      "title": "Accuracy on past dates",
-      "testedOn": "Tested on {{points}} held-out days ({{windows}} periods of {{horizon}} days, {{from}} to {{to}}). Lower error is better.",
+      "title": "How accurate has each method been here?",
       "model": "Method",
-      "mae": "MAE (₹)",
-      "rmse": "RMSE (₹)",
-      "mape": "Avg. % error",
-      "vsBaseline": "vs baseline",
-      "baseline": "Baseline",
-      "used": "Used",
-      "unavailable": "Could not be computed",
-      "maeHelp": "MAE: average size of the error in ₹ per quintal.",
-      "rmseHelp": "RMSE: like MAE but punishes large misses more."
-    },
-    "compare": {
-      "title": "Prediction in all markets",
-      "subtitle": "Last recorded price and predicted price at the end of the period",
-      "last": "Last recorded",
-      "end": "Predicted ({{date}})",
-      "change": "Change",
-      "error": "Avg. error (MAE)",
-      "unavailable": "Not enough data"
+      "mae": "Average error",
+      "mape": "Average error (%)",
+      "used": "used",
+      "method": "Tested on this mandi's own past prices: {{windows}} rolling tests, {{points}} predicted days."
     },
     "models": {
       "naive": "Last price (baseline)",
@@ -367,348 +210,69 @@
       "arima": "ARIMA (statistical)",
       "random_forest": "Random forest (machine learning)"
     },
-    "limitations": {
-      "title": "Please note",
-      "not_guaranteed": "This is an estimate, not a guaranteed future price.",
-      "arrivals_held_constant": "Future arrivals are unknown, so the model assumes they stay at the recent level.",
-      "baseline_selected": "The data did not let any method beat the simple baseline.",
-      "gaps_filled": "Some missing days (market holidays) were filled in for calculation only.",
-      "short_history": "Less than 6 months of history: predictions are less reliable.",
-      "stale_data": "The latest record is old. The prediction starts after the last record, not from today.",
-      "few_test_windows": "Only a few past periods were available for testing accuracy.",
-      "models_unavailable": "Some prediction methods could not run on this computer (a library is missing or was blocked by Windows), so they were skipped."
-    },
-    "startsAfter": "Prediction starts the day after the last record ({{date}})."
-  },
-  "bestMarket": {
-    "formTitle": "Your selling plan",
-    "requestSummary": "Sell {{quantity}} quintals of {{crop}} from {{market}}",
-    "resultTitle": "Best market for you",
-    "sellIn": "Sell in {{market}}",
-    "keep": "You keep about {{amount}} after transport",
-    "why": "Why this market?",
-    "whyHighestToo": "{{market}} has the highest expected price, and even after transport you keep the most money there.",
-    "whyNotHighest": "{{highest}} has a higher price ({{diff}} more per quintal), but transport there costs {{extra}} more in total. {{market}} leaves you more money.",
-    "advantage": "You keep {{amount}} more than in {{runner}}, the next best market.",
-    "uncertain": "The likely ranges overlap, so the top markets are close — the difference is not certain.",
-    "largeQty": "Your quantity is large compared with daily arrivals in {{market}}. Selling it all at once may lower the price.",
-    "surplusWarning": "{{market}} has too many crops arriving right now.",
-    "formula": "Money you keep = expected price × quantity − transport cost per quintal × quantity",
-    "assumptions": "Transport assumed: ₹{{handling}} per quintal for loading, plus ₹{{rate}} per quintal per km. Road distance ≈ straight line × {{factor}}. Change in Settings.",
-    "table": {
-      "rank": "#",
-      "market": "Market",
-      "price": "Expected price",
-      "distance": "Distance",
-      "transport": "Transport / qtl",
-      "transportTotal": "Transport total",
-      "gross": "Selling value",
-      "net": "Money you keep",
-      "netRange": "Likely range",
-      "best": "Best"
-    },
-    "priceToday": "Latest recorded",
-    "priceForecast": "Predicted",
-    "noRequestTitle": "Tell us what you want to sell",
-    "noRequestDescription": "Fill in the form to compare markets."
-  },
-  "supplyDemand": {
-    "statusTitle": "Market situation",
-    "chartTitle": "Arriving vs needed (quintals per day)",
-    "supply": "Arriving",
-    "demand": "Needed",
-    "table": {
-      "market": "Market",
-      "crop": "Crop",
-      "supply": "Arriving (qtl/day)",
-      "demand": "Needed (qtl/day)",
-      "ratio": "Arriving ÷ needed",
-      "trend": "Price, last 7 days",
-      "expected": "Predicted, next 7 days",
-      "status": "Situation",
-      "demandSource": "How 'needed' is set"
-    },
-    "status": {
-      "surplus": "Too much supply",
-      "shortage": "Too little supply",
-      "balanced": "Balanced",
-      "unknown": "Not enough data"
-    },
-    "demandSource": {
-      "configured": "Your setting",
-      "same_season_last_year": "Normal arrivals (same season last year)",
-      "recent_median": "Normal arrivals (recent months)",
-      "unavailable": "Not available"
-    },
-    "explain": "'Needed' is the demand you set in Settings. If you have not set it, we use the normal arrivals for this market as an estimate.",
-    "rulesTitle": "Detection rules in use",
-    "rules": {
-      "surplus": "Too much supply: arriving ÷ needed ≥ {{medium}} (high if ≥ {{high}})",
-      "shortage": "Too little supply: arriving ÷ needed ≤ {{medium}} (high if ≤ {{high}})",
-      "crash": "Price-crash risk: too much supply and price falling (high if fall ≥ {{pct}}%)",
-      "wastage": "Wastage risk: extra quintals per day × shelf life is more than {{share}}% of storage (high if more than 100%)",
-      "window": "Recent period: last {{days}} days"
-    },
-    "editRules": "Change rules in Settings"
-  },
-  "alerts": {
-    "filter": "Show",
-    "all": "All",
-    "none": "No alerts for the selected crop.",
-    "rule": "Rule",
-    "ruleText": {
-      "excess_supply": "arriving ÷ needed ≥ {{value}}",
-      "price_crash_risk": "too much supply and price fell by {{value}}% or more",
-      "wastage_risk": "extra quintals × shelf life > {{value}}% of storage",
-      "shortage": "arriving ÷ needed ≤ {{value}}"
-    },
-    "severity": {
-      "high": "High",
-      "medium": "Medium",
-      "low": "Low"
-    },
-    "types": {
-      "excess_supply": {
-        "title": "Too much supply",
-        "text": "{{supply}} qtl/day of {{crop}} arriving in {{market}}, about {{demand}} needed ({{ratio}}×)."
-      },
-      "price_crash_risk": {
-        "title": "Price may crash",
-        "text": "Too much {{crop}} in {{market}} and the price is falling ({{change}})."
-      },
-      "wastage_risk": {
-        "title": "Risk of wastage",
-        "text": "About {{excess}} extra qtl/day of {{crop}} in {{market}}. Over {{shelf}} days of shelf life that is {{backlog}} qtl, but storage holds {{capacity}} qtl."
-      },
-      "shortage": {
-        "title": "Shortage",
-        "text": "Only {{supply}} qtl/day of {{crop}} arriving in {{market}}, about {{demand}} needed ({{ratio}}×). Prices may rise."
-      }
+    "chartTitle": "Recorded and predicted price",
+    "chart": {
+      "history": "Recorded price",
+      "forecast": "Predicted price",
+      "range": "Likely range (80%)",
+      "lastRecord": "Last record"
     }
   },
+  "bestMarket": {
+    "chooseCrop": "Choose a crop",
+    "chooseCropHint": "Pick your crop above to compare mandis by what you keep after costs.",
+    "noPrices": "No recent {{crop}} prices in this area",
+    "noPricesHint": "No stored record matches. Choose another state or district, or refresh official data on the Data Sources page.",
+    "pickTitle": "Mandis that reported {{crop}}",
+    "pickSubtitle": "Highest prices first. Tap to add or remove (up to {{max}}), then enter distances below.",
+    "narrow": "{{count}} mandis reported this crop. Choose a state or district to see the rest.",
+    "pickOne": "Select at least one mandi to compare."
+  },
   "simulation": {
-    "label": "SIMULATED — not a real observation",
-    "methodTitle": "How the simulation works",
-    "presetsTitle": "Quick scenarios",
-    "presets": {
-      "arrivals30": "+30% crop arrivals",
-      "demand20": "+20% demand",
-      "reset": "Reset"
-    },
-    "controls": {
-      "arrival": "Change in crop arrivals",
-      "demand": "Change in demand",
-      "storage": "Change in storage capacity",
-      "transport": "Change in transport cost",
-      "applyTo": "Apply arrival and demand change to",
-      "allMarkets": "All markets",
-      "run": "Run simulation"
-    },
-    "resultTitle": "Original vs simulated",
-    "table": {
-      "market": "Market",
-      "price": "Expected price",
-      "priceChange": "Price change",
-      "ratio": "Arriving ÷ needed",
-      "status": "Situation",
-      "net": "Money you keep"
-    },
-    "original": "Original",
-    "simulated": "Simulated",
-    "recommendationChanged": "The best market changes from {{from}} to {{to}}.",
-    "recommendationSame": "The best market stays {{market}}.",
-    "newAlerts": "Alerts in the simulated situation",
-    "noAlerts": "No alerts in the simulated situation.",
-    "method": "Simulated price = expected price × ((1 + arrival change) ÷ (1 + demand change)) ^ price sensitivity.",
-    "sensitivity": {
-      "estimated": "Price sensitivity in {{market}}: {{value}} (estimated from the data — 1% more supply changes price by about {{value}}%).",
-      "assumption": "Price sensitivity in {{market}}: {{value}} (assumption — the data was not enough to estimate it)."
-    },
-    "affected": "changed"
+    "title": "What if arrivals change?",
+    "subtitle": "Estimate how the price in one mandi could react. This is a simulation, not a forecast.",
+    "chooseCropHint": "Pick your crop above, then a mandi, to try a what-if scenario.",
+    "arrivalChange": "Change in arrivals: {{pct}}%",
+    "fewer": "−50% (fewer crops)",
+    "more": "+100% (more crops)",
+    "transport": "Transport (₹ per quintal)",
+    "flexibility": "Assumed price flexibility",
+    "flexibilityHint": "Used only if this mandi's history cannot support an estimate. 0.5 = 10% more arrivals → about 5% lower price.",
+    "run": "Simulate",
+    "label": "SIMULATED result — not a forecast and not reported data.",
+    "now": "Now (last report)",
+    "scenario": "Scenario",
+    "arrivals": "Arrivals per day (7-day average)",
+    "price": "Modal price (₹/quintal)",
+    "youLose": "In this scenario you would keep {{amount}} less.",
+    "youGain": "In this scenario you would keep {{amount}} more.",
+    "curve": "Simulated price for different changes in arrivals",
+    "basisEstimated": "Price flexibility {{flex}} estimated from {{points}} days of this mandi's own prices and arrivals (fit R² {{r2}}).",
+    "basisAssumed": "Price flexibility {{flex}} is your assumption: {{reason}}",
+    "lastReport": "Variety {{variety}}, last report {{date}}.",
+    "reasons": {
+      "too_few_arrival_days": "this mandi has only {{points}} days with arrival quantities (30 needed).",
+      "arrivals_constant": "arrival quantities never change in these records.",
+      "no_inverse_relationship": "in these records prices did not fall when arrivals rose."
+    }
   },
   "reports": {
-    "title": "Market report",
-    "generated": "Generated {{date}}",
-    "print": "Print / Save as PDF",
+    "chooseCropHint": "Pick a crop above to build a report for your area.",
+    "title": "{{crop}} market report — {{area}}",
+    "generated": "Prepared on {{date}} from stored mandi records",
+    "print": "Print / save PDF",
     "csv": "Download CSV",
-    "pricesTitle": "Latest recorded prices",
-    "forecastTitle": "7-day price prediction",
-    "accuracyTitle": "Prediction accuracy (held-out dates)",
-    "situationTitle": "Supply and demand",
-    "alertsTitle": "Alerts",
-    "assumptionsTitle": "Assumptions",
-    "noAlerts": "No alerts.",
-    "footer": "Prices are ₹ per quintal. Predictions are estimates, not guaranteed prices."
-  },
-  "dataManagement": {
-    "uploadTitle": "Upload market data (CSV)",
-    "uploadText": "Required columns: commodity, market, date, modal price, arrival quantity. Optional: min price, max price, price unit, arrival unit. Agmarknet export column names are recognised.",
-    "template": "Download empty template",
-    "file": "CSV file",
-    "chooseFile": "Choose file",
-    "name": "Dataset name",
-    "namePlaceholder": "For example: Agmarknet tomato 2024",
-    "sourceType": "What kind of data is this?",
-    "sourceObserved": "Real market records (observed)",
-    "sourceSynthetic": "Synthetic / test data",
-    "sourceNote": "Source and date",
-    "sourceNoteHint": "Where did this data come from? For example: Agmarknet export downloaded 01-12-2026.",
-    "optionsTitle": "How to handle units and problems",
-    "options": {
-      "priceUnit": "Price unit",
-      "arrivalUnit": "Arrival unit",
-      "auto": "Detect from column name (default: quintal)",
-      "quintal": "Quintal",
-      "kg": "Kilogram",
-      "tonne": "Tonne",
-      "missingPrice": "Missing price",
-      "missingArrival": "Missing arrival quantity",
-      "reject": "Reject the row",
-      "interpolate": "Fill from neighbouring days (marked as filled)",
-      "keepEmpty": "Keep empty",
-      "duplicates": "Same crop, market and date with different values",
-      "dupReject": "Reject all those rows",
-      "dupKeepFirst": "Keep the first, drop the rest"
-    },
-    "check": "Check file",
-    "import": "Import dataset",
-    "importing": "Importing…",
-    "checking": "Checking…",
-    "previewTitle": "Check result (nothing saved yet)",
-    "imported": "Imported {{rows}} rows. This dataset is now used for all analysis.",
-    "report": {
-      "total": "Rows in file",
-      "accepted": "Accepted",
-      "rejected": "Rejected",
-      "exactDuplicates": "Exact duplicates removed",
-      "conflicting": "Conflicting duplicates",
-      "imputedPrices": "Prices filled",
-      "imputedArrivals": "Arrivals filled",
-      "missingArrivals": "Arrivals left empty",
-      "warnings": "Warnings",
-      "units": "Units: price per {{price}} ({{priceSource}}), arrivals in {{arrival}} ({{arrivalSource}})",
-      "unitSource": {
-        "header": "from column name",
-        "option": "your choice",
-        "assumed": "assumed",
-        "generated": "generated"
-      },
-      "conversion": "{{rows}} {{field}} values converted from {{from}} to quintal (× {{factor}})",
-      "mapping": "Columns used",
-      "ignored": "Ignored columns",
-      "issuesTitle": "Problems found",
-      "line": "Line",
-      "field": "Column",
-      "problem": "Problem",
-      "value": "Value",
-      "truncated": "Only the first problems are listed.",
-      "previewRows": "First rows after cleaning"
-    },
-    "issue": {
-      "missing_value": "Value missing",
-      "unsupported_commodity": "Crop not supported (Tomato, Onion only)",
-      "unsupported_market": "Market not supported (Hubballi, Bengaluru, Belagavi only)",
-      "invalid_date": "Date not understood",
-      "future_date": "Date is in the future",
-      "not_a_number": "Not a number",
-      "non_positive": "Must be more than 0",
-      "negative_value": "Cannot be negative",
-      "min_above_max": "Min price is above max price",
-      "unknown_unit": "Unit not recognised",
-      "exact_duplicate": "Exact duplicate (removed)",
-      "conflicting_duplicate": "Same crop/market/date with different values (rejected)",
-      "conflicting_duplicate_dropped": "Same crop/market/date — later row dropped",
-      "cannot_interpolate": "Missing price could not be filled (no close neighbours)",
-      "modal_outside_range": "Modal price outside min–max (kept, please check)",
-      "possible_outlier": "Unusual price (kept, please check)"
-    },
-    "historyTitle": "Dataset history",
-    "historyEmpty": "No datasets yet.",
-    "history": {
-      "name": "Dataset",
-      "type": "Type",
-      "rows": "Rows",
-      "rejected": "Rejected",
-      "range": "Dates",
-      "added": "Added",
-      "actions": "Actions",
-      "active": "In use",
-      "use": "Use",
-      "download": "Cleaned CSV",
-      "delete": "Delete",
-      "confirmDelete": "Delete dataset “{{name}}”? This cannot be undone."
-    },
-    "demoTitle": "Demo data",
-    "demoText": "No real data yet? Create a synthetic dataset to try every feature. It is always labelled SYNTHETIC DEMO DATA and never presented as real prices.",
-    "demoButton": "Create synthetic demo data",
-    "liveNote": "Live Agmarknet / eNAM connection is not available in this version. Download records from those portals and upload them here as CSV."
-  },
-  "advanced": {
-    "statsTitle": "Price behaviour (last 90 days)",
-    "stats": {
-      "market": "Market",
-      "mean": "Average",
-      "range": "Min – Max",
-      "volatility": "Daily volatility",
-      "cv": "Variation (CV)",
-      "correlation": "Price vs arrivals (correlation)",
-      "sensitivity": "Price sensitivity",
-      "days": "Days of data"
-    },
-    "volatilityHelp": "Daily volatility = standard deviation of daily % price changes. Correlation below 0 means prices fall when arrivals rise.",
-    "seasonTitle": "Average price by month",
-    "scatterTitle": "Price vs arrivals (last 180 days)",
-    "modelsTitle": "Model comparison (MAE on held-out dates, ₹)",
-    "mapTitle": "Regional markets",
-    "mapText": "Circle size shows recent arrivals; colour shows the supply situation.",
-    "estimated": "estimated",
-    "assumed": "assumed",
-    "months": [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec"
-    ]
+    "mandis": "Mandis reporting",
+    "average": "Average modal price",
+    "perQtl": "₹ per quintal, latest report per mandi",
+    "highest": "Highest",
+    "lowest": "Lowest",
+    "alerts": "Supply and price alerts",
+    "noAlerts": "No unusual arrivals or price moves in this area."
   },
   "settings": {
     "languageTitle": "Language",
     "languageDescription": "The whole app changes instantly. Your choice is remembered on this device.",
-    "assumptionsTitle": "Assumptions used in calculations",
-    "assumptionsDescription": "Every number below is used by the server. Change them to match your situation.",
-    "transportTitle": "Transport cost",
-    "rate": "Freight (₹ per quintal per km)",
-    "handling": "Loading + unloading (₹ per quintal)",
-    "roadFactor": "Road distance factor (× straight line)",
-    "storageTitle": "Storage capacity at each market (quintals)",
-    "shelfTitle": "Shelf life (days)",
-    "demandTitle": "Demand: quintals needed per day",
-    "demandHint": "Leave empty to use normal arrivals as the estimate.",
-    "rulesTitle": "Alert rules",
-    "rules": {
-      "recent_window_days": "Recent period (days)",
-      "baseline_window_days": "Comparison period (days)",
-      "surplus_ratio": "Too much supply from (arriving ÷ needed)",
-      "high_surplus_ratio": "High alert from",
-      "shortage_ratio": "Too little supply below",
-      "severe_shortage_ratio": "High alert below",
-      "crash_drop_pct": "Price-crash fall (%)",
-      "wastage_storage_share": "Wastage warning at share of storage (0–1)"
-    },
-    "flexibility": "Default price sensitivity (used when it cannot be estimated)",
-    "save": "Save assumptions",
-    "saving": "Saving…",
-    "saved": "Saved. All results now use these assumptions.",
-    "reset": "Restore defaults",
-    "unitsTitle": "Units",
-    "currencyLabel": "Currency",
     "unitLabel": "Standard unit",
     "configTitle": "App connection",
     "configDescription": "Address of the analysis server used by this app.",
@@ -758,26 +322,6 @@
     "depDescriptions": {
       "analytics_stack": "Tools used to calculate prices and predictions.",
       "database": "Stores imported market data and your settings."
-    }
-  },
-  "provenance": {
-    "legendTitle": "Data labels",
-    "legendDescription": "Every chart and table shows where each number came from.",
-    "observed": {
-      "label": "Observed",
-      "help": "Values recorded in the imported market dataset."
-    },
-    "forecast": {
-      "label": "Prediction",
-      "help": "Calculated by a model — not an actual market price."
-    },
-    "simulated": {
-      "label": "Simulated",
-      "help": "Result of a what-if scenario using your assumptions."
-    },
-    "synthetic": {
-      "label": "Synthetic demo data",
-      "help": "Generated demonstration data — not real government observations."
     }
   },
   "errors": {
@@ -1070,6 +614,11 @@
     "areaEmpty": {
       "title": "No records for {{place}}",
       "description": "Choose a nearby district or All India in the location menu, or refresh the data sources."
+    },
+    "demoBanner": {
+      "title": "These are DEMO numbers, not live mandi prices",
+      "text": "Add your free data.gov.in key and press “Refresh now” on Data Sources to load real Agmarknet prices for all of India. Then delete the demo data there.",
+      "cta": "Get live data"
     }
   },
   "mandi": {
@@ -1254,6 +803,21 @@
       "duplicates": "Unchanged",
       "rejected": "Rejected",
       "error": "Error"
+    },
+    "history": {
+      "title": "Load price history",
+      "subtitle": "Past daily prices for one crop in one state from the official variety-wise Agmarknet dataset on data.gov.in. Needed for forecasts, alerts and What-if.",
+      "chooseState": "Choose a state",
+      "load": "Load history",
+      "loading": "Loading history…",
+      "wait": "This can take several minutes for a big crop and state. Keep this page open.",
+      "none": "data.gov.in returned no records for this crop and state. The crop may be traded under another name there, or not reported in this state."
     }
+  },
+  "marketStatus": {
+    "surplus": "Too much supply",
+    "shortage": "Too little supply",
+    "balanced": "Balanced",
+    "unknown": "Not enough data"
   }
 }

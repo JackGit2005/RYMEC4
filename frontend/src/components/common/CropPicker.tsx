@@ -1,37 +1,27 @@
 import { useTranslation } from 'react-i18next'
-import { Segmented } from '@/components/ui/segmented'
-import { CROP_IDS, MARKET_IDS, type CropId, type MarketId } from '@/config/catalog'
-import { CropIcon } from './CropIcon'
+import { NativeSelect } from '@/components/ui/native-select'
+import { ANALYTICS_CROP_IDS, MARKET_IDS, type AnalyticsCropId, type MarketId } from '@/config/catalog'
 
-export function CropPicker({ value, onChange, size }: { value: CropId; onChange: (c: CropId) => void; size?: 'sm' | 'md' }) {
+export function CropPicker({ value, onChange, size }: { value: AnalyticsCropId; onChange: (c: AnalyticsCropId) => void; size?: 'sm' | 'md' }) {
   const { t } = useTranslation()
   return (
-    <Segmented
-      label={t('pickers.crop')}
-      value={value}
-      onChange={onChange}
-      size={size}
-      options={CROP_IDS.map((c) => ({
-        value: c,
-        label: (
-          <>
-            <CropIcon crop={c} className="size-6" /> {t(`crops.${c}`)}
-          </>
-        ),
-      }))}
-    />
+    <div className="flex flex-col gap-1">
+      <label className="text-sm font-medium">{t('pickers.crop')}</label>
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value as AnalyticsCropId)}>
+        {ANALYTICS_CROP_IDS.map((c) => <option key={c} value={c}>{t(`crops.${c}`)}</option>)}
+      </NativeSelect>
+    </div>
   )
 }
 
 export function MarketPicker({ value, onChange, size }: { value: MarketId; onChange: (m: MarketId) => void; size?: 'sm' | 'md' }) {
   const { t } = useTranslation()
   return (
-    <Segmented
-      label={t('pickers.market')}
-      value={value}
-      onChange={onChange}
-      size={size}
-      options={MARKET_IDS.map((m) => ({ value: m, label: t(`markets.${m}`) }))}
-    />
+    <div className="flex flex-col gap-1">
+      <label className="text-sm font-medium">{t('pickers.market')}</label>
+      <NativeSelect value={value} onChange={(e) => onChange(e.target.value as MarketId)}>
+        {MARKET_IDS.map((m) => <option key={m} value={m}>{t(`markets.${m}`)}</option>)}
+      </NativeSelect>
+    </div>
   )
 }

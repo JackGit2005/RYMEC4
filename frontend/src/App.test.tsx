@@ -347,3 +347,21 @@ describe('shared crop and place', () => {
     expect((screen.getAllByLabelText(en.location.state)[0] as HTMLSelectElement).value).toBe('AS')
   })
 })
+
+describe('dashboard when the crop has no prices in the chosen place', () => {
+  it('says so and widens to all India with one click', async () => {
+    window.localStorage.setItem(
+      'agri-intelligence.location',
+      JSON.stringify({ state_code: 'AP', district: 'Anakapalli', market_key: 'ap-anakapally', market_name: 'Anakapally APMC' }),
+    )
+    const empty = { ...(hubOverviewFx as unknown as Overview), crop_id: 'maize', price_trend: [], arrival_trend: [], best_prices: [] }
+    vi.mocked(api.overview).mockResolvedValue(empty)
+    renderAt('/?crop=maize')
+    const title = en.dashboard.cropNotHere.title.replace('{{crop}}', 'Maize').replace('{{place}}', 'Anakapally APMC')
+    expect(await screen.findByText(title)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: en.dashboard.cropNotHere.wholeState.replace('{{state}}', 'Andhra Pradesh') })).toBeInTheDocument()
+    await act(async () => screen.getByRole('button', { name: en.dashboard.cropNotHere.allIndia }).click())
+    expect(JSON.parse(window.localStorage.getItem('agri-intelligence.location')!).state_code).toBeNull()
+    expect(vi.mocked(api.overview)).toHaveBeenLastCalledWith(expect.objectContaining({ state_code: null, district: null }))
+  })
+})

@@ -46,14 +46,37 @@ function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label:
   )
 }
 
+/** Widen the chosen place: the whole state (when a district or mandi is chosen) or all India. */
+function WidenAreaButtons({ className }: { className?: string }) {
+  const { t } = useTranslation()
+  const { location, setLocation, regionName } = useMarket()
+  const narrowerThanState = Boolean(location.state_code && (location.district || location.market_key))
+  return (
+    <div className={`flex flex-wrap justify-center gap-2 ${className ?? ''}`}>
+      {narrowerThanState && (
+        <Button variant="outline" onClick={() => setLocation({ district: null, market_key: null, market_name: null })}>
+          {t('dashboard.cropNotHere.wholeState', { state: regionName(location.state_code) })}
+        </Button>
+      )}
+      <Button onClick={() => setLocation({ state_code: null, district: null, market_key: null, market_name: null })}>
+        {t('dashboard.cropNotHere.allIndia')}
+      </Button>
+    </div>
+  )
+}
+
 function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null; setCrop: (c: string | null) => void }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
-  const { cropName, location, dataVersion } = useMarket()
+  const { cropName, location, regionName, dataVersion } = useMarket()
   const crop = cropId ?? o.crop_id ?? null
   const area = { state_code: location.state_code, district: location.district }
   const signals = useApiQuery(crop ? () => api.marketSignals({ crop_id: crop, ...area }) : null, [crop, area.state_code, area.district, dataVersion])
   const best = o.best_prices ?? []
+  // A place is chosen but this crop has no stored prices there: say so and offer a wider area.
+  const placeChosen = Boolean(location.state_code)
+  const cropMissingHere = Boolean(crop) && placeChosen && !(o.price_trend?.length ?? 0) && best.length === 0
+  const place = location.market_name ?? location.district ?? regionName(location.state_code)
   const topStates = (o.regional_activity ?? []).slice(0, 8)
   const maxRecords = Math.max(1, ...topStates.map((s) => s.records))
 
@@ -90,6 +113,16 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
           <DataKindBadge kinds={o.data_kinds} />
         </div>
       </div>
+
+      {cropMissingHere && (
+        <div role="status" className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold">{t('dashboard.cropNotHere.title', { crop: cropName(crop), place })}</p>
+            <p className="text-sm">{t('dashboard.cropNotHere.text', { crop: cropName(crop) })}</p>
+          </div>
+          <WidenAreaButtons className="shrink-0" />
+        </div>
+      )}
 
       <Section
         icon={<LineChart className="size-5" />}
@@ -213,7 +246,9 @@ export function HomePage() {
           !o.has_data ? (
             <NoDataYet />
           ) : !o.area_has_data ? (
-            <EmptyState title={t('dashboard.areaEmpty.title', { place })} description={t('dashboard.areaEmpty.description')} />
+            <EmptyState title={t('dashboard.areaEmpty.title', { place })} description={t('dashboard.areaEmpty.description')}>
+              <WidenAreaButtons />
+            </EmptyState>
           ) : (
             <Dashboard o={o} cropId={crop} setCrop={setCrop} />
           )

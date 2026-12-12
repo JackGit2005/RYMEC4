@@ -694,6 +694,12 @@
       "title": "These are DEMO numbers, not live mandi prices",
       "text": "Add your free data.gov.in key and press “Refresh now” on Data Sources to load real Agmarknet prices for all of India. Then delete the demo data there.",
       "cta": "Get live data"
+    },
+    "cropNotHere": {
+      "title": "No {{crop}} prices are stored for {{place}}.",
+      "text": "The page is showing only this place. Choose a wider area to see {{crop}} prices.",
+      "wholeState": "Show all of {{state}}",
+      "allIndia": "Show all India"
     }
   },
   "mandi": {
@@ -1026,7 +1032,8 @@
     "mic": {
       "asking": "Please allow the microphone when the browser asks.",
       "denied": "The microphone is blocked. Allow it in the browser settings, or type your question below.",
-      "unsupported": "This browser cannot use the microphone. Please type your question below."
+      "unsupported": "This browser cannot use the microphone. Please type your question below.",
+      "silent": "I can't hear your microphone. Choose another microphone above, check it is not muted in Windows sound settings, and close other apps or tabs that use the microphone."
     },
     "notConfigured": "Voice is not set up on this server yet. You can type your question below — answers come from the same stored mandi records.",
     "greeting": "Namaste! I am AgriSense. Ask me about mandi prices, the best market, price forecasts, or how to use this website.",
@@ -1039,6 +1046,9 @@
     "errors": {
       "generic": "The voice service had a problem. You can type your question below.",
       "disconnected": "The voice conversation was disconnected. Press Start to try again."
-    }
+    },
+    "micChoose": "Microphone",
+    "micDefault": "Default microphone",
+    "micLevel": "Mic level"
   }
 }

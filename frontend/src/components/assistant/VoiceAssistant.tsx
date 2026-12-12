@@ -24,6 +24,8 @@ interface Line {
 type MicState = 'unknown' | 'asking' | 'granted' | 'denied' | 'unsupported'
 
 /** AgriSense Voice Assistant: a floating button on every page that opens the voice + text panel. */
+const MIC_STORAGE_KEY = 'agri-intelligence.microphone'
+
 export function VoiceAssistant() {
   return (
     <ConversationProvider>
@@ -46,6 +48,16 @@ function VoicePanel() {
   const [problem, setProblem] = useState<string | null>(null)
   const [configured, setConfigured] = useState<boolean | null>(null)
   const [chatContext, setChatContext] = useState<ChatContext>({})
+  const [mics, setMics] = useState<{ id: string; label: string }[]>([])
+  const [micId, setMicId] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(MIC_STORAGE_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  })
+  const [level, setLevel] = useState(0)
+  const [hearNothing, setHearNothing] = useState(false)
   const nextId = useRef(1)
   const listRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -79,6 +91,46 @@ function VoicePanel() {
   })
   const { status, isSpeaking, isMuted, setMuted } = conversation
   const connected = status === 'connected'
+
+  // The list of microphones (names are only available after permission was given).
+  const loadMics = useCallback(async () => {
+    try {
+      const all = (await navigator.mediaDevices?.enumerateDevices?.()) ?? []
+      setMics(all.filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default').map((d, i) => ({ id: d.deviceId, label: d.label || `Microphone ${i + 1}` })))
+    } catch {
+      setMics([])
+    }
+  }, [])
+
+  function chooseMic(id: string) {
+    setMicId(id)
+    setHearNothing(false)
+    try {
+      if (id) window.localStorage.setItem(MIC_STORAGE_KEY, id)
+      else window.localStorage.removeItem(MIC_STORAGE_KEY)
+    } catch {
+      // not remembered if storage is unavailable
+    }
+    if (connected) void conversation.changeInputDevice?.({ inputDeviceId: id || undefined }).catch(() => setProblem(t('voiceAssistant.errors.generic')))
+  }
+
+  // Live microphone level while talking; warn when nothing reaches the voice service for a while.
+  useEffect(() => {
+    if (!connected || isMuted) return
+    let silentFor = 0
+    const timer = window.setInterval(() => {
+      const v = conversation.getInputVolume?.() ?? 0
+      setLevel(v)
+      silentFor = v > 0.01 ? 0 : silentFor + 200
+      if (silentFor >= 8000) setHearNothing(true)
+      else if (silentFor === 0) setHearNothing(false)
+    }, 200)
+    return () => {
+      window.clearInterval(timer)
+      setLevel(0)
+      setHearNothing(false)
+    }
+  }, [connected, isMuted, conversation])
 
   useEffect(() => {
     if (!open || configured !== null) return
@@ -147,9 +199,18 @@ function VoicePanel() {
       // Ask for the microphone first, so the browser prompt appears right after the farmer pressed Start.
       setMic('asking')
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        let stream: MediaStream
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: micId ? { deviceId: { exact: micId } } : true })
+        } catch (err) {
+          // The chosen microphone was unplugged: fall back to the default one.
+          if (!micId || (err as DOMException)?.name === 'NotAllowedError') throw err
+          chooseMic('')
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+        }
         stream.getTracks().forEach((tr) => tr.stop())
         setMic('granted')
+        void loadMics()
       } catch {
         setMic('denied')
         return
@@ -170,6 +231,7 @@ function VoicePanel() {
       conversation.startSession({
         ...auth,
         connectionType: 'webrtc',
+        inputDeviceId: micId || undefined,
         clientTools,
         dynamicVariables: contextVars(),
         // Only the language is overridden: ElevenLabs refuses a first_message override for languages that
@@ -343,9 +405,43 @@ function VoicePanel() {
             </label>
           </div>
 
-          {(problem || micNote || configured === false) && (
+          {(connected || mics.length > 1) && (
+            <div className="flex flex-col gap-2 border-b border-black/5 bg-white/60 px-4 py-2 text-sm">
+              {mics.length > 1 && (
+                <label className="flex items-center gap-2">
+                  <span className="shrink-0 font-medium">{t('voiceAssistant.micChoose')}</span>
+                  <select value={micId} onChange={(e) => chooseMic(e.target.value)} className="h-9 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-sm">
+                    <option value="">{t('voiceAssistant.micDefault')}</option>
+                    {mics.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {connected && !isMuted && (
+                <div className="flex items-center gap-2">
+                  <span className="shrink-0 font-medium">{t('voiceAssistant.micLevel')}</span>
+                  <span
+                    className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200"
+                    role="meter"
+                    aria-label={t('voiceAssistant.micLevel')}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={Math.round(Math.min(1, level * 4) * 100)}
+                  >
+                    <span className="block h-full rounded-full bg-emerald-600 transition-[width] duration-150" style={{ width: `${Math.min(100, level * 400)}%` }} />
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {(problem || micNote || configured === false || hearNothing) && (
             <div className="flex flex-col gap-1 bg-amber-50 px-4 py-2 text-sm text-amber-950" role="alert">
               {micNote && <p>{micNote}</p>}
+              {hearNothing && <p>{t('voiceAssistant.mic.silent')}</p>}
               {problem && <p>{problem}</p>}
               {configured === false && !problem && <p>{t('voiceAssistant.notConfigured')}</p>}
             </div>

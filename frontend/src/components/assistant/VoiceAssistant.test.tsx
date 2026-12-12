@@ -27,6 +27,8 @@ const conv = vi.hoisted(() => ({
   setMuted: vi.fn(),
   sendUserMessage: vi.fn(),
   sendContextualUpdate: vi.fn(),
+  getInputVolume: vi.fn(() => 0),
+  changeInputDevice: vi.fn(async () => {}),
 }))
 vi.mock('@elevenlabs/react', () => ({
   ConversationProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -195,6 +197,48 @@ describe('AgriSense voice assistant panel', () => {
     expect(conv.sendContextualUpdate).toHaveBeenCalledWith(expect.stringContaining('Page: home'))
     fireEvent.click(screen.getByRole('button', { name: new RegExp(en.voiceAssistant.end) }))
     expect(conv.endSession).toHaveBeenCalled()
+  })
+
+  it('uses the chosen microphone and warns when no sound reaches the call', async () => {
+    const getUserMedia = vi.fn(async () => ({ getTracks: () => [{ stop: vi.fn() }] }) as unknown as MediaStream)
+    const enumerateDevices = vi.fn(async () => [
+      { kind: 'audioinput', deviceId: 'default', label: 'Default' },
+      { kind: 'audioinput', deviceId: 'mic-laptop', label: 'Laptop microphone' },
+      { kind: 'audioinput', deviceId: 'mic-headset', label: 'Headset' },
+    ])
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia, enumerateDevices } })
+    vi.spyOn(api, 'voiceSession').mockResolvedValue({ mode: 'public', agent_id: 'agent_public1', connection_type: 'webrtc' })
+    const view = renderAt('/')
+    await openPanel()
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.voiceAssistant.start) }))
+    await waitFor(() => expect(conv.startSession).toHaveBeenCalledTimes(1))
+    const picker = (await screen.findByRole('combobox', { name: en.voiceAssistant.micChoose })) as HTMLSelectElement
+    fireEvent.change(picker, { target: { value: 'mic-headset' } })
+    expect(window.localStorage.getItem('agri-intelligence.microphone')).toBe('mic-headset')
+
+    // Next call opens the chosen microphone.
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.voiceAssistant.start) }))
+    await waitFor(() => expect(conv.startSession).toHaveBeenCalledTimes(2))
+    expect(conv.startSession.mock.calls[1][0].inputDeviceId).toBe('mic-headset')
+    expect(getUserMedia).toHaveBeenLastCalledWith({ audio: { deviceId: { exact: 'mic-headset' } } })
+
+    // In a call with a silent microphone, the farmer is told after a few seconds.
+    vi.useFakeTimers()
+    Object.assign(conv, { status: 'connected' })
+    view.rerender(
+      <MemoryRouter initialEntries={['/']}>
+        <Providers>
+          <AppRoutes />
+        </Providers>
+      </MemoryRouter>,
+    )
+    await act(async () => {
+      vi.advanceTimersByTime(9000)
+    })
+    vi.useRealTimers()
+    expect(screen.getByText(en.voiceAssistant.mic.silent)).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('combobox', { name: en.voiceAssistant.micChoose }), { target: { value: 'mic-laptop' } })
+    expect(conv.changeInputDevice).toHaveBeenCalledWith({ inputDeviceId: 'mic-laptop' })
   })
 })
 

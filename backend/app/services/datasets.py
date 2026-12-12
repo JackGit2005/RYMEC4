@@ -9,7 +9,7 @@ import pandas as pd
 from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
 
-from app.core.catalog import CROP_IDS, MARKET_IDS
+from app.core.catalog import MARKET_IDS
 from app.core.errors import InsufficientDataError, NotFoundError
 from app.db.models import Dataset, Observation
 from app.services import settings_service

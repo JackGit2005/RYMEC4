@@ -91,3 +91,9 @@ def test_live_produce_prices_map_internal_crop_and_preserve_source(monkeypatch, 
 def test_live_produce_prices_reject_unknown_catalog_item(client):
     response = client.get("/api/v1/produce/prices?commodity=dragonfruit&state=Karnataka")
     assert response.status_code == 404
+
+
+def test_catalog_crop_is_allowed_for_analytics_but_requires_its_own_history(seeded):
+    response = seeded.get(API + "/forecasts?commodity=potato&market=hubballi")
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "no_series"

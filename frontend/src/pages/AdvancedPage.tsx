@@ -11,7 +11,7 @@ import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { SystemStatusCard } from '@/components/common/SystemStatusCard'
 import { Table, Td, Th, num } from '@/components/ui/table'
-import { MARKET_COLORS, type CropId } from '@/config/catalog'
+import { MARKET_COLORS, type AnalyticsCropId } from '@/config/catalog'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
 import { formatCurrency, formatNumber } from '@/lib/format'
@@ -21,7 +21,7 @@ const MODEL_ORDER: ModelId[] = ['naive', 'seasonal_naive', 'moving_average', 'ar
 
 function Content({ version }: { version: number }) {
   const { t } = useTranslation()
-  const [crop, setCrop] = useState<CropId>('tomato')
+  const [crop, setCrop] = useState<AnalyticsCropId>('tomato')
   const q = useApiQuery(() => api.analytics(crop), [crop, version])
   const intel = useApiQuery(() => api.intelligence(crop), [crop, version])
   const months = t('advanced.months', { returnObjects: true }) as string[]

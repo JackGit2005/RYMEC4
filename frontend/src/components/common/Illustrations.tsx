@@ -6,9 +6,9 @@ export function FarmerAvatar({ className, decorative = false }: { className?: st
   const { t } = useTranslation()
   return (
     <img
-      src={ILLUSTRATIONS.farmerPhoto}
+      src={ILLUSTRATIONS.farmerSunset}
       alt={decorative ? '' : t('assistant.title')}
-      className={cn('size-16 shrink-0 rounded-full object-cover object-top shadow-md ring-2 ring-white select-none', className)}
+      className={cn('size-16 shrink-0 rounded-full object-cover shadow-md ring-2 ring-white select-none', className)}
       draggable={false}
     />
   )

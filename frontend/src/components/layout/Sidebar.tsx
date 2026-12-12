@@ -36,7 +36,7 @@ export function Sidebar() {
       {/* Icon rail: tablets, or desktop collapsed */}
       <div className={cn('flex min-h-0 flex-1 flex-col', !collapsed && 'lg:hidden')}>
         <div className="flex h-18 items-center justify-center">
-          <span className="flex size-10 items-center justify-center overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-white p-1.5 shadow-sm ring-1 ring-slate-200/70">
             <BrandLogoMark className="size-full" />
           </span>
         </div>

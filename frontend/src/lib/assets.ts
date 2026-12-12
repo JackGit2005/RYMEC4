@@ -6,6 +6,8 @@ export const ILLUSTRATIONS = {
   landscape: '/illustrations/landscape.svg',
   farmer: '/illustrations/farmer.svg',
   farmerPhoto: '/illustrations/farmer-photo.jpg',
+  /** Farmer carrying a plough at sunset: the picture on the dashboard and empty pages. */
+  farmerSunset: '/illustrations/farmer-sunset.svg',
   cropsForeground: '/illustrations/crops-foreground.svg',
 } as const
 

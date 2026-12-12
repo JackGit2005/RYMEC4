@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { ExternalLink, MapPin, Store } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ProducePicker } from '@/components/common/ProducePicker'
@@ -28,9 +29,11 @@ export function ProduceMarketBoard() {
   const [state, setState] = useState('Karnataka')
   const [district, setDistrict] = useState('')
   const [market, setMarket] = useState('')
+  const [appliedDistrict, setAppliedDistrict] = useState('')
+  const [appliedMarket, setAppliedMarket] = useState('')
   const q = useApiQuery(
-    () => fetchProducePrices(crop, state, { district, market }),
-    [crop, state, district, market],
+    () => fetchProducePrices(crop, state, { district: appliedDistrict, market: appliedMarket }),
+    [crop, state, appliedDistrict, appliedMarket],
   )
 
   return (
@@ -55,6 +58,14 @@ export function ProduceMarketBoard() {
           <label className="text-sm font-semibold" htmlFor="produce-market">{t('produce.market')} · optional</label>
           <Input id="produce-market" value={market} onChange={(event) => setMarket(event.target.value)} placeholder="e.g. Hubballi APMC" />
         </div>
+      </div>
+      <div className="mt-3 flex justify-end">
+        <Button type="button" onClick={() => {
+          setAppliedDistrict(district.trim())
+          setAppliedMarket(market.trim())
+        }}>
+          {t('produce.applyFilters')}
+        </Button>
       </div>
       <div className="mt-5">
         <QueryView q={q}>

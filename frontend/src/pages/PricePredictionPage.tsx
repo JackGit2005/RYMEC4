@@ -11,7 +11,7 @@ import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { Segmented } from '@/components/ui/segmented'
 import { Table, Td, Th, num } from '@/components/ui/table'
-import { MARKET_COLORS, type CropId, type MarketId } from '@/config/catalog'
+import { MARKET_COLORS, type AnalyticsCropId, type MarketId } from '@/config/catalog'
 import { useMode } from '@/context/ModeContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import type { Language } from '@/i18n'
@@ -115,7 +115,7 @@ function Content({ version }: { version: number }) {
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
   const prefs = loadPreferences()
-  const [crop, setCrop] = useState<CropId>(prefs.crops[0] ?? 'tomato')
+  const [crop, setCrop] = useState<AnalyticsCropId>(prefs.crops[0] ?? 'tomato')
   const [market, setMarket] = useState<MarketId>('hubballi')
   const [horizon, setHorizon] = useState<number>(7)
   const fc = useApiQuery(() => api.forecast(crop, market, horizon), [crop, market, horizon, version])

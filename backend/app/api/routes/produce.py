@@ -25,7 +25,7 @@ def produce_catalog():
                 "name": item.name,
                 "category": item.category,
                 "market_name": item.market_name,
-                "analytics_supported": item.id in {"tomato", "onion"},
+                "has_bundled_demo_history": item.id in {"tomato", "onion"},
             }
             for item in CROPS
         ]

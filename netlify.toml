@@ -1,0 +1,17 @@
+# Netlify: builds and hosts the React frontend only. The FastAPI backend runs elsewhere (see render.yaml).
+# Set VITE_API_BASE_URL in Netlify → Site configuration → Environment variables, e.g.
+#   https://agri-intelligence-api.onrender.com/api/v1
+# Never put secrets in VITE_* variables: they ship to the browser.
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every path loads index.html, React Router shows the page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

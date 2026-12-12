@@ -164,6 +164,7 @@ data (`frontend/src/test/fixtures/`).
 
 * **Backend → Render:** Blueprint from `render.yaml`; set `CORS_ORIGINS` and `DATABASE_URL` in the dashboard.
 * **Frontend → Vercel:** root directory `frontend`; set `VITE_API_BASE_URL=https://<service>.onrender.com/api/v1`.
+* **Frontend → Netlify:** `netlify.toml` sets the base folder, build command, publish folder and page redirects; set `VITE_API_BASE_URL` in Netlify's environment variables, and add the Netlify address to the backend's `CORS_ORIGINS`.
 
 ---
 

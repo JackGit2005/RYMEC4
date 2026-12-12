@@ -16,6 +16,7 @@ Initial scope: **Tomato, Onion** × **Hubballi, Bengaluru, Belagavi** (Karnataka
 | Phase | Scope | Status |
 |------:|-------|--------|
 | 1 | Architecture, frontend/backend setup, layout, health check | ✅ Done |
+| 1.5 | Farmer-friendly redesign: illustrations, glass UI, English/ಕನ್ನಡ | ✅ Done |
 | 2 | Supabase schema + migrations, connection, seed data (crops, markets) | ⏳ Next |
 | 3 | CSV upload, validation, normalisation, provenance | — |
 | 4 | Historical market analysis | — |
@@ -25,8 +26,11 @@ Initial scope: **Tomato, Onion** × **Hubballi, Bengaluru, Belagavi** (Karnataka
 | 8 | What-if simulator + reports | — |
 | 9 | Integration, testing, deployment | — |
 
-Modules that are not built yet render an explicit *"Module not built yet — Scheduled for Phase N"* page
-with no buttons or inputs. Nothing in the UI pretends to work before it does.
+Modules that are not built yet render an explicit "coming soon" panel that names the phase,
+with no fake buttons or inputs. Nothing in the UI pretends to work before it does.
+
+The interface is available in **English and ಕನ್ನಡ** (switch in the top bar; the choice is remembered).
+See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for colours, components, illustrations and translations.
 
 ---
 

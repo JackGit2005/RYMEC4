@@ -1,14 +1,19 @@
-import { Sprout } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { BrandLogoMark } from '@/components/common/Illustrations'
 
-export function BrandMark() {
+/** Logo mark + wordmark for dark surfaces (sidebar, mobile top bar). */
+export function BrandMark({ showTagline = true }: { showTagline?: boolean }) {
+  const { t } = useTranslation()
   return (
     <div className="flex items-center gap-2.5">
-      <div className="bg-sidebar-primary text-sidebar-primary-foreground flex size-8 items-center justify-center rounded-lg">
-        <Sprout className="size-4.5" aria-hidden />
-      </div>
+      <span className="flex size-10 items-center justify-center rounded-xl bg-white/95 p-1 shadow-sm">
+        <BrandLogoMark className="size-full" />
+      </span>
       <div className="leading-tight">
-        <div className="text-sidebar-accent-foreground text-sm font-bold tracking-wider">AGRI INTELLIGENCE</div>
-        <div className="text-sidebar-muted text-[11px]">Market decision support</div>
+        <div className="text-[15px] font-extrabold tracking-wide text-white">
+          AGRI <span className="text-sidebar-primary">INTELLIGENCE</span>
+        </div>
+        {showTagline && <div className="text-sidebar-muted text-xs">{t('app.tagline')}</div>}
       </div>
     </div>
   )

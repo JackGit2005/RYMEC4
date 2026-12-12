@@ -11,7 +11,8 @@ const badgeVariants = cva(
         default: 'border-transparent bg-primary text-primary-foreground',
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
         destructive: 'border-transparent bg-destructive/10 text-destructive',
-        outline: 'text-foreground',
+        outline: 'text-card-foreground',
+        sun: 'border-transparent bg-sun/25 text-sun-foreground',
         success: 'border-transparent bg-success/15 text-[oklch(0.42_0.12_150)]',
         warning: 'border-transparent bg-warning/20 text-[oklch(0.45_0.11_65)]',
         // Data-provenance badges — used everywhere data is shown.

@@ -1,0 +1,343 @@
+{
+  "app": {
+    "name": "AGRI INTELLIGENCE",
+    "tagline": "Smart market help for farmers",
+    "skipToContent": "Skip to main content",
+    "logoAlt": "AGRI INTELLIGENCE logo"
+  },
+  "language": {
+    "label": "Language",
+    "switcherLabel": "Choose language",
+    "en": "English",
+    "kn": "ಕನ್ನಡ"
+  },
+  "nav": {
+    "groups": {
+      "main": "Menu",
+      "advanced": "Advanced tools"
+    },
+    "openMenu": "Open menu",
+    "menuTitle": "Menu",
+    "more": "More",
+    "items": {
+      "home": {
+        "label": "Home",
+        "technical": "Dashboard",
+        "description": "Find the best market for your crops and see today's market situation."
+      },
+      "myCrops": {
+        "label": "My Crops",
+        "technical": "Farmer preferences",
+        "description": "Tell us which crops you grow so we can fill in your details automatically."
+      },
+      "marketPrices": {
+        "label": "Market Prices",
+        "technical": "Market Intelligence",
+        "description": "Recorded prices and crop arrivals in each market."
+      },
+      "pricePrediction": {
+        "label": "Price Prediction",
+        "technical": "Price Forecasting",
+        "description": "Expected price for the next 7 days."
+      },
+      "bestMarket": {
+        "label": "Best Market",
+        "technical": "Market Recommendations",
+        "description": "Where can you earn more after transport costs?"
+      },
+      "alerts": {
+        "label": "Alerts",
+        "technical": "Supply-Demand Analysis",
+        "description": "Know when more crops are arriving than buyers need — or fewer."
+      },
+      "reports": {
+        "label": "Reports",
+        "technical": "Reports & Explainability",
+        "description": "Simple reports you can download and share."
+      },
+      "settings": {
+        "label": "Settings",
+        "technical": "Settings",
+        "description": "Language, units and app status."
+      },
+      "advanced": {
+        "label": "Advanced Analytics",
+        "technical": "Advanced Analytics",
+        "description": "Technical details: system status, data labels and all analysis modules."
+      },
+      "dataManagement": {
+        "label": "Data Management",
+        "technical": "Data Management",
+        "description": "Upload, validate and normalise mandi CSV datasets with full source provenance."
+      },
+      "simulator": {
+        "label": "What-if Simulator",
+        "technical": "What-if Simulator",
+        "description": "Simulate arrival shocks, demand changes and cost changes, computed by the backend."
+      }
+    }
+  },
+  "units": {
+    "currency": "Indian Rupee (₹)",
+    "perQuintal": "₹ / quintal",
+    "perQuintalShort": "per quintal",
+    "quintal": "Quintal",
+    "quintals": "quintals",
+    "quintalExplained": "1 quintal = 100 kg"
+  },
+  "crops": {
+    "tomato": "Tomato",
+    "onion": "Onion"
+  },
+  "markets": {
+    "hubballi": "Hubballi",
+    "bengaluru": "Bengaluru",
+    "belagavi": "Belagavi"
+  },
+  "status": {
+    "apiChecking": "Checking server…",
+    "apiOnline": "Server online",
+    "apiOffline": "Server offline",
+    "apiDegraded": "Server has problems"
+  },
+  "home": {
+    "hero": {
+      "greeting": "Welcome, Farmer!",
+      "subtitle": "Find the best market for your crops.",
+      "helper": "Tell us what you want to sell. We compare markets after transport costs, not just by price."
+    },
+    "prices": {
+      "title": "Today's market prices",
+      "subtitle": "Latest recorded price in each market",
+      "emptyTitle": "No market prices yet",
+      "emptyDescription": "Prices appear here after real market data is uploaded. We never show made-up prices."
+    },
+    "best": {
+      "title": "Best selling market",
+      "subtitle": "Where can you earn more after transport costs?",
+      "empty": "Fill in the form above to compare markets.",
+      "lastSearch": "Your last search",
+      "view": "View result"
+    },
+    "trend": {
+      "title": "Expected price for the next 7 days",
+      "subtitle": "Price prediction from past market prices",
+      "empty": "Predictions appear once enough past prices are available."
+    },
+    "alerts": {
+      "title": "Market alerts",
+      "subtitle": "Too many or too few crops in a market",
+      "empty": "No alerts right now. Alerts need arrival data and your demand estimates."
+    }
+  },
+  "sellForm": {
+    "title": "What do you want to sell?",
+    "crop": "Your crop",
+    "cropPlaceholder": "Choose your crop",
+    "quantity": "Quantity to sell",
+    "quantityHint": "In quintals (1 quintal = 100 kg)",
+    "quantityPlaceholder": "For example 20",
+    "market": "Your nearest market",
+    "marketPlaceholder": "Choose a market",
+    "submit": "Find Best Market"
+  },
+  "validation": {
+    "cropRequired": "Please choose a crop.",
+    "quantityRequired": "Please enter how many quintals you want to sell.",
+    "quantityNumber": "Please enter a number, for example 20.",
+    "quantityPositive": "Quantity must be more than 0.",
+    "quantityTooLarge": "This looks too large. Please check (maximum {{max}} quintals).",
+    "marketRequired": "Please choose your nearest market.",
+    "atLeastOneCrop": "Please choose at least one crop.",
+    "fixErrors": "Please correct the highlighted fields."
+  },
+  "assistant": {
+    "title": "Your Farm Intelligence Assistant",
+    "subtitle": "Simple advice for better selling",
+    "noData": "I will give tips about your crops and markets once real market data is available.",
+    "tipsTitle": "Good selling habits",
+    "tips": [
+      "Compare markets after transport costs — the highest price is not always the best deal.",
+      "Check transportation costs before you load your crop.",
+      "When more crops arrive than buyers need, prices often fall."
+    ],
+    "disclaimer": "These are general tips. Tips about your crops will be calculated from market data by this app — not by a chatbot."
+  },
+  "priceCard": {
+    "latestPrice": "Latest price",
+    "observedOn": "Recorded on {{date}}",
+    "up": "Price increased",
+    "down": "Price decreased",
+    "flat": "No significant change",
+    "noTrend": "Not enough history to show a change",
+    "change": "{{percent}} since previous record"
+  },
+  "myCrops": {
+    "chooseTitle": "Which crops do you grow?",
+    "chooseHint": "Tap to select. You can choose more than one.",
+    "usualQuantity": "Usual selling quantity",
+    "usualQuantityHint": "Optional. In quintals.",
+    "homeMarket": "Your nearest market",
+    "homeMarketHint": "Optional.",
+    "save": "Save my crops",
+    "saved": "Saved! Your crops will be filled in automatically on the Home page.",
+    "storedNote": "Saved only on this device. Nothing is sent to the server.",
+    "selected": "Selected"
+  },
+  "bestMarket": {
+    "yourRequest": "Your request",
+    "requestSummary": "Sell {{quantity}} quintals of {{crop}}, starting near {{market}}",
+    "change": "Change",
+    "notReadyTitle": "Market comparison is not ready yet",
+    "notReadyDescription": "To compare markets we need real market prices, price predictions and transport costs. Your request is saved; the comparison will run once these are available.",
+    "howTitle": "How we will choose the best market",
+    "howSteps": [
+      "Expected price in each market × your quantity = total selling value.",
+      "Subtract transport cost to that market.",
+      "Subtract other costs such as handling and market fees.",
+      "Check alerts: avoid markets where too many crops are arriving.",
+      "Recommend the market where you keep the most money."
+    ],
+    "noRequestTitle": "Tell us what you want to sell",
+    "noRequestDescription": "Use the form on the Home page to start.",
+    "goHome": "Go to Home"
+  },
+  "comingSoon": {
+    "badge": "Coming soon",
+    "title": "This page is being built",
+    "whatYouWillSee": "What you will see here",
+    "honest": "Nothing here is made up. This page fills in only when real data is available.",
+    "phase": "Build phase {{phase}}"
+  },
+  "modules": {
+    "marketPrices": [
+      "Recorded price of each crop in Hubballi, Bengaluru and Belagavi",
+      "How much crop arrived in each market",
+      "Daily, weekly and monthly price changes"
+    ],
+    "pricePrediction": [
+      "Expected price for each of the next 7 days",
+      "How sure we are about each prediction",
+      "How accurate past predictions were"
+    ],
+    "bestMarket": [
+      "Money you keep in each market after transport costs",
+      "The best market for your crop and quantity",
+      "Comparison with the other markets"
+    ],
+    "alerts": [
+      "Warnings when more crops are arriving than buyers need",
+      "Warnings when fewer crops are arriving than buyers need",
+      "A simple reason for every warning"
+    ],
+    "reports": [
+      "Market comparison, price and alert reports",
+      "What data was used and how the results were calculated",
+      "Download as a CSV file"
+    ],
+    "dataManagement": [
+      "CSV upload with file-type and column validation, alternative column mapping",
+      "Date parsing, missing-value and duplicate detection, negative-value rejection",
+      "Crop/market name normalisation; prices to ₹/quintal, arrivals to quintals",
+      "Accepted/rejected counts, error report, provenance and storage archive"
+    ],
+    "simulator": [
+      "Arrival %, demand %, transport cost, quantity and storage adjustments",
+      "Preset scenarios: +30% arrivals, ±20% demand, higher transport cost",
+      "Baseline vs simulated side by side — all computed by the backend"
+    ]
+  },
+  "alertsInfo": {
+    "title": "What do alerts mean?",
+    "surplusTitle": "Too many crops",
+    "surplusText": "More crops are arriving than buyers need. Prices may fall and crops may go to waste.",
+    "shortageTitle": "Too few crops",
+    "shortageText": "Fewer crops are arriving than buyers need. Prices may rise — a good time to sell."
+  },
+  "advanced": {
+    "modulesTitle": "All analysis modules",
+    "modulesDescription": "Each module is delivered in its own build phase and checked before the next one starts.",
+    "open": "Open"
+  },
+  "settings": {
+    "languageTitle": "Language",
+    "languageDescription": "The whole app changes instantly. Your choice is remembered on this device.",
+    "unitsTitle": "Units",
+    "currencyLabel": "Currency",
+    "unitLabel": "Standard unit",
+    "configTitle": "App connection",
+    "configDescription": "Address of the analysis server used by this app.",
+    "apiBaseUrl": "Server address"
+  },
+  "health": {
+    "title": "Server status",
+    "description": "Live result of the server health check.",
+    "refresh": "Refresh",
+    "contacting": "Contacting server…",
+    "unreachable": "Server unreachable",
+    "status": "Status",
+    "version": "Version",
+    "environment": "Environment",
+    "uptime": "Running for",
+    "checkedAt": "Checked at {{time}}",
+    "technicalDetail": "Technical detail",
+    "values": {
+      "ok": "OK",
+      "degraded": "Problem",
+      "not_configured": "Not set up",
+      "error": "Error"
+    },
+    "deps": {
+      "analytics_stack": "Analysis libraries",
+      "database": "Database"
+    },
+    "depDescriptions": {
+      "analytics_stack": "Tools used to calculate prices and predictions.",
+      "database": "Stores market data. It will be connected in the next build phase."
+    }
+  },
+  "provenance": {
+    "legendTitle": "Data labels",
+    "legendDescription": "Every chart and table shows where each number came from.",
+    "observed": {
+      "label": "Observed",
+      "help": "Real values recorded in an uploaded market dataset."
+    },
+    "forecast": {
+      "label": "Prediction",
+      "help": "Calculated by a model — not an actual market price."
+    },
+    "simulated": {
+      "label": "Simulated",
+      "help": "Result of a what-if scenario using your assumptions."
+    },
+    "synthetic": {
+      "label": "Synthetic demo data",
+      "help": "Synthetic demonstration data — not real government observations."
+    }
+  },
+  "errors": {
+    "network": "Cannot reach the server. Please check your connection and try again.",
+    "timeout": "The server took too long to respond. Please try again.",
+    "http": "The server returned an error (code {{status}}).",
+    "unknown": "Something went wrong. Please try again.",
+    "codes": {
+      "not_found": "The requested item was not found.",
+      "validation_failed": "Some information is not valid.",
+      "insufficient_data": "There is not enough data to calculate this reliably.",
+      "request_validation_error": "Some fields in the request are not valid.",
+      "internal_error": "The server had an unexpected problem.",
+      "service_unavailable": "This service is not available right now."
+    }
+  },
+  "common": {
+    "retry": "Try again",
+    "loading": "Loading…",
+    "optional": "Optional"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you asked for does not exist.",
+    "back": "Back to Home"
+  }
+}

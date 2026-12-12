@@ -3,16 +3,29 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { HealthProvider } from '@/components/layout/HealthContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { NAV_ITEMS } from '@/config/navigation'
-import { ModulePlaceholderPage } from '@/pages/ModulePlaceholderPage'
+import { NAV_ITEMS, type NavKey } from '@/config/navigation'
+import { AdvancedPage } from '@/pages/AdvancedPage'
+import { BestMarketPage } from '@/pages/BestMarketPage'
+import { HomePage } from '@/pages/HomePage'
+import { ModulePage } from '@/pages/ModulePage'
+import { MyCropsPage } from '@/pages/MyCropsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
-import { OverviewPage } from '@/pages/OverviewPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import '@/i18n'
 
-/** Pages that are implemented. Every other nav item renders an honest placeholder. */
-const IMPLEMENTED: Record<string, () => JSX.Element> = {
-  overview: OverviewPage,
+/** One page component per navigation entry. */
+const PAGES: Record<NavKey, () => JSX.Element> = {
+  home: HomePage,
+  myCrops: MyCropsPage,
+  marketPrices: () => <ModulePage navKey="marketPrices" />,
+  pricePrediction: () => <ModulePage navKey="pricePrediction" />,
+  bestMarket: BestMarketPage,
+  alerts: () => <ModulePage navKey="alerts" />,
+  reports: () => <ModulePage navKey="reports" />,
   settings: SettingsPage,
+  advanced: AdvancedPage,
+  dataManagement: () => <ModulePage navKey="dataManagement" />,
+  simulator: () => <ModulePage navKey="simulator" />,
 }
 
 export function AppRoutes() {
@@ -20,12 +33,11 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         {NAV_ITEMS.map((item) => {
-          const Page = IMPLEMENTED[item.key]
-          const element = Page ? <Page /> : <ModulePlaceholderPage navKey={item.key} />
+          const Page = PAGES[item.key]
           return item.path === '/' ? (
-            <Route key={item.key} index element={element} />
+            <Route key={item.key} index element={<Page />} />
           ) : (
-            <Route key={item.key} path={item.path} element={element} />
+            <Route key={item.key} path={item.path} element={<Page />} />
           )
         })}
         <Route path="*" element={<NotFoundPage />} />

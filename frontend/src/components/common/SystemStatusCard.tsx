@@ -1,17 +1,24 @@
 import { RotateCw, Server } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, LoadingState } from '@/components/common/StateViews'
 import { useHealthContext } from '@/components/layout/HealthContext'
+import type { Language } from '@/i18n'
+import { formatDateTime } from '@/lib/format'
 import type { ComponentStatus } from '@/types/api'
 
-const STATUS_VARIANT: Record<ComponentStatus | 'degraded', 'success' | 'warning' | 'destructive' | 'secondary'> = {
+const STATUS_VARIANT: Record<ComponentStatus, 'success' | 'warning' | 'destructive' | 'secondary'> = {
   ok: 'success',
   degraded: 'warning',
   not_configured: 'secondary',
   error: 'destructive',
 }
+
+const KNOWN_DEPS = ['analytics_stack', 'database'] as const
+type KnownDep = (typeof KNOWN_DEPS)[number]
+const isKnownDep = (n: string): n is KnownDep => (KNOWN_DEPS as readonly string[]).includes(n)
 
 const fmtUptime = (s: number) => {
   const h = Math.floor(s / 3600)
@@ -21,59 +28,65 @@ const fmtUptime = (s: number) => {
 
 /** Live backend status from GET /api/v1/health. */
 export function SystemStatusCard() {
+  const { t, i18n } = useTranslation()
   const { data, error, loading, refetch } = useHealthContext()
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-2">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <Server className="text-muted-foreground size-4" aria-hidden /> Backend status
+            <Server className="text-primary size-5" aria-hidden /> {t('health.title')}
           </CardTitle>
-          <CardDescription className="mt-1.5">Live result of the FastAPI health check.</CardDescription>
+          <CardDescription className="mt-1.5">{t('health.description')}</CardDescription>
         </div>
-        <Button variant="outline" size="sm" onClick={refetch} disabled={loading}>
-          <RotateCw className={loading ? 'animate-spin' : ''} /> Refresh
+        <Button variant="outline" onClick={refetch} disabled={loading}>
+          <RotateCw className={loading ? 'animate-spin' : ''} /> {t('health.refresh')}
         </Button>
       </CardHeader>
       <CardContent>
         {loading && !data ? (
-          <LoadingState title="Contacting backend…" className="py-6" />
+          <LoadingState title={t('health.contacting')} className="py-6" />
         ) : error ? (
-          <ErrorState title="Backend unreachable" description={error} onRetry={refetch} className="py-6" />
+          <ErrorState title={t('health.unreachable')} description={t(error.key, error.params ?? {})} onRetry={refetch} className="py-6" />
         ) : data ? (
           <div className="flex flex-col gap-4">
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-muted-foreground text-xs">Status</dt>
+                <dt className="text-muted-foreground text-xs">{t('health.status')}</dt>
                 <dd className="mt-1">
-                  <Badge variant={STATUS_VARIANT[data.status]}>{data.status}</Badge>
+                  <Badge variant={STATUS_VARIANT[data.status]}>{t(`health.values.${data.status}`)}</Badge>
                 </dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-xs">Version</dt>
+                <dt className="text-muted-foreground text-xs">{t('health.version')}</dt>
                 <dd className="mt-1 font-medium">{data.version}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-xs">Environment</dt>
+                <dt className="text-muted-foreground text-xs">{t('health.environment')}</dt>
                 <dd className="mt-1 font-medium">{data.environment}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-xs">Uptime</dt>
+                <dt className="text-muted-foreground text-xs">{t('health.uptime')}</dt>
                 <dd className="mt-1 font-medium tabular-nums">{fmtUptime(data.uptime_seconds)}</dd>
               </div>
             </dl>
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y rounded-xl border bg-white/60">
               {data.dependencies.map((d) => (
-                <li key={d.name} className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm">
-                  <div>
-                    <div className="font-medium">{d.name}</div>
-                    <div className="text-muted-foreground text-xs">{d.detail}</div>
+                <li key={d.name} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <div className="min-w-0">
+                    <div className="font-semibold">{isKnownDep(d.name) ? t(`health.deps.${d.name}`) : d.name}</div>
+                    {isKnownDep(d.name) && <div className="text-muted-foreground">{t(`health.depDescriptions.${d.name}`)}</div>}
+                    <div className="text-muted-foreground/80 mt-0.5 font-mono text-[11px] break-words" title={t('health.technicalDetail')}>
+                      {d.detail}
+                    </div>
                   </div>
-                  <Badge variant={STATUS_VARIANT[d.status]}>{d.status.replace('_', ' ')}</Badge>
+                  <Badge variant={STATUS_VARIANT[d.status]}>{t(`health.values.${d.status}`)}</Badge>
                 </li>
               ))}
             </ul>
-            <p className="text-muted-foreground text-xs">Checked at {new Date(data.timestamp).toLocaleString('en-IN')}</p>
+            <p className="text-muted-foreground text-xs">
+              {t('health.checkedAt', { time: formatDateTime(data.timestamp, i18n.language as Language) })}
+            </p>
           </div>
         ) : null}
       </CardContent>

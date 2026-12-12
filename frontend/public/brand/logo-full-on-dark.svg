@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 104" role="img" aria-label="AGRI INTELLIGENCE" >
+<title>AGRI INTELLIGENCE</title>
+<g>
+<defs>
+  <linearGradient id="logo-f-leaf" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#6cc04a"/><stop offset="1" stop-color="#1e7a32"/>
+  </linearGradient>
+  <linearGradient id="logo-f-bar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2f8f3c"/><stop offset="1" stop-color="#1c6b2e"/>
+  </linearGradient>
+  <linearGradient id="logo-f-field" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#1e7a32"/><stop offset="1" stop-color="#6cc04a"/>
+  </linearGradient>
+</defs>
+<!-- leaf -->
+<path d="M4 6 C40 6 66 30 62 66 C60 80 54 88 49 92 C24 80 2 50 4 6 Z" fill="url(#logo-f-leaf)"/>
+<path d="M14 22 C30 40 42 62 47 88 C40 70 28 46 14 22 Z" fill="#14562a" opacity=".55"/>
+<!-- bars -->
+<rect x="52" y="48" width="9" height="20" rx="1.5" fill="url(#logo-f-bar)"/>
+<rect x="65" y="40" width="9" height="27" rx="1.5" fill="url(#logo-f-bar)"/>
+<rect x="78" y="32" width="9" height="34" rx="1.5" fill="url(#logo-f-bar)"/>
+<rect x="91" y="22" width="10" height="44" rx="1.5" fill="url(#logo-f-bar)"/>
+<!-- trend line -->
+<path d="M44 42 L72 25 L98 12" fill="none" stroke="#3f9e3a" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="72" cy="25" r="4.6" fill="#3f9e3a"/><circle cx="98" cy="12" r="5.4" fill="#3f9e3a"/>
+<!-- field furrows -->
+<path d="M46 98 C60 80 82 70 104 68 L104 72 C86 75 68 84 56 99 Z" fill="url(#logo-f-field)"/>
+<path d="M62 100 C74 88 88 80 104 77 L104 81 C92 84 80 91 72 100 Z" fill="url(#logo-f-field)"/>
+<path d="M80 100 C86 94 94 89 104 86 L104 90 C98 92 92 96 89 100 Z" fill="url(#logo-f-field)"/>
+</g>
+<text x="122" y="66" font-family="'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="1" fill="#e9f7ec">AGRI</text>
+<text x="124" y="98" font-family="'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif" font-size="23" font-weight="700" letter-spacing="4.2" fill="#7fd36b">INTELLIGENCE</text>
+</svg>

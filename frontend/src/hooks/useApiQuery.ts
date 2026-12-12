@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getErrorMessage } from '@/lib/api'
+import { describeError, type ApiErrorInfo } from '@/lib/api'
 
 export interface ApiQueryState<T> {
   data: T | null
-  error: string | null
+  error: ApiErrorInfo | null
   loading: boolean
   refetch: () => void
 }
@@ -15,7 +15,7 @@ export interface ApiQueryState<T> {
  */
 export function useApiQuery<T>(fetcher: () => Promise<T>): ApiQueryState<T> {
   const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiErrorInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [nonce, setNonce] = useState(0)
   const requestId = useRef(0)
@@ -31,7 +31,7 @@ export function useApiQuery<T>(fetcher: () => Promise<T>): ApiQueryState<T> {
       .catch((err: unknown) => {
         if (id !== requestId.current) return
         setData(null)
-        setError(getErrorMessage(err))
+        setError(describeError(err))
       })
       .finally(() => {
         if (id === requestId.current) setLoading(false)

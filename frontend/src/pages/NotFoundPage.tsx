@@ -1,14 +1,20 @@
 import { Link } from 'react-router-dom'
-import { Compass } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState } from '@/components/common/StateViews'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
 
 export function NotFoundPage() {
+  const { t } = useTranslation()
   return (
-    <EmptyState icon={<Compass className="size-5" aria-hidden />} title="Page not found" description="The page you requested does not exist.">
-      <Button asChild size="sm">
-        <Link to="/">Back to Overview</Link>
-      </Button>
-    </EmptyState>
+    <Card>
+      <CardContent>
+        <EmptyState farmer title={t('notFound.title')} description={t('notFound.description')}>
+          <Button asChild size="lg">
+            <Link to="/">{t('notFound.back')}</Link>
+          </Button>
+        </EmptyState>
+      </CardContent>
+    </Card>
   )
 }

@@ -10,7 +10,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
-  server: { port: 5173, host: true },
+  // strictPort: fail loudly instead of moving to 5174 while an old copy keeps 5173.
+  server: { port: 5173, strictPort: true, host: true },
   build: {
     rolldownOptions: {
       output: {

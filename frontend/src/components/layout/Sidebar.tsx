@@ -1,6 +1,7 @@
 import { BrandMark } from './BrandMark'
 import { SidebarNav } from './SidebarNav'
 import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
+import { APP_VERSION } from '@/config/version'
 
 /** Fixed desktop sidebar in dark glass (below lg the bottom bar + drawer take over). */
 export function Sidebar() {
@@ -14,6 +15,7 @@ export function Sidebar() {
       </div>
       <div className="border-sidebar-border border-t px-5 py-4">
         <ApiStatusIndicator />
+        <p className="text-sidebar-foreground/50 mt-2 text-xs" data-testid="app-version">v{APP_VERSION}</p>
       </div>
     </aside>
   )

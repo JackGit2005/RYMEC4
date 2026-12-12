@@ -58,6 +58,10 @@ if errorlevel 1 ( popd & goto :fail )
 popd
 
 echo.
+echo === Stopping any old copy still running on ports 5173 / 8000 ===
+powershell -NoProfile -Command "Get-NetTCPConnection -State Listen -LocalPort 5173,8000 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique | ForEach-Object { $p = Get-Process -Id $_ -ErrorAction SilentlyContinue; if ($p) { Write-Host ('Stopping old ' + $p.ProcessName + ' (PID ' + $p.Id + ')'); Stop-Process -Id $p.Id -Force } }"
+timeout /t 2 /nobreak >nul
+
 echo === Starting servers (two new windows will open - keep them open) ===
 start "AGRI INTELLIGENCE - API :8000" /d "%~dp0backend" cmd /k ".venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000"
 start "AGRI INTELLIGENCE - WEB :5173" /d "%~dp0frontend" cmd /k "npm run dev"
@@ -82,6 +86,8 @@ echo Backend is running.
 timeout /t 3 /nobreak >nul
 start "" http://localhost:5173
 echo.
+echo AGRI INTELLIGENCE version 2.0.0 - the sidebar shows v2.0.0 at the bottom.
+echo Running from: %~dp0
 echo App:     http://localhost:5173
 echo API:     http://localhost:8000/api/v1/health
 echo API docs http://localhost:8000/docs

@@ -49,7 +49,7 @@ export function LoadHistoryButton({
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <Button onClick={load} disabled={busy}>
+      <Button onClick={load} disabled={busy} className="h-auto min-h-9 py-2 text-left whitespace-normal">
         <History className={busy ? 'animate-pulse' : undefined} /> {marketKey && marketName
           ? t('prediction.needsHistory.loadMarket', { crop: cropName(cropId), market: marketName })
           : t('prediction.needsHistory.load', { crop: cropName(cropId), state: stateName })}

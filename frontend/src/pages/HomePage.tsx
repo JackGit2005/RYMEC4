@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Activity, ArrowRight, BarChart3, Bell, CalendarClock, LineChart, MapPin, Siren, Store, Truck, Wheat } from 'lucide-react'
+import { Activity, ArrowRight, BarChart3, CalendarClock, LineChart, MapPin, Siren, Store, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { StateRangeChart, TrendChart } from '@/components/charts/Charts'
 import { FarmerAvatar } from '@/components/common/Illustrations'
@@ -32,7 +32,7 @@ function MoreLink({ to, query, children }: { to: NavKey; query?: string; childre
 
 function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="glass flex min-w-0 items-center gap-3 rounded-2xl p-3">
+    <div className="glass flex min-w-0 items-center gap-3 rounded-2xl p-3 sm:p-4">
       <span className="bg-secondary text-primary hidden size-10 shrink-0 items-center justify-center rounded-xl sm:flex">
         <Icon className="size-5" aria-hidden />
       </span>
@@ -45,43 +45,6 @@ function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label:
   )
 }
 
-function ForecastSummary({ cropId, marketKey, marketName, version }: { cropId: string; marketKey: string; marketName: string; version: number }) {
-  const { t, i18n } = useTranslation()
-  const lang = i18n.language as Language
-  const q = useApiQuery(() => api.marketForecast(cropId, marketKey, 7), [cropId, marketKey, version])
-  if (q.error) return <p className="text-muted-foreground text-sm">{t('dashboard.forecast.unavailable', { market: marketName })}</p>
-  return (
-    <QueryView q={q} slow>
-      {(f) => {
-        const end = f.forecast[f.forecast.length - 1]
-        if (!end) return <p className="text-muted-foreground text-sm">{t('dashboard.forecast.unavailable', { market: marketName })}</p>
-        const change = ((end.price - f.last_price) / f.last_price) * 100
-        const direction = change > 2 ? 'up' : change < -2 ? 'down' : 'flat'
-        return (
-          <div className="flex flex-col gap-2">
-            <p className="text-base">
-              {t(`dashboard.forecast.${direction}`, {
-                market: marketName,
-                date: formatDate(end.date, lang),
-                price: formatCurrency(end.price),
-                low: formatCurrency(end.lower),
-                high: formatCurrency(end.upper),
-              })}
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {t('dashboard.forecast.basis', { last: formatCurrency(f.last_price), date: formatDate(f.last_observed_date, lang), days: f.data_quality.days_used })}
-            </p>
-            <div className="flex flex-wrap items-center gap-2">
-              <DataKindBadge kinds={f.data_kinds} />
-            </div>
-            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t('common.forecastDisclaimer')}</p>
-          </div>
-        )
-      }}
-    </QueryView>
-  )
-}
-
 function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null; setCrop: (c: string | null) => void }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
@@ -90,9 +53,6 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
   const area = { state_code: location.state_code, district: location.district }
   const signals = useApiQuery(crop ? () => api.marketSignals({ crop_id: crop, ...area }) : null, [crop, area.state_code, area.district, dataVersion])
   const best = o.best_prices ?? []
-  const focus = location.market_key && best.every((b) => b.market_key !== location.market_key) ? null : best[0]
-  const forecastKey = location.market_key ?? focus?.market_key ?? null
-  const forecastName = location.market_name ?? focus?.market ?? ''
   const topStates = (o.regional_activity ?? []).slice(0, 8)
   const maxRecords = Math.max(1, ...topStates.map((s) => s.records))
 
@@ -111,14 +71,14 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
           </Button>
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon={CalendarClock} label={t('dashboard.kpi.latest')} value={o.latest_date ? formatDate(o.latest_date, lang) : '—'} hint={<FreshnessBadge f={o.freshness} />} />
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Kpi icon={CalendarClock} label={t('dashboard.kpi.latest')} value={o.latest_date ? formatDate(o.latest_date, lang) : '—'} hint={<FreshnessBadge f={o.freshness} className="whitespace-normal" />} />
         <Kpi icon={Store} label={t('dashboard.kpi.markets')} value={formatNumber(o.markets_reporting ?? 0)} hint={t('dashboard.kpi.onLatest')} />
         <Kpi icon={Wheat} label={t('dashboard.kpi.commodities')} value={formatNumber(o.commodities_reporting ?? 0)} hint={t('dashboard.kpi.onLatest')} />
         <Kpi icon={MapPin} label={t('dashboard.kpi.states')} value={`${o.states_reporting ?? 0} / ${o.states_total ?? 36}`} hint={t('dashboard.kpi.statesHint')} />
       </div>
 
-      <div className="glass flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-end">
+      <div className="glass flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-end">
         <div className="flex-1">
           <label htmlFor="dash-crop" className="mb-1 block text-sm font-semibold">
             {t('dashboard.crop')}
@@ -130,8 +90,9 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         <Section
+          className="lg:col-span-2"
           icon={<LineChart className="size-5" />}
           title={t('dashboard.priceTrend.title', { crop: cropName(crop) })}
           subtitle={t('dashboard.priceTrend.subtitle')}
@@ -145,18 +106,7 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
             <p className="text-muted-foreground text-sm">{t('dashboard.noTrend')}</p>
           )}
         </Section>
-        <Section icon={<Truck className="size-5" />} title={t('dashboard.arrivalTrend.title', { crop: cropName(crop) })} subtitle={t('dashboard.arrivalTrend.subtitle')}>
-          {o.arrival_trend?.length ? (
-            <TrendChart kind="bar" format="qtl" data={o.arrival_trend.map((p) => ({ date: p.date, value: p.arrival_qtl }))} name={t('dashboard.arrivalTrend.series')} label={t('dashboard.arrivalTrend.title', { crop: cropName(crop) })} />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('dashboard.noArrivals')}</p>
-          )}
-        </Section>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
         <Section
-          className="lg:col-span-2"
           icon={<Siren className="size-5" />}
           title={t('dashboard.alerts.title')}
           subtitle={t('dashboard.alerts.subtitle')}
@@ -178,13 +128,6 @@ function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null;
             </QueryView>
           ) : (
             <p className="text-muted-foreground text-sm">{t('dashboard.chooseCrop')}</p>
-          )}
-        </Section>
-        <Section icon={<Bell className="size-5" />} title={t('dashboard.forecast.title')} subtitle={t('dashboard.forecast.subtitle')}>
-          {crop && forecastKey ? (
-            <ForecastSummary cropId={crop} marketKey={forecastKey} marketName={forecastName} version={dataVersion} />
-          ) : (
-            <p className="text-muted-foreground text-sm">{t('dashboard.forecast.needMarket')}</p>
           )}
         </Section>
       </div>

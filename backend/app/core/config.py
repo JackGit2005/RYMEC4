@@ -24,12 +24,16 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:5173", "http://127.0.0.1:5173"]
     )
 
-    supabase_url: str | None = None
-    supabase_service_role_key: SecretStr | None = None
-    supabase_storage_bucket: str = "datasets"
+    # One SQLAlchemy URL selects the store. Local default: a SQLite file.
+    # Production: the Supabase Postgres connection string, e.g.
+    #   postgresql+psycopg://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres
+    # It contains the database password -> server-side secret (backend/.env or Render env), never frontend.
+    database_url: SecretStr = SecretStr("sqlite:///./data/agri_intelligence.db")
 
     forecast_horizon_days: int = Field(default=7, ge=1, le=30)
-    min_history_days: int = Field(default=30, ge=7)
+    min_history_days: int = Field(default=45, ge=21)
+    # Rolling-origin backtest windows used to score models on held-out dates.
+    backtest_windows: int = Field(default=4, ge=1, le=12)
 
     @field_validator("cors_origins", mode="before")
     @classmethod
@@ -38,14 +42,20 @@ class Settings(BaseSettings):
             return [o.strip().rstrip("/") for o in v.split(",") if o.strip()]
         return v
 
-    @field_validator("supabase_url", "supabase_service_role_key", mode="before")
+    @field_validator("database_url", mode="before")
     @classmethod
-    def _blank_is_none(cls, v: object) -> object:
-        return None if isinstance(v, str) and not v.strip() else v
+    def _normalise_db_url(cls, v: object) -> object:
+        # Supabase shows "postgresql://..." / "postgres://..."; SQLAlchemy needs the psycopg driver name.
+        if isinstance(v, str):
+            v = v.strip() or "sqlite:///./data/agri_intelligence.db"
+            for prefix in ("postgres://", "postgresql://"):
+                if v.startswith(prefix):
+                    v = "postgresql+psycopg://" + v[len(prefix) :]
+        return v
 
     @property
-    def supabase_configured(self) -> bool:
-        return bool(self.supabase_url and self.supabase_service_role_key)
+    def database_kind(self) -> str:
+        return "postgresql" if self.database_url.get_secret_value().startswith("postgresql") else "sqlite"
 
 
 @lru_cache

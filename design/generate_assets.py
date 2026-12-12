@@ -33,56 +33,62 @@ def svg(view_box: str, body: str, title: str, extra_attrs: str = "") -> str:
 
 
 # ================================================================== LOGO
-def logo_mark_body(prefix: str = "lm") -> str:
-    """Leaf + rising bars + trend line + curved field (recreation of the supplied logo)."""
+# Original mark: a leaf whose midrib is an upward growth arrow, with veins that
+# end in connected data nodes (agriculture + data network + growth).
+MARK_FOREST = "#064e3b"
+MARK_EMERALD = "#10b981"
+MARK_MID = "#059669"
+TAGLINE = "SMART AGRICULTURE. SMARTER DECISIONS."
+
+
+def logo_mark_body(prefix: str = "lm", node_fill: str = "#ffffff") -> str:
+    """100x100 mark. Unique ids per `prefix` so several copies can share a page."""
     return f"""
 <defs>
-  <linearGradient id="{prefix}-leaf" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="{LEAF_LIGHT}"/><stop offset="1" stop-color="#1e7a32"/>
-  </linearGradient>
-  <linearGradient id="{prefix}-bar" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#2f8f3c"/><stop offset="1" stop-color="{LOGO_DARK}"/>
-  </linearGradient>
-  <linearGradient id="{prefix}-field" x1="0" y1="1" x2="1" y2="0">
-    <stop offset="0" stop-color="#1e7a32"/><stop offset="1" stop-color="{LEAF_LIGHT}"/>
+  <linearGradient id="{prefix}-leaf" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="{MARK_FOREST}"/>
+    <stop offset=".55" stop-color="{MARK_MID}"/>
+    <stop offset="1" stop-color="{MARK_EMERALD}"/>
   </linearGradient>
 </defs>
 <!-- leaf -->
-<path d="M4 6 C40 6 66 30 62 66 C60 80 54 88 49 92 C24 80 2 50 4 6 Z" fill="url(#{prefix}-leaf)"/>
-<path d="M14 22 C30 40 42 62 47 88 C40 70 28 46 14 22 Z" fill="#14562a" opacity=".55"/>
-<!-- bars -->
-<rect x="52" y="48" width="9" height="20" rx="1.5" fill="url(#{prefix}-bar)"/>
-<rect x="65" y="40" width="9" height="27" rx="1.5" fill="url(#{prefix}-bar)"/>
-<rect x="78" y="32" width="9" height="34" rx="1.5" fill="url(#{prefix}-bar)"/>
-<rect x="91" y="22" width="10" height="44" rx="1.5" fill="url(#{prefix}-bar)"/>
-<!-- trend line -->
-<path d="M44 42 L72 25 L98 12" fill="none" stroke="#3f9e3a" stroke-width="3.2" stroke-linecap="round"/>
-<circle cx="72" cy="25" r="4.6" fill="#3f9e3a"/><circle cx="98" cy="12" r="5.4" fill="#3f9e3a"/>
-<!-- field furrows -->
-<path d="M46 98 C60 80 82 70 104 68 L104 72 C86 75 68 84 56 99 Z" fill="url(#{prefix}-field)"/>
-<path d="M62 100 C74 88 88 80 104 77 L104 81 C92 84 80 91 72 100 Z" fill="url(#{prefix}-field)"/>
-<path d="M80 100 C86 94 94 89 104 86 L104 90 C98 92 92 96 89 100 Z" fill="url(#{prefix}-field)"/>
+<path d="M14 88 C6 52 26 14 88 10 C92 62 62 94 14 88 Z" fill="url(#{prefix}-leaf)"/>
+<!-- network veins -->
+<g stroke="{node_fill}" stroke-width="2.6" stroke-linecap="round" opacity=".9" fill="none">
+  <path d="M36 66 L27 47"/><path d="M48 54 L45 33"/><path d="M47 55 L66 63"/>
+  <path d="M27 47 L45 33"/><path d="M45 33 L60 24" opacity=".7"/>
+</g>
+<!-- growth arrow (midrib) -->
+<path d="M22 80 L70 32" stroke="{node_fill}" stroke-width="5.5" stroke-linecap="round"/>
+<path d="M79 23 L58 28 L74 44 Z" fill="{node_fill}" stroke="{node_fill}" stroke-width="2" stroke-linejoin="round"/>
+<!-- data nodes -->
+<g fill="{MARK_FOREST}" stroke="{node_fill}" stroke-width="2.6">
+  <circle cx="27" cy="47" r="4.6"/><circle cx="45" cy="33" r="4.6"/>
+  <circle cx="66" cy="63" r="4.6"/><circle cx="60" cy="24" r="3.4"/>
+</g>
 """
 
 
 def write_logo() -> None:
     BRAND.mkdir(parents=True, exist_ok=True)
-    mark = logo_mark_body()
-    (BRAND / "logo-mark.svg").write_text(svg("0 0 108 104", mark, "AGRI INTELLIGENCE"))
+    (BRAND / "logo-mark.svg").write_text(svg("0 0 100 100", logo_mark_body(), "AGRI INTELLIGENCE"))
 
-    # Mark on a rounded tile for favicons / app icons (works on any background).
-    tile = f"""<rect width="128" height="128" rx="28" fill="#f4fbf2"/>
-<g transform="translate(12 12)">{logo_mark_body('fv')}</g>"""
+    # Favicon / app icon: mark on a deep forest tile so it reads at 16 px on any tab colour.
+    tile = f"""<defs><linearGradient id="fv-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#0b3b2c"/><stop offset="1" stop-color="#022c22"/></linearGradient></defs>
+<rect width="128" height="128" rx="30" fill="url(#fv-bg)"/>
+<g transform="translate(6 6) scale(1.16)">{logo_mark_body("fv")}</g>"""
     (BRAND / "favicon.svg").write_text(svg("0 0 128 128", tile, "AGRI INTELLIGENCE"))
 
     font = "font-family=\"'Inter Variable', Inter, 'Segoe UI', Arial, sans-serif\""
-    for name, agri, intel in (
-        ("logo-full.svg", LOGO_DARK, "#3f9e3a"),  # for light backgrounds
-        ("logo-full-on-dark.svg", "#e9f7ec", "#7fd36b"),  # for dark backgrounds
+    for name, agri, intel, tag in (
+        ("logo-full.svg", MARK_FOREST, MARK_MID, "#3f5f52"),  # light backgrounds
+        ("logo-full-on-dark.svg", "#ecfdf5", "#34d399", "#a7f3d0"),  # dark backgrounds
     ):
         body = f"""<g>{logo_mark_body(name[:6])}</g>
-<text x="122" y="66" {font} font-size="62" font-weight="800" letter-spacing="1" fill="{agri}">AGRI</text>
-<text x="124" y="98" {font} font-size="23" font-weight="700" letter-spacing="4.2" fill="{intel}">INTELLIGENCE</text>"""
+<text x="114" y="52" {font} font-size="44" font-weight="800" letter-spacing="1" fill="{agri}">AGRI</text>
+<text x="116" y="80" {font} font-size="20" font-weight="700" letter-spacing="4.6" fill="{intel}">INTELLIGENCE</text>
+<text x="116" y="98" {font} font-size="9.6" font-weight="700" letter-spacing="1.6" fill="{tag}">{TAGLINE}</text>"""
         (BRAND / name).write_text(svg("0 0 400 104", body, "AGRI INTELLIGENCE"))
 
 

@@ -12,7 +12,8 @@ def test_health_endpoint_ok(client):
     names = {d["name"]: d for d in body["dependencies"]}
     assert names["analytics_stack"]["status"] == "ok"
     assert "statsmodels" in names["analytics_stack"]["detail"]
-    assert names["database"]["status"] == "not_configured"
+    assert names["database"]["status"] == "ok"
+    assert "SQLite" in names["database"]["detail"]
 
 
 def test_root_points_to_docs(client):
@@ -27,10 +28,18 @@ def test_openapi_documents_health(client):
     assert client.get("/docs").status_code == 200
 
 
-def test_database_reported_unconfigured_when_blank():
-    s = Settings(_env_file=None, supabase_url="  ", supabase_service_role_key="")
-    assert s.supabase_configured is False
-    assert check_database(s).status == "not_configured"
+def test_database_url_defaults_and_supabase_url_normalised():
+    assert Settings(_env_file=None, database_url="  ").database_kind == "sqlite"
+    s = Settings(_env_file=None, database_url="postgresql://u:p@db.example.com:5432/postgres")
+    assert s.database_url.get_secret_value().startswith("postgresql+psycopg://")
+    assert s.database_kind == "postgresql"
+    assert "p@db" not in repr(s)  # the password never appears in logs
+
+
+def test_unreachable_database_reported_as_error():
+    s = Settings(_env_file=None, database_url="postgresql://u:p@127.0.0.1:1/none")
+    res = check_database(s)
+    assert res.status == "error" and "p@" not in res.detail
 
 
 def test_health_degraded_when_lib_missing(monkeypatch, settings):

@@ -17,7 +17,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label={t('nav.menuTitle')}
-      className="glass-dark fixed inset-x-0 bottom-0 z-30 flex border-t pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="glass-dark fixed inset-x-0 bottom-0 z-30 flex border-t pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
       {NAV_ITEMS.filter((i) => i.mobilePrimary).map((item) => (
         <NavLink

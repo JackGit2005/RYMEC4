@@ -25,18 +25,15 @@ def check_analytics_stack() -> DependencyHealth:
 
 
 def check_database(settings: Settings) -> DependencyHealth:
-    # Phase 1 only reports whether credentials exist; Phase 2 adds a live connectivity probe.
-    if not settings.supabase_configured:
-        return DependencyHealth(
-            name="database",
-            status="not_configured",
-            detail="Supabase credentials not set (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY). Connected in Phase 2.",
-        )
-    return DependencyHealth(
-        name="database",
-        status="not_configured",
-        detail="Supabase credentials present; live connectivity check is added in Phase 2.",
-    )
+    from app.db.session import ping
+
+    kind = settings.database_kind
+    try:
+        ping(settings)
+    except Exception as exc:  # report, never crash the health check
+        return DependencyHealth(name="database", status="error", detail=f"{kind}: {type(exc).__name__}")
+    detail = "Supabase/PostgreSQL connected" if kind == "postgresql" else "Local SQLite file connected"
+    return DependencyHealth(name="database", status="ok", detail=detail)
 
 
 def build_health(settings: Settings) -> HealthResponse:

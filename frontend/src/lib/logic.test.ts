@@ -25,7 +25,7 @@ describe('sell form validation', () => {
   it('accepts valid input and parses commas/decimals', () => {
     expect(parseQuantity(' 1,250.5 ')).toBe(1250.5)
     const { value } = validateSellForm({ crop: 'tomato', quantity: '20', market: 'hubballi' })
-    expect(value).toEqual({ crop: 'tomato', quantity: 20, market: 'hubballi' })
+    expect(value).toEqual({ crop: 'tomato', quantity: 20, market: 'hubballi', days: 0 })
   })
 
   it('rejects unknown crop / market identifiers', () => {
@@ -39,7 +39,7 @@ describe('sell form validation', () => {
   })
 
   it('round-trips a request through URL params and rejects tampered params', () => {
-    const req = { crop: 'onion' as const, quantity: 12.5, market: 'belagavi' as const }
+    const req = { crop: 'onion' as const, quantity: 12.5, market: 'belagavi' as const, days: 0 }
     expect(sellRequestFromParams(new URLSearchParams(sellRequestToParams(req)))).toEqual(req)
     expect(sellRequestFromParams(new URLSearchParams('crop=onion&qty=-1&market=belagavi'))).toBeUndefined()
   })
@@ -81,7 +81,7 @@ describe('preferences (device storage)', () => {
   })
   it('stores the last sell request', () => {
     expect(loadLastSellRequest()).toBeUndefined()
-    saveLastSellRequest({ crop: 'onion', quantity: 8, market: 'bengaluru' })
-    expect(loadLastSellRequest()).toEqual({ crop: 'onion', quantity: 8, market: 'bengaluru' })
+    saveLastSellRequest({ crop: 'onion', quantity: 8, market: 'bengaluru', days: 3 })
+    expect(loadLastSellRequest()).toEqual({ crop: 'onion', quantity: 8, market: 'bengaluru', days: 3 })
   })
 })

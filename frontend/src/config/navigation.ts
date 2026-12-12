@@ -7,6 +7,7 @@ import {
   Home,
   LineChart,
   Microscope,
+  Scale,
   Settings,
   Sprout,
   Store,
@@ -16,9 +17,6 @@ import {
 /**
  * Single source of truth for the app's pages: drives the sidebar, mobile nav,
  * router and page headers. Text comes from `nav.items.<key>` in the locale files.
- *
- * Farmer-facing items use simple labels; the original Phase 1 module routes are
- * all preserved (e.g. "Alerts" is the Supply-Demand module at /supply-demand).
  */
 export type NavKey =
   | 'home'
@@ -26,39 +24,48 @@ export type NavKey =
   | 'marketPrices'
   | 'pricePrediction'
   | 'bestMarket'
+  | 'supplyDemand'
+  | 'simulation'
   | 'alerts'
   | 'reports'
-  | 'settings'
-  | 'advanced'
   | 'dataManagement'
-  | 'simulator'
+  | 'advanced'
+  | 'settings'
 
 export interface NavItem {
   key: NavKey
   path: string
   icon: LucideIcon
-  /** Build phase that delivers this page's real functionality. */
-  phase: number
-  group: 'main' | 'advanced'
+  group: 'main' | 'tools'
   /** Shown in the phone's bottom bar (keep to 4). */
   mobilePrimary?: boolean
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { key: 'home', path: '/', icon: Home, phase: 9, group: 'main', mobilePrimary: true },
-  { key: 'myCrops', path: '/my-crops', icon: Sprout, phase: 1, group: 'main' },
-  { key: 'marketPrices', path: '/market-intelligence', icon: BarChart3, phase: 4, group: 'main', mobilePrimary: true },
-  { key: 'pricePrediction', path: '/forecasting', icon: LineChart, phase: 5, group: 'main' },
-  { key: 'bestMarket', path: '/recommendations', icon: Store, phase: 7, group: 'main', mobilePrimary: true },
-  { key: 'alerts', path: '/supply-demand', icon: Bell, phase: 6, group: 'main', mobilePrimary: true },
-  { key: 'reports', path: '/reports', icon: FileText, phase: 8, group: 'main' },
-  { key: 'settings', path: '/settings', icon: Settings, phase: 1, group: 'main' },
-  { key: 'advanced', path: '/advanced', icon: Microscope, phase: 1, group: 'advanced' },
-  { key: 'dataManagement', path: '/data-management', icon: Database, phase: 3, group: 'advanced' },
-  { key: 'simulator', path: '/simulator', icon: FlaskConical, phase: 8, group: 'advanced' },
+  { key: 'home', path: '/', icon: Home, group: 'main', mobilePrimary: true },
+  { key: 'myCrops', path: '/my-crops', icon: Sprout, group: 'main' },
+  { key: 'marketPrices', path: '/market-prices', icon: BarChart3, group: 'main', mobilePrimary: true },
+  { key: 'pricePrediction', path: '/price-prediction', icon: LineChart, group: 'main' },
+  { key: 'bestMarket', path: '/best-market', icon: Store, group: 'main', mobilePrimary: true },
+  { key: 'supplyDemand', path: '/supply-demand', icon: Scale, group: 'main' },
+  { key: 'simulation', path: '/what-if', icon: FlaskConical, group: 'main' },
+  { key: 'alerts', path: '/alerts', icon: Bell, group: 'main', mobilePrimary: true },
+  { key: 'reports', path: '/reports', icon: FileText, group: 'tools' },
+  { key: 'dataManagement', path: '/data', icon: Database, group: 'tools' },
+  { key: 'advanced', path: '/advanced', icon: Microscope, group: 'tools' },
+  { key: 'settings', path: '/settings', icon: Settings, group: 'tools' },
 ]
 
-export const NAV_GROUPS: NavItem['group'][] = ['main', 'advanced']
+/** Older URLs (Phase 1 / 1.5) keep working. */
+export const LEGACY_REDIRECTS: Record<string, string> = {
+  '/market-intelligence': '/market-prices',
+  '/forecasting': '/price-prediction',
+  '/recommendations': '/best-market',
+  '/simulator': '/what-if',
+  '/data-management': '/data',
+}
+
+export const NAV_GROUPS: NavItem['group'][] = ['main', 'tools']
 
 export function findNavItem(key: NavKey): NavItem {
   const item = NAV_ITEMS.find((n) => n.key === key)

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Check, CheckCircle2, Lock, Save } from 'lucide-react'
+import { Check, CheckCircle2, Lock, Save, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { CropIcon } from '@/components/common/CropIcon'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -8,7 +8,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { CROP_IDS, MARKET_IDS, isMarketId, type CropId } from '@/config/catalog'
+import { DataGate } from '@/components/common/DataGate'
+import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
+import { QueryView } from '@/components/common/QueryView'
+import { Section } from '@/components/common/Section'
+import { useApiQuery } from '@/hooks/useApiQuery'
+import { api } from '@/lib/api'
+import { CROP_IDS, LOCATION_IDS, isLocationId, type CropId } from '@/config/catalog'
 import { loadPreferences, savePreferences } from '@/lib/preferences'
 import { parseQuantity, validateQuantity, type FieldError } from '@/lib/validation'
 import { cn } from '@/lib/utils'
@@ -43,7 +49,7 @@ export function MyCropsPage() {
     savePreferences({
       crops,
       usualQuantity: quantity.trim() ? parseQuantity(quantity) : undefined,
-      homeMarket: isMarketId(market) ? market : undefined,
+      homeMarket: isLocationId(market) ? market : undefined,
     })
     setSaved(true)
   }
@@ -124,9 +130,9 @@ export function MyCropsPage() {
                     }}
                   >
                     <option value="">{t('sellForm.marketPlaceholder')}</option>
-                    {MARKET_IDS.map((m) => (
+                    {LOCATION_IDS.map((m) => (
                       <option key={m} value={m}>
-                        {t(`markets.${m}`)}
+                        {t(`locations.${m}`)}
                       </option>
                     ))}
                   </NativeSelect>
@@ -152,6 +158,31 @@ export function MyCropsPage() {
           </form>
         </CardContent>
       </Card>
+      <DataGate>{(a, v) => <TodayPrices crops={crops} version={v} synthetic={a.source_type === 'synthetic'} />}</DataGate>
     </div>
+  )
+}
+
+function TodayPrices({ crops, version, synthetic }: { crops: CropId[]; version: number; synthetic: boolean }) {
+  const { t } = useTranslation()
+  const q = useApiQuery(() => api.prices(), [version])
+  return (
+    <Section icon={<Tag className="size-5" />} title={t('myCrops.todayTitle')}>
+      {crops.length === 0 ? (
+        <p className="text-muted-foreground">{t('myCrops.todayEmpty')}</p>
+      ) : (
+        <QueryView q={q}>
+          {(d) => (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {d.prices
+                .filter((p) => crops.includes(p.commodity))
+                .map((p) => (
+                  <MarketPriceCard key={`${p.commodity}-${p.market}`} data={toMarketPrice(p, synthetic)} />
+                ))}
+            </div>
+          )}
+        </QueryView>
+      )}
+    </Section>
   )
 }

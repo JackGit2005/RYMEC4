@@ -5,7 +5,7 @@ import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
 /** Fixed desktop sidebar in dark glass (below lg the bottom bar + drawer take over). */
 export function Sidebar() {
   return (
-    <aside className="glass-dark fixed inset-y-0 left-0 z-30 hidden w-68 flex-col border-r lg:flex">
+    <aside className="glass-dark fixed inset-y-0 left-0 z-30 hidden w-68 flex-col border-r lg:flex print:hidden">
       <div className="flex h-20 items-center px-5">
         <BrandMark />
       </div>

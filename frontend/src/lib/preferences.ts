@@ -1,4 +1,4 @@
-import { isCropId, isMarketId, type CropId, type MarketId } from '@/config/catalog'
+import { isCropId, isLocationId, type CropId, type LocationId } from '@/config/catalog'
 import type { SellRequest } from './validation'
 
 /** Farmer preferences are stored only on this device (localStorage). */
@@ -8,7 +8,7 @@ const LAST_SEARCH_KEY = 'agri-intelligence.last-sell-request'
 export interface FarmerPreferences {
   crops: CropId[]
   usualQuantity?: number
-  homeMarket?: MarketId
+  homeMarket?: LocationId
 }
 
 function read(key: string): unknown {
@@ -35,7 +35,7 @@ export function loadPreferences(): FarmerPreferences {
     crops: Array.isArray(raw?.crops) ? raw.crops.filter(isCropId) : [],
     usualQuantity:
       typeof raw?.usualQuantity === 'number' && raw.usualQuantity > 0 ? raw.usualQuantity : undefined,
-    homeMarket: isMarketId(raw?.homeMarket) ? raw.homeMarket : undefined,
+    homeMarket: isLocationId(raw?.homeMarket) ? raw.homeMarket : undefined,
   }
 }
 
@@ -43,8 +43,8 @@ export const savePreferences = (prefs: FarmerPreferences) => write(PREFS_KEY, pr
 
 export function loadLastSellRequest(): SellRequest | undefined {
   const raw = read(LAST_SEARCH_KEY) as Partial<SellRequest> | undefined
-  if (raw && isCropId(raw.crop) && isMarketId(raw.market) && typeof raw.quantity === 'number' && raw.quantity > 0) {
-    return raw as SellRequest
+  if (raw && isCropId(raw.crop) && isLocationId(raw.market) && typeof raw.quantity === 'number' && raw.quantity > 0) {
+    return { ...(raw as SellRequest), days: typeof raw.days === 'number' ? raw.days : 0 }
   }
   return undefined
 }

@@ -1,4 +1,4 @@
-import { MAX_SELL_QUANTITY_QTL, isCropId, isMarketId, type CropId, type MarketId } from '@/config/catalog'
+import { MAX_SELL_QUANTITY_QTL, SELL_DAY_OPTIONS, isCropId, isLocationId, type CropId, type LocationId } from '@/config/catalog'
 
 /**
  * Validation returns translation KEYS (not text), so messages re-render in the
@@ -21,13 +21,17 @@ export interface FieldError {
 export interface SellFormInput {
   crop: string
   quantity: string
+  /** Where the farmer starts from (any catalogue location). */
   market: string
+  /** Days from now: 0 = today. */
+  days?: string
 }
 
 export interface SellRequest {
   crop: CropId
   quantity: number
-  market: MarketId
+  market: LocationId
+  days: number
 }
 
 export type SellFormErrors = Partial<Record<keyof SellFormInput, FieldError>>
@@ -53,11 +57,13 @@ export function validateSellForm(input: SellFormInput): { errors: SellFormErrors
   if (!isCropId(input.crop)) errors.crop = { key: 'validation.cropRequired' }
   const qErr = validateQuantity(input.quantity, { required: true })
   if (qErr) errors.quantity = qErr
-  if (!isMarketId(input.market)) errors.market = { key: 'validation.marketRequired' }
+  if (!isLocationId(input.market)) errors.market = { key: 'validation.marketRequired' }
   if (Object.keys(errors).length > 0) return { errors }
+  const d = Number(input.days ?? 0)
+  const days = (SELL_DAY_OPTIONS as readonly number[]).includes(d) ? d : 0
   return {
     errors,
-    value: { crop: input.crop as CropId, quantity: parseQuantity(input.quantity), market: input.market as MarketId },
+    value: { crop: input.crop as CropId, quantity: parseQuantity(input.quantity), market: input.market as LocationId, days },
   }
 }
 
@@ -67,9 +73,10 @@ export function sellRequestFromParams(params: URLSearchParams): SellRequest | un
     crop: params.get('crop') ?? '',
     quantity: params.get('qty') ?? '',
     market: params.get('market') ?? '',
+    days: params.get('days') ?? '0',
   }).value
 }
 
 export function sellRequestToParams(req: SellRequest): string {
-  return new URLSearchParams({ crop: req.crop, qty: String(req.quantity), market: req.market }).toString()
+  return new URLSearchParams({ crop: req.crop, qty: String(req.quantity), market: req.market, days: String(req.days) }).toString()
 }

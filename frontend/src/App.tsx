@@ -1,31 +1,40 @@
 import type { JSX } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/layout/AppShell'
 import { HealthProvider } from '@/components/layout/HealthContext'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { NAV_ITEMS, type NavKey } from '@/config/navigation'
+import { LEGACY_REDIRECTS, NAV_ITEMS, type NavKey } from '@/config/navigation'
+import { DatasetProvider } from '@/context/DatasetContext'
+import { ModeProvider } from '@/context/ModeContext'
 import { AdvancedPage } from '@/pages/AdvancedPage'
+import { AlertsPage } from '@/pages/AlertsPage'
 import { BestMarketPage } from '@/pages/BestMarketPage'
+import { DataManagementPage } from '@/pages/DataManagementPage'
 import { HomePage } from '@/pages/HomePage'
-import { ModulePage } from '@/pages/ModulePage'
+import { MarketPricesPage } from '@/pages/MarketPricesPage'
 import { MyCropsPage } from '@/pages/MyCropsPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { PricePredictionPage } from '@/pages/PricePredictionPage'
+import { ReportsPage } from '@/pages/ReportsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { SimulationPage } from '@/pages/SimulationPage'
+import { SupplyDemandPage } from '@/pages/SupplyDemandPage'
 import '@/i18n'
 
-/** One page component per navigation entry. */
+/** One working page per navigation entry. */
 const PAGES: Record<NavKey, () => JSX.Element> = {
   home: HomePage,
   myCrops: MyCropsPage,
-  marketPrices: () => <ModulePage navKey="marketPrices" />,
-  pricePrediction: () => <ModulePage navKey="pricePrediction" />,
+  marketPrices: MarketPricesPage,
+  pricePrediction: PricePredictionPage,
   bestMarket: BestMarketPage,
-  alerts: () => <ModulePage navKey="alerts" />,
-  reports: () => <ModulePage navKey="reports" />,
-  settings: SettingsPage,
+  supplyDemand: SupplyDemandPage,
+  simulation: SimulationPage,
+  alerts: AlertsPage,
+  reports: ReportsPage,
+  dataManagement: DataManagementPage,
   advanced: AdvancedPage,
-  dataManagement: () => <ModulePage navKey="dataManagement" />,
-  simulator: () => <ModulePage navKey="simulator" />,
+  settings: SettingsPage,
 }
 
 export function AppRoutes() {
@@ -40,20 +49,33 @@ export function AppRoutes() {
             <Route key={item.key} path={item.path} element={<Page />} />
           )
         })}
+        {Object.entries(LEGACY_REDIRECTS).map(([from, to]) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
+        ))}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )
 }
 
+export function Providers({ children }: { children: JSX.Element }) {
+  return (
+    <TooltipProvider>
+      <ModeProvider>
+        <HealthProvider>
+          <DatasetProvider>{children}</DatasetProvider>
+        </HealthProvider>
+      </ModeProvider>
+    </TooltipProvider>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <TooltipProvider>
-        <HealthProvider>
-          <AppRoutes />
-        </HealthProvider>
-      </TooltipProvider>
+      <Providers>
+        <AppRoutes />
+      </Providers>
     </BrowserRouter>
   )
 }

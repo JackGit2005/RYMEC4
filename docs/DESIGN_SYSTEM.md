@@ -46,8 +46,8 @@ checked towel, holding a phone.
 
 | File | Use |
 |---|---|
-| `public/brand/logo-mark.svg`, `favicon.svg` | leaf + rising bars + furrows mark |
-| `public/brand/logo-full.svg`, `logo-full-on-dark.svg` | mark + "AGRI INTELLIGENCE" wordmark |
+| `public/brand/logo-mark.svg`, `favicon.svg` | original mark: leaf whose midrib is an upward growth arrow, veins ending in connected data nodes (forest → emerald gradient); favicon on a deep-forest tile |
+| `public/brand/logo-full.svg`, `logo-full-on-dark.svg` | mark + "AGRI INTELLIGENCE" wordmark + tagline "SMART AGRICULTURE. SMARTER DECISIONS." |
 | `public/illustrations/landscape.svg` | fields, hills, sun, palms, hut |
 | `public/illustrations/farmer.svg`, `farmer-avatar.svg` | hero figure / assistant avatar |
 | `public/illustrations/crops-foreground.svg` | tomato plants along the hero base |

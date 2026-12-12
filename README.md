@@ -1,107 +1,84 @@
 # AGRI INTELLIGENCE
 
-**Agricultural Supply-Demand Mismatch & Price Volatility Prediction Engine**
-HackIgnite 1.0 · PS02
+**SMART AGRICULTURE. SMARTER DECISIONS.**
+Agricultural Supply-Demand Mismatch & Price Volatility Prediction Engine · HackIgnite 1.0 · PS02
 
-A decision-support platform that helps farmers, traders and FPOs choose the market with the best
-**net** selling revenue, forecast 7-day crop prices, and flag potential surplus or shortage —
-while always separating **observed** data from **forecast** and **simulated** values.
+A decision-support platform that helps farmers, traders and FPOs decide **where and when to sell**:
+it ingests historical market records, forecasts prices with measured accuracy, detects surplus and
+shortage, ranks markets by **net revenue after transport**, and runs what-if scenarios. Observed,
+forecast, simulated and synthetic values are always labelled.
 
-Initial scope: **Tomato, Onion** × **Hubballi, Bengaluru, Belagavi** (Karnataka). Units: **₹ / quintal**, **quintals**.
+Scope: **Tomato, Onion** × **Hubballi, Bengaluru, Belagavi** markets (plus 7 nearby towns as selling
+origins). Units: **₹ / quintal**, **quintals**. Interface in **English and ಕನ್ನಡ**, with a simple
+**Farmer view** and an **Advanced view**.
 
 ---
 
-## Build status
+## Features (all backed by real backend logic)
 
-| Phase | Scope | Status |
-|------:|-------|--------|
-| 1 | Architecture, frontend/backend setup, layout, health check | ✅ Done |
-| 1.5 | Farmer-friendly redesign: illustrations, glass UI, English/ಕನ್ನಡ | ✅ Done |
-| 2 | Supabase schema + migrations, connection, seed data (crops, markets) | ⏳ Next |
-| 3 | CSV upload, validation, normalisation, provenance | — |
-| 4 | Historical market analysis | — |
-| 5 | Forecasting engine (naive, moving average, Random Forest) + evaluation | — |
-| 6 | Supply-demand mismatch detection | — |
-| 7 | Net-revenue market recommendation | — |
-| 8 | What-if simulator + reports | — |
-| 9 | Integration, testing, deployment | — |
+| # | Feature | What it does | Where |
+|---|---------|--------------|-------|
+| 1 | Historical data ingestion & normalisation | CSV upload → **preview before import** → row-level error report (line, column, problem) → import. Detects units from headers (kg / tonne → quintal), removes exact duplicates, rejects or keeps-first conflicting duplicates (your choice), optional interpolation of short gaps (flagged as *filled*), outlier warnings that never change data. Dataset history, activate/delete, **cleaned-CSV download**. Invalid data is never silently modified. | Data Management |
+| 2 | Price forecasting | Five methods (last price baseline, same-day-last-week, 7-day average, ARIMA, Random Forest) are **backtested on held-out dates** (rolling origin); the lowest-MAE method is used. Shows history + forecast + 80 % range, MAE / RMSE / MAPE vs the naive baseline, a plain-language explanation and limitations. 7 or 14 days; compares all 3 markets. | Price Prediction, Advanced Analytics |
+| 3 | Supply-demand mismatch | Arrivals vs demand (your configured demand, else normal arrivals for the same season last year). Alerts: **excess supply, price-crash risk, wastage risk (shelf life × storage), shortage**, each with severity, explanation and the rule that fired. Thresholds are editable. | Supply & Demand, Alerts |
+| 4 | Net-revenue recommendation | `Net = expected price × quantity − transport cost per quintal × quantity`. Ranks markets by net, never by price alone; explains why, flags close calls (overlapping ranges) and quantities large vs daily arrivals. | Best Market, Home |
+| 5 | What-if simulation | Change arrivals %, demand %, storage %, transport cost %; one-click **+30 % arrivals** and **+20 % demand**. Shows original vs simulated prices, imbalance, alerts and whether the best market changes. Price response uses elasticity estimated from the data (or a labelled assumption). Everything marked **SIMULATED**. | What-if |
 
-Modules that are not built yet render an explicit "coming soon" panel that names the phase,
-with no fake buttons or inputs. Nothing in the UI pretends to work before it does.
+Also: Market Prices (history, arrivals, latest records), Reports (print / PDF, CSV), Advanced Analytics
+(volatility, seasonality, price-vs-arrival scatter, model comparison, regional market map), Settings
+(all assumptions are stored server-side and used by every calculation), My Crops (saved on the device).
 
-The interface is available in **English and ಕನ್ನಡ** (switch in the top bar; the choice is remembered).
-See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for colours, components, illustrations and translations.
+**Not implemented (optional items):** live Agmarknet / eNAM connection (use the CSV workflow instead),
+weather / rainfall indicators, a redistribution planner. Nothing in the UI pretends otherwise.
 
 ---
 
 ## Architecture
 
 ```
-React (Vite, TS)  ──Axios──▶  FastAPI  ──▶  service modules (pandas / sklearn / statsmodels)
-  Vercel                        Render         │
-                                               ▼
-                                   Supabase Postgres + Storage (Phase 2)
+React 19 + TS (Vite)  ──Axios──▶  FastAPI  ──▶  services (pandas, statsmodels, scikit-learn)
+                                     │
+                                     ▼
+                     SQLAlchemy  ──▶  Supabase Postgres (DATABASE_URL)  or local SQLite (default)
 ```
 
-* **Frontend** never talks to Supabase with privileged keys; all business logic runs in the backend.
-* **Backend** routes are thin: validation via Pydantic → call a service → return a schema.
-  Calculations live in `app/services/` (and `app/ml/` from Phase 5) so they are unit-testable.
-* **Errors** always use one envelope: `{"error": {"code", "message", "details?"}}`.
+* One database, chosen by `DATABASE_URL`. Tables (`datasets`, `observations`, `app_settings`) are
+  created on start-up; the equivalent SQL for Supabase is in [docs/supabase_schema.sql](docs/supabase_schema.sql).
+* The browser never talks to the database and never sees a secret.
+* Errors use one envelope: `{"error": {"code", "message", "details?"}}`; the UI translates the code.
+
+### API (prefix `/api/v1`)
+
+`GET /health` · `GET /catalog` · `GET /datasets` · `GET /datasets/template.csv` · `POST /datasets/preview` ·
+`POST /datasets` · `POST /datasets/synthetic` · `GET|DELETE /datasets/{id}` · `POST /datasets/{id}/activate` ·
+`GET /datasets/{id}/cleaned.csv` · `GET /markets/prices` · `GET /markets/history` · `GET /forecasts` ·
+`GET /forecasts/compare` · `GET /intelligence` · `POST /recommendations` · `POST /simulations` ·
+`GET /analytics` · `GET /reports/summary(.csv)` · `GET|PUT|DELETE /settings`. Interactive docs at `/docs`.
 
 ### Repository layout
 
 ```
-agri-intelligence/
-├── README.md
-├── render.yaml                    # Render blueprint (backend)
-├── .gitignore
-├── backend/
-│   ├── .env.example
-│   ├── requirements.txt           # pinned runtime deps
-│   ├── requirements-dev.txt       # + pytest, httpx, ruff
-│   ├── pyproject.toml             # pytest + ruff config
-│   ├── app/
-│   │   ├── main.py                # app factory, CORS, error handlers, router mount
-│   │   ├── core/
-│   │   │   ├── config.py          # pydantic-settings (env vars)
-│   │   │   ├── errors.py          # AppError hierarchy + JSON error envelope
-│   │   │   └── logging.py
-│   │   ├── api/
-│   │   │   ├── router.py          # aggregates versioned routers (/api/v1)
-│   │   │   └── routes/health.py
-│   │   ├── schemas/               # Pydantic request/response models
-│   │   └── services/              # business logic (health_service.py)
-│   └── tests/                     # pytest: health, CORS, error handling
-└── frontend/
-    ├── .env.example
-    ├── vercel.json                # SPA rewrite
-    ├── components.json            # shadcn/ui config
-    └── src/
-        ├── App.tsx                # router: nav config → pages
-        ├── index.css              # Tailwind v4 + design tokens (incl. provenance colours)
-        ├── config/                # env.ts, navigation.ts (single source for modules), moduleScope.ts
-        ├── lib/                   # api.ts (Axios client), utils.ts, provenance.ts
-        ├── hooks/                 # useApiQuery (loading/error/refetch), useHealth
-        ├── types/                 # API response types (mirror backend schemas)
-        ├── components/
-        │   ├── ui/                # shadcn/ui primitives: button, card, badge, sheet, tooltip…
-        │   ├── layout/            # AppShell, Sidebar, Topbar (mobile drawer), HealthContext
-        │   └── common/            # PageHeader, StatCard, Loading/Empty/ErrorState,
-        │                          # DataProvenanceBadge, ProvenanceLegend, SystemStatusCard
-        └── pages/                 # Overview, Settings, ModulePlaceholder, NotFound
+backend/app/
+  core/        config (env), catalog (crops, markets, coordinates), errors, logging
+  db/          SQLAlchemy models + session
+  services/    ingestion, datasets (+ synthetic generator), forecasting, supply_demand,
+               engine (recommendation, simulation, analytics), settings_service, health
+  api/routes/  health, datasets, analytics, reports
+backend/tests/ pytest (ingestion, forecasting, rules, API, health)
+frontend/src/
+  pages/       one page per navigation entry (12)
+  components/  ui primitives, layout, common (DataGate, AlertCard, pickers…), charts
+  context/     ModeContext (farmer/advanced), DatasetContext (active dataset)
+  lib/api.ts   the single API client;  locales/en.json, kn.json (identical keys, tested)
+design/generate_assets.py   generates the logo, favicon and illustrations
 ```
-
-Planned additions (later phases): `backend/app/db/` (Supabase client + repositories),
-`backend/app/ml/` (forecasting models), `backend/app/services/{ingestion,analysis,imbalance,recommendation,simulation,reports}.py`,
-`supabase/migrations/*.sql`, `data/` (sample datasets with provenance).
 
 ---
 
 ## Running locally
 
-Prerequisites: **Node 20+**, **Python 3.11+** (tested with Node 22 and Python 3.13).
-
-### Backend
+Prerequisites: **Node 20.19+ / 22.12+** and **Python 3.11+**. On Windows you can double-click
+`start-windows.bat`; on macOS/Linux run `./start-mac-linux.sh`. Manually:
 
 ```bash
 cd backend
@@ -112,19 +89,6 @@ cp .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-* API root: http://localhost:8000
-* Health: http://localhost:8000/api/v1/health
-* Swagger UI: http://localhost:8000/docs · ReDoc: http://localhost:8000/redoc
-
-Tests and lint:
-
-```bash
-pytest
-ruff check . && ruff format --check .
-```
-
-### Frontend
-
 ```bash
 cd frontend
 npm install
@@ -132,9 +96,26 @@ cp .env.example .env.local
 npm run dev
 ```
 
-* App: http://localhost:5173
+Open http://localhost:5173. With an empty database the app offers **Upload CSV** or **Load demo data**
+(clearly labelled *SYNTHETIC DEMO DATA*, never presented as real prices).
 
-Other scripts: `npm test` (Vitest), `npm run build` (type-check + production build), `npm run lint` (oxlint).
+### Using Supabase
+
+Set `DATABASE_URL` in `backend/.env` to the Postgres connection string from Supabase
+(Project → Connect → *Session pooler*), e.g.
+`postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres`.
+It contains the database password: keep it in the backend environment only.
+
+### Tests
+
+```bash
+cd backend && pytest && ruff check . && ruff format --check .
+cd frontend && npm test && npm run lint && npm run build
+```
+
+Backend tests run on a temporary SQLite file; set `TEST_DATABASE_URL` to a Postgres URL to run them
+against Postgres too. Frontend page tests use JSON responses captured from the real backend on synthetic
+data (`frontend/src/test/fixtures/`).
 
 ---
 
@@ -142,34 +123,27 @@ Other scripts: `npm test` (Vitest), `npm run build` (type-check + production bui
 
 | Where | Variable | Purpose |
 |-------|----------|---------|
-| backend | `APP_ENV` | `development` / `staging` / `production` / `test` |
-| backend | `LOG_LEVEL` | Python log level |
+| backend | `DATABASE_URL` | **Secret.** Supabase Postgres connection string; default local SQLite file |
+| backend | `APP_ENV`, `LOG_LEVEL` | Environment name, log level |
 | backend | `CORS_ORIGINS` | Comma-separated browser origins allowed to call the API |
-| backend | `SUPABASE_URL` | Supabase project URL (Phase 2) |
-| backend | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** (Phase 2). Never in frontend code or git. |
-| backend | `SUPABASE_STORAGE_BUCKET` | Bucket for raw uploaded CSVs (default `datasets`) |
-| backend | `FORECAST_HORIZON_DAYS`, `MIN_HISTORY_DAYS` | Forecast defaults (Phase 5) |
-| frontend | `VITE_API_BASE_URL` | Backend base URL including `/api/v1` |
-| frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Public values, only if auth is added |
-
-Everything prefixed `VITE_` is bundled into the browser — only public values belong there.
-
----
+| backend | `MIN_HISTORY_DAYS`, `BACKTEST_WINDOWS` | Forecast settings |
+| frontend | `VITE_API_BASE_URL` | Backend URL including `/api/v1` (public) |
 
 ## Deployment
 
-* **Backend → Render:** create a Blueprint from `render.yaml` (or a Web Service with root `backend`,
-  build `pip install -r requirements.txt`, start `uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-  Set `CORS_ORIGINS` to your Vercel URL and the Supabase secrets in the dashboard.
-* **Frontend → Vercel:** import the repo, set **Root Directory** to `frontend` (Vite preset is auto-detected),
-  and set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api/v1`.
+* **Backend → Render:** Blueprint from `render.yaml`; set `CORS_ORIGINS` and `DATABASE_URL` in the dashboard.
+* **Frontend → Vercel:** root directory `frontend`; set `VITE_API_BASE_URL=https://<service>.onrender.com/api/v1`.
 
 ---
 
 ## Data-integrity rules
 
-1. Historical records are labelled **Observed**; model outputs **Forecast**; what-if outputs **Simulated**.
-2. Synthetic data is always labelled **SYNTHETIC DEMONSTRATION DATA**, keeps provenance and is never mixed silently with real observations.
-3. Missing values are never replaced with invented observations.
-4. Forecasts with insufficient history return a warning (`insufficient_data`) instead of a confident-looking number.
-5. Time-series models use chronological splits only — no shuffling, no future leakage.
+1. Every dataset records its type (**observed** or **synthetic**), source note, file name and date range; the
+   active dataset is shown above every analysis. Synthetic data is labelled on every page, card, CSV and report.
+2. Invalid rows are rejected with a reason, never silently fixed. Filled values are flagged and only created
+   when you choose that option.
+3. Forecasts are estimates with ranges; accuracy is measured on held-out dates and compared to the naive
+   baseline. Too little history returns `insufficient_history` instead of a number.
+4. No live prices are invented. Simulated results are labelled **SIMULATED**.
+5. Model limitations: future arrivals are assumed to stay at recent levels; transport cost is an estimate
+   from straight-line distance × a road factor; demand defaults to normal arrivals when not configured.

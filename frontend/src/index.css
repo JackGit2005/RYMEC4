@@ -133,6 +133,10 @@
 }
 
 @layer base {
+  /* Grid items may shrink below their content (wide tables scroll instead of widening the page). */
+  .grid > * {
+    min-width: 0;
+  }
   * {
     @apply border-border outline-ring/50;
   }

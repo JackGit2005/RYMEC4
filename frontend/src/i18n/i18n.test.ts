@@ -30,7 +30,7 @@ describe('translation files', () => {
   })
 
   it('Kannada values are actually Kannada (except brand / language names)', () => {
-    const allowedLatin = new Set(['app.name', 'language.en'])
+    const allowedLatin = new Set(['app.name', 'language.en', 'common.notAvailable'])
     const kannada = /[ಀ-೿]/
     for (const [k, v] of Object.entries(fkn)) {
       if (allowedLatin.has(k) || v.startsWith('array:')) continue
@@ -50,6 +50,8 @@ describe('translation files', () => {
       (k) => kn.nav.items[k as keyof typeof kn.nav.items].label,
     )
     expect(navKn).toEqual(['ಮುಖಪುಟ', 'ನನ್ನ ಬೆಳೆಗಳು', 'ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು', 'ಬೆಲೆ ಮುನ್ಸೂಚನೆ', 'ಉತ್ತಮ ಮಾರುಕಟ್ಟೆ', 'ಎಚ್ಚರಿಕೆಗಳು', 'ವರದಿಗಳು', 'ಸೆಟ್ಟಿಂಗ್‌ಗಳು'])
+    expect(Object.keys(kn.nav.items)).toHaveLength(12)
+    expect(en.app.tagline).toBe('SMART AGRICULTURE. SMARTER DECISIONS.')
   })
 })
 

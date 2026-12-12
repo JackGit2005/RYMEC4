@@ -6,22 +6,23 @@ import { Button } from '@/components/ui/button'
 import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { CROP_IDS, MARKET_IDS } from '@/config/catalog'
+import { CROP_IDS, LOCATION_IDS, SELL_DAY_OPTIONS } from '@/config/catalog'
 import { findNavItem } from '@/config/navigation'
 import { loadPreferences, saveLastSellRequest } from '@/lib/preferences'
-import { sellRequestToParams, validateSellForm, type FieldError, type SellFormErrors, type SellFormInput } from '@/lib/validation'
+import { sellRequestToParams, validateSellForm, type FieldError, type SellFormErrors, type SellFormInput, type SellRequest } from '@/lib/validation'
 
 /**
  * Home-page "Find Best Market" form. Validates in the browser (messages in the
  * active language), saves the request on this device and opens the Best Market
  * page with the request in the URL. Defaults come from the farmer's "My Crops".
  */
-export function SellForm() {
+export function SellForm({ initial, onSubmitted }: { initial?: SellRequest; onSubmitted?: (r: SellRequest) => void } = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [values, setValues] = useState<SellFormInput>(() => {
+    if (initial) return { crop: initial.crop, quantity: String(initial.quantity), market: initial.market, days: String(initial.days) }
     const prefs = loadPreferences()
-    return { crop: prefs.crops[0] ?? '', quantity: prefs.usualQuantity ? String(prefs.usualQuantity) : '', market: prefs.homeMarket ?? '' }
+    return { crop: prefs.crops[0] ?? '', quantity: prefs.usualQuantity ? String(prefs.usualQuantity) : '', market: prefs.homeMarket ?? '', days: '0' }
   })
   const [errors, setErrors] = useState<SellFormErrors>({})
   const tErr = (e?: FieldError) => (e ? t(e.key, e.params ?? {}) : undefined)
@@ -41,6 +42,7 @@ export function SellForm() {
       return
     }
     saveLastSellRequest(result.value)
+    if (onSubmitted) return onSubmitted(result.value)
     navigate(`${findNavItem('bestMarket').path}?${sellRequestToParams(result.value)}`)
   }
 
@@ -79,9 +81,20 @@ export function SellForm() {
         {(aria) => (
           <NativeSelect {...aria} value={values.market} onChange={(e) => update('market')(e.target.value)}>
             <option value="">{t('sellForm.marketPlaceholder')}</option>
-            {MARKET_IDS.map((m) => (
+            {LOCATION_IDS.map((m) => (
               <option key={m} value={m}>
-                {t(`markets.${m}`)}
+                {t(`locations.${m}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        )}
+      </FormField>
+      <FormField id="sell-days" label={t('sellForm.when')}>
+        {(aria) => (
+          <NativeSelect {...aria} value={values.days ?? '0'} onChange={(e) => update('days')(e.target.value)}>
+            {SELL_DAY_OPTIONS.map((d) => (
+              <option key={d} value={String(d)}>
+                {d === 0 ? t('sellForm.today') : t('sellForm.inDays', { count: d })}
               </option>
             ))}
           </NativeSelect>

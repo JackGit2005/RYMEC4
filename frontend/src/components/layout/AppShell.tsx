@@ -13,7 +13,7 @@ export function AppShell() {
   const { t } = useTranslation()
   return (
     <div className="relative min-h-svh">
-      <div aria-hidden className="fixed inset-0 -z-10">
+      <div aria-hidden className="fixed inset-0 -z-10 print:hidden">
         <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${ILLUSTRATIONS.landscape})` }} />
         <div className="absolute inset-0 bg-[linear-gradient(160deg,oklch(0.2_0.05_155/0.9)_0%,oklch(0.24_0.06_155/0.86)_45%,oklch(0.17_0.045_160/0.94)_100%)]" />
         <div className="absolute -top-32 right-[-10%] size-[38rem] rounded-full bg-[oklch(0.85_0.15_85/0.12)] blur-3xl" />
@@ -26,7 +26,7 @@ export function AppShell() {
         {t('app.skipToContent')}
       </a>
       <Sidebar />
-      <div className="lg:pl-68">
+      <div className="lg:pl-68 print:pl-0">
         <Topbar />
         <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:py-8">
           <Outlet />

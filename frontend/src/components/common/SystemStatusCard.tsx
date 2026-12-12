@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ErrorState, LoadingState } from '@/components/common/StateViews'
+import { useErrorText } from '@/components/common/ApiErrorView'
 import { useHealthContext } from '@/components/layout/HealthContext'
 import type { Language } from '@/i18n'
 import { formatDateTime } from '@/lib/format'
@@ -30,6 +31,7 @@ const fmtUptime = (s: number) => {
 export function SystemStatusCard() {
   const { t, i18n } = useTranslation()
   const { data, error, loading, refetch } = useHealthContext()
+  const errorText = useErrorText()
   return (
     <Card>
       <CardHeader className="flex flex-row items-start justify-between gap-2">
@@ -47,7 +49,7 @@ export function SystemStatusCard() {
         {loading && !data ? (
           <LoadingState title={t('health.contacting')} className="py-6" />
         ) : error ? (
-          <ErrorState title={t('health.unreachable')} description={t(error.key, error.params ?? {})} onRetry={refetch} className="py-6" />
+          <ErrorState title={t('health.unreachable')} description={errorText(error)} onRetry={refetch} className="py-6" />
         ) : data ? (
           <div className="flex flex-col gap-4">
             <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">

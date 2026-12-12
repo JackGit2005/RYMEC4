@@ -2,7 +2,8 @@ import { CalendarDays, Minus, TrendingDown, TrendingUp } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CropId, MarketId } from '@/config/catalog'
 import type { Language } from '@/i18n'
-import { formatCurrency, formatDate, formatPercent } from '@/lib/format'
+import { formatCurrency, formatDate, formatNumber, formatPercent } from '@/lib/format'
+import type { LatestPrice } from '@/types/analytics'
 import { computeTrend } from '@/lib/trend'
 import { cn } from '@/lib/utils'
 import { CropIcon } from './CropIcon'
@@ -17,6 +18,22 @@ export interface MarketPrice {
   previousPrice?: number | null
   observedOn: string
   isSynthetic?: boolean
+  arrivalQtl?: number | null
+  imputed?: boolean
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function toMarketPrice(p: LatestPrice, isSynthetic: boolean): MarketPrice {
+  return {
+    crop: p.commodity,
+    market: p.market,
+    price: p.modal_price,
+    previousPrice: p.previous_price,
+    observedOn: p.date,
+    isSynthetic,
+    arrivalQtl: p.arrival_qtl,
+    imputed: p.price_imputed,
+  }
 }
 
 const TREND_STYLE = {
@@ -43,11 +60,11 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
           <div className="text-lg leading-tight font-semibold">{t(`crops.${data.crop}`)}</div>
           <div className="text-muted-foreground text-sm">{t(`markets.${data.market}`)}</div>
         </div>
-        <div className="flex flex-col items-end gap-1">
-          <DataProvenanceBadge kind="observed" />
-          {data.isSynthetic && <DataProvenanceBadge kind="synthetic" />}
-        </div>
       </header>
+      <div className="flex flex-wrap gap-1">
+        {/* Synthetic records are never labelled "observed". */}
+        <DataProvenanceBadge kind={data.isSynthetic ? 'synthetic' : 'observed'} />
+      </div>
       <div>
         <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('priceCard.latestPrice')}</div>
         <div className="flex items-baseline gap-2">
@@ -56,7 +73,7 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
         </div>
       </div>
       {trend && style ? (
-        <div className={cn('inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium', style.cls)}>
+        <div className={cn('flex w-fit max-w-full flex-wrap items-center gap-x-1.5 rounded-xl px-3 py-1 text-sm font-medium', style.cls)}>
           <style.icon className="size-4" aria-hidden />
           {t(`priceCard.${trend.trend}`)}
           <span className="opacity-75">· {t('priceCard.change', { percent: formatPercent(trend.change) })}</span>
@@ -64,9 +81,15 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
       ) : (
         <div className="text-muted-foreground text-sm">{t('priceCard.noTrend')}</div>
       )}
-      <footer className="text-muted-foreground flex items-center gap-1.5 border-t pt-2 text-sm">
-        <CalendarDays className="size-4" aria-hidden />
-        {t('priceCard.observedOn', { date: formatDate(data.observedOn, lang) })}
+      <footer className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-sm">
+        <span className="inline-flex items-center gap-1.5">
+          <CalendarDays className="size-4" aria-hidden />
+          {t('priceCard.observedOn', { date: formatDate(data.observedOn, lang) })}
+        </span>
+        {data.arrivalQtl !== null && data.arrivalQtl !== undefined && (
+          <span>{t('priceCard.arrivals', { qty: formatNumber(data.arrivalQtl, 0) })}</span>
+        )}
+        {data.imputed && <span className="font-semibold text-amber-700">{t('priceCard.filled')}</span>}
       </footer>
     </article>
   )

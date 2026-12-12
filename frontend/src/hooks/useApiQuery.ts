@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type DependencyList } from 'react'
 import { describeError, type ApiErrorInfo } from '@/lib/api'
 
 export interface ApiQueryState<T> {
@@ -9,20 +9,32 @@ export interface ApiQueryState<T> {
 }
 
 /**
- * Minimal data-fetching hook with loading / error / refetch states.
- * `fetcher` should be a stable function (e.g. a method of `api`).
- * Responses from superseded requests are ignored so rapid refetches cannot race.
+ * Data-fetching hook with loading / error / refetch states.
+ * Re-runs when `deps` change. Pass `null` as the fetcher to skip (e.g. no dataset yet).
+ * Responses from superseded requests are ignored so rapid changes cannot race.
  */
-export function useApiQuery<T>(fetcher: () => Promise<T>): ApiQueryState<T> {
+export function useApiQuery<T>(fetcher: (() => Promise<T>) | null, deps: DependencyList = []): ApiQueryState<T> {
   const [data, setData] = useState<T | null>(null)
   const [error, setError] = useState<ApiErrorInfo | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(fetcher !== null)
   const [nonce, setNonce] = useState(0)
   const requestId = useRef(0)
+  const fetcherRef = useRef(fetcher)
+  // Keep the latest fetcher without re-running the request on every render.
+  useLayoutEffect(() => {
+    fetcherRef.current = fetcher
+  })
+  const enabled = fetcher !== null
 
   useEffect(() => {
     const id = ++requestId.current
-    fetcher()
+    const fn = fetcherRef.current
+    if (!fn) {
+      setLoading(false)
+      return
+    }
+    setLoading(true)
+    fn()
       .then((result) => {
         if (id !== requestId.current) return
         setData(result)
@@ -36,12 +48,9 @@ export function useApiQuery<T>(fetcher: () => Promise<T>): ApiQueryState<T> {
       .finally(() => {
         if (id === requestId.current) setLoading(false)
       })
-  }, [fetcher, nonce])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nonce, enabled, ...deps])
 
-  const refetch = useCallback(() => {
-    setLoading(true)
-    setNonce((n) => n + 1)
-  }, [])
-
+  const refetch = useCallback(() => setNonce((n) => n + 1), [])
   return { data, error, loading, refetch }
 }

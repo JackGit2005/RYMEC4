@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import i18n from 'i18next'
 import { env } from '@/config/env'
-import type { AnalyticsCropId, CropId, MarketId } from '@/config/catalog'
+import type { AnalyticsCropId, MarketId } from '@/config/catalog'
 import type { ApiErrorBody, HealthResponse } from '@/types/api'
 import type {
   AnalyticsResponse,

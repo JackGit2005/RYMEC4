@@ -67,9 +67,9 @@
 }
 
 @theme inline {
-  /* Inter for Latin text; Kannada glyphs fall through to Noto Sans Kannada (bundled),
-     then to Windows' Nirmala UI / Tunga and Android's system Kannada font. */
-  --font-sans: "Inter Variable", "Noto Sans Kannada Variable", "Noto Sans Kannada", "Nirmala UI", "Tunga",
+  /* Inter for Latin text; Indian scripts fall through to the bundled Noto Sans fonts
+     (Kannada, Devanagari for Hindi/Marathi, Telugu, Tamil, Malayalam), then system fonts. */
+  --font-sans: "Inter Variable", "Noto Sans Kannada Variable", "Noto Sans Devanagari Variable", "Noto Sans Telugu Variable", "Noto Sans Tamil Variable", "Noto Sans Malayalam Variable", "Noto Sans Kannada", "Nirmala UI", "Tunga",
     ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radius-sm: calc(var(--radius) - 6px);
   --radius-md: calc(var(--radius) - 3px);

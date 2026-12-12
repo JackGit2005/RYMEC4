@@ -1,154 +1,248 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bell, LineChart, Store, Tag } from 'lucide-react'
+import { Activity, ArrowRight, BarChart3, Bell, CalendarClock, Database, LineChart, MapPin, Siren, Store, Truck, Wheat } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { AlertCard } from '@/components/common/AlertCard'
-import { AssistantPanel, useInsights } from '@/components/common/AssistantPanel'
-import { ChangeText } from '@/components/common/Badges'
-import { CropPicker } from '@/components/common/CropPicker'
-import { DataGate } from '@/components/common/DataGate'
-import { FarmerAvatar, FarmerFigure } from '@/components/common/Illustrations'
-import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
+import { TrendChart } from '@/components/charts/Charts'
+import { FarmerAvatar } from '@/components/common/Illustrations'
 import { QueryView } from '@/components/common/QueryView'
-import { SellForm } from '@/components/common/SellForm'
 import { Section } from '@/components/common/Section'
+import { EmptyState } from '@/components/common/StateViews'
+import { CropSelect, DataKindBadge, FreshnessBadge } from '@/components/market/HubBits'
+import { SignalCard } from '@/components/market/SignalCard'
 import { Button } from '@/components/ui/button'
-import { type CropId } from '@/config/catalog'
 import { findNavItem, type NavKey } from '@/config/navigation'
+import { useMarket } from '@/context/MarketContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
-import { ILLUSTRATIONS } from '@/lib/assets'
-import { formatCurrency, formatNumber } from '@/lib/format'
-import { loadLastSellRequest, loadPreferences } from '@/lib/preferences'
-import { sellRequestToParams } from '@/lib/validation'
+import { formatCurrency, formatDate, formatNumber } from '@/lib/format'
+import type { Language } from '@/i18n'
+import type { Overview } from '@/types/market'
 
-function MoreLink({ to, children }: { to: NavKey; children: ReactNode }) {
+function MoreLink({ to, query, children }: { to: NavKey; query?: string; children: ReactNode }) {
   return (
     <Button asChild variant="outline" size="sm">
-      <Link to={findNavItem(to).path}>
+      <Link to={`${findNavItem(to).path}${query ? `?${query}` : ''}`}>
         {children} <ArrowRight />
       </Link>
     </Button>
   )
 }
 
-function Hero() {
-  const { t } = useTranslation()
+function Kpi({ icon: Icon, label, value, hint }: { icon: typeof Activity; label: string; value: ReactNode; hint?: ReactNode }) {
   return (
-    <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/15 shadow-2xl" aria-labelledby="hero-title">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-cover bg-[70%_center]" style={{ backgroundImage: `url(${ILLUSTRATIONS.landscape})` }} />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,oklch(0.2_0.06_155/0.82)_0%,oklch(0.22_0.06_155/0.65)_60%,oklch(0.2_0.06_155/0.55)_100%)] md:bg-[linear-gradient(90deg,oklch(0.18_0.06_155/0.9)_0%,oklch(0.2_0.06_155/0.72)_42%,oklch(0.2_0.06_155/0.08)_72%)]" />
-      <FarmerFigure className="absolute right-[3%] bottom-0 -z-10 hidden h-[86%] max-h-[470px] md:block" />
-      <img aria-hidden alt="" src={ILLUSTRATIONS.cropsForeground} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full select-none" />
-      <div className="grid gap-6 p-5 pb-16 sm:p-8 sm:pb-20 md:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:p-10 lg:pb-24">
-        <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-4">
-            <FarmerAvatar decorative className="size-16 md:hidden" />
-            <div>
-              <h1 id="hero-title" className="text-3xl font-extrabold tracking-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
-                {t('home.hero.greeting')}
-              </h1>
-              <p className="text-sidebar-primary mt-2 text-xl font-semibold sm:text-2xl">{t('home.hero.subtitle')}</p>
-            </div>
-          </div>
-          <p className="max-w-xl text-base text-white/85 sm:text-lg">{t('home.hero.helper')}</p>
-          <div className="max-w-xl">
-            <SellForm />
-          </div>
-        </div>
+    <div className="glass flex min-w-0 items-center gap-3 rounded-2xl p-3">
+      <span className="bg-secondary text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <div className="text-muted-foreground truncate text-xs font-medium">{label}</div>
+        <div className="text-lg font-bold tabular-nums">{value}</div>
+        {hint && <div className="text-muted-foreground truncate text-xs">{hint}</div>}
       </div>
-    </section>
+    </div>
   )
 }
 
-function Dashboard({ version, synthetic }: { version: number; synthetic: boolean }) {
+/** No market records yet: explain the three honest ways to get data in. */
+function NoDataYet() {
   const { t } = useTranslation()
-  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
-  const prices = useApiQuery(() => api.prices(crop), [crop, version])
-  const intel = useApiQuery(() => api.intelligence(), [version])
-  const compare = useApiQuery(() => api.compare(crop, 7), [crop, version])
-  const insights = useInsights(intel.data?.rows, crop)
-  const lastSearch = loadLastSellRequest()
-  const alerts = (intel.data?.alerts ?? []).filter((a) => a.commodity === crop)
+  return (
+    <EmptyState farmer title={t('dashboard.empty.title')} description={t('dashboard.empty.description')}>
+      <div className="flex flex-col gap-2 text-left text-sm">
+        <p>• {t('dashboard.empty.optionApi')}</p>
+        <p>• {t('dashboard.empty.optionCsv')}</p>
+        <p>• {t('dashboard.empty.optionDemo')}</p>
+        <Button asChild size="lg" className="mt-2 self-center">
+          <Link to={findNavItem('dataSources').path}>
+            <Database /> {t('dashboard.empty.cta')}
+          </Link>
+        </Button>
+      </div>
+    </EmptyState>
+  )
+}
+
+function ForecastSummary({ cropId, marketKey, marketName, version }: { cropId: string; marketKey: string; marketName: string; version: number }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Language
+  const q = useApiQuery(() => api.marketForecast(cropId, marketKey, 7), [cropId, marketKey, version])
+  if (q.error) return <p className="text-muted-foreground text-sm">{t('dashboard.forecast.unavailable', { market: marketName })}</p>
+  return (
+    <QueryView q={q} slow>
+      {(f) => {
+        const end = f.forecast[f.forecast.length - 1]
+        if (!end) return <p className="text-muted-foreground text-sm">{t('dashboard.forecast.unavailable', { market: marketName })}</p>
+        const change = ((end.price - f.last_price) / f.last_price) * 100
+        const direction = change > 2 ? 'up' : change < -2 ? 'down' : 'flat'
+        return (
+          <div className="flex flex-col gap-2">
+            <p className="text-base">
+              {t(`dashboard.forecast.${direction}`, {
+                market: marketName,
+                date: formatDate(end.date, lang),
+                price: formatCurrency(end.price),
+                low: formatCurrency(end.lower),
+                high: formatCurrency(end.upper),
+              })}
+            </p>
+            <p className="text-muted-foreground text-xs">
+              {t('dashboard.forecast.basis', { last: formatCurrency(f.last_price), date: formatDate(f.last_observed_date, lang), days: f.data_quality.days_used })}
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <DataKindBadge kinds={f.data_kinds} />
+            </div>
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">{t('common.forecastDisclaimer')}</p>
+          </div>
+        )
+      }}
+    </QueryView>
+  )
+}
+
+function Dashboard({ o, cropId, setCrop }: { o: Overview; cropId: string | null; setCrop: (c: string | null) => void }) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Language
+  const { cropName, location, dataVersion } = useMarket()
+  const crop = cropId ?? o.crop_id ?? null
+  const area = { state_code: location.state_code, district: location.district }
+  const signals = useApiQuery(crop ? () => api.marketSignals({ crop_id: crop, ...area }) : null, [crop, area.state_code, area.district, dataVersion])
+  const best = o.best_prices ?? []
+  const focus = location.market_key && best.every((b) => b.market_key !== location.market_key) ? null : best[0]
+  const forecastKey = location.market_key ?? focus?.market_key ?? null
+  const forecastName = location.market_name ?? focus?.market ?? ''
+  const topStates = (o.regional_activity ?? []).slice(0, 8)
+  const maxRecords = Math.max(1, ...topStates.map((s) => s.records))
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="glass rounded-2xl p-1">
-          <CropPicker value={crop} onChange={setCrop} />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi icon={CalendarClock} label={t('dashboard.kpi.latest')} value={o.latest_date ? formatDate(o.latest_date, lang) : '—'} hint={<FreshnessBadge f={o.freshness} />} />
+        <Kpi icon={Store} label={t('dashboard.kpi.markets')} value={formatNumber(o.markets_reporting ?? 0)} hint={t('dashboard.kpi.onLatest')} />
+        <Kpi icon={Wheat} label={t('dashboard.kpi.commodities')} value={formatNumber(o.commodities_reporting ?? 0)} hint={t('dashboard.kpi.onLatest')} />
+        <Kpi icon={MapPin} label={t('dashboard.kpi.states')} value={`${o.states_reporting ?? 0} / ${o.states_total ?? 36}`} hint={t('dashboard.kpi.statesHint')} />
+      </div>
+
+      <div className="glass flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-end">
+        <div className="flex-1">
+          <label htmlFor="dash-crop" className="mb-1 block text-sm font-semibold">
+            {t('dashboard.crop')}
+          </label>
+          <CropSelect id="dash-crop" value={crop} onChange={setCrop} onlyWithRecords />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <DataKindBadge kinds={o.data_kinds} />
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Section className="lg:col-span-2" icon={<Tag className="size-5" />} title={t('home.prices.title')} subtitle={t('home.prices.subtitle')} actions={<MoreLink to="marketPrices">{t('home.prices.viewAll')}</MoreLink>}>
-          <QueryView q={prices}>
-            {(d) => (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {d.prices.map((p) => (
-                  <MarketPriceCard key={`${p.commodity}-${p.market}`} data={toMarketPrice(p, synthetic)} />
-                ))}
-              </div>
-            )}
-          </QueryView>
-        </Section>
-        <AssistantPanel insights={insights} loading={intel.loading} />
-      </div>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <Section icon={<Store className="size-5" />} title={t('home.best.title')} subtitle={t('home.best.subtitle')}>
-          {lastSearch ? (
-            <div className="flex flex-col gap-3">
-              <div className="text-muted-foreground text-sm font-medium">{t('home.best.lastSearch')}</div>
-              <p className="text-base font-semibold">
-                {t('bestMarket.requestSummary', {
-                  quantity: formatNumber(lastSearch.quantity),
-                  crop: t(`crops.${lastSearch.crop}`),
-                  market: t(`locations.${lastSearch.market}`),
-                })}
-              </p>
-              <Button asChild variant="outline" size="lg" className="self-start">
-                <Link to={`${findNavItem('bestMarket').path}?${sellRequestToParams(lastSearch)}`}>
-                  {t('home.best.view')} <ArrowRight />
-                </Link>
-              </Button>
-            </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section
+          icon={<LineChart className="size-5" />}
+          title={t('dashboard.priceTrend.title', { crop: cropName(crop) })}
+          subtitle={t('dashboard.priceTrend.subtitle')}
+          actions={crop ? <MoreLink to="mandiPrices" query={`crop=${crop}`}>{t('common.viewAll')}</MoreLink> : null}
+        >
+          {o.price_trend?.length ? (
+            <TrendChart kind="line" data={o.price_trend.map((p) => ({ date: p.date, value: p.median_price }))} name={t('dashboard.priceTrend.series')} label={t('dashboard.priceTrend.title', { crop: cropName(crop) })} />
           ) : (
-            <p className="text-muted-foreground text-base">{t('home.best.empty')}</p>
+            <p className="text-muted-foreground text-sm">{t('dashboard.noTrend')}</p>
           )}
         </Section>
-        <Section icon={<LineChart className="size-5" />} title={t('home.trend.title')} subtitle={t('home.trend.subtitle')} actions={<MoreLink to="pricePrediction">{t('home.trend.viewAll')}</MoreLink>}>
-          <QueryView q={compare} slow>
-            {(d) => (
-              <ul className="flex flex-col gap-2">
-                {d.markets.map((m) => (
-                  <li key={m.market} className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2">
-                    <span className="font-medium">{t(`markets.${m.market}`)}</span>
-                    {m.available && m.end ? (
-                      <span className="flex items-center gap-2">
-                        <span className="tabular-nums">{formatCurrency(m.end.price)}</span>
-                        <ChangeText pct={m.change_pct} className="text-sm" />
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground text-sm">{t('prediction.compare.unavailable')}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </QueryView>
+        <Section icon={<Truck className="size-5" />} title={t('dashboard.arrivalTrend.title', { crop: cropName(crop) })} subtitle={t('dashboard.arrivalTrend.subtitle')}>
+          {o.arrival_trend?.length ? (
+            <TrendChart kind="bar" format="qtl" data={o.arrival_trend.map((p) => ({ date: p.date, value: p.arrival_qtl }))} name={t('dashboard.arrivalTrend.series')} label={t('dashboard.arrivalTrend.title', { crop: cropName(crop) })} />
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('dashboard.noArrivals')}</p>
+          )}
         </Section>
-        <Section className="md:col-span-2 xl:col-span-1" icon={<Bell className="size-5" />} title={t('home.alerts.title')} subtitle={t('home.alerts.subtitle')} actions={<MoreLink to="alerts">{t('home.alerts.viewAll')}</MoreLink>}>
-          <QueryView q={intel} slow>
-            {() =>
-              alerts.length ? (
-                <div className="flex flex-col gap-2">
-                  {alerts.slice(0, 3).map((a) => (
-                    <AlertCard key={a.id} alert={a} compact />
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-base">{t('home.alerts.none')}</p>
-              )
-            }
-          </QueryView>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Section
+          className="lg:col-span-2"
+          icon={<Siren className="size-5" />}
+          title={t('dashboard.alerts.title')}
+          subtitle={t('dashboard.alerts.subtitle')}
+          actions={<MoreLink to="marketSignals" query={crop ? `crop=${crop}` : undefined}>{t('common.viewAll')}</MoreLink>}
+        >
+          {crop ? (
+            <QueryView q={signals} slow>
+              {(s) =>
+                s.alerts.length ? (
+                  <div className="flex flex-col gap-2">
+                    {s.alerts.slice(0, 4).map((a) => (
+                      <SignalCard key={a.id} alert={a} compact />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">{t('dashboard.alerts.none')}</p>
+                )
+              }
+            </QueryView>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('dashboard.chooseCrop')}</p>
+          )}
+        </Section>
+        <Section icon={<Bell className="size-5" />} title={t('dashboard.forecast.title')} subtitle={t('dashboard.forecast.subtitle')}>
+          {crop && forecastKey ? (
+            <ForecastSummary cropId={crop} marketKey={forecastKey} marketName={forecastName} version={dataVersion} />
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('dashboard.forecast.needMarket')}</p>
+          )}
+        </Section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Section
+          icon={<Store className="size-5" />}
+          title={t('dashboard.best.title')}
+          subtitle={t('dashboard.best.subtitle')}
+          actions={crop ? <MoreLink to="mandiPrices" query={`crop=${crop}&compare=1`}>{t('dashboard.best.compare')}</MoreLink> : null}
+        >
+          {best.length ? (
+            <ul className="flex flex-col gap-2">
+              {best.map((p) => (
+                <li key={`${p.market_key}-${p.variety}`} className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2">
+                  <div className="min-w-0">
+                    <div className="truncate font-semibold">{p.market}</div>
+                    <div className="text-muted-foreground truncate text-xs">
+                      {p.district}, {p.state} · {p.variety} · {formatDate(p.date, lang)}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold tabular-nums">{formatCurrency(p.modal_price)}</div>
+                    <div className="text-muted-foreground text-xs">{t('units.perQuintal')}</div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('dashboard.best.none')}</p>
+          )}
+          <p className="text-muted-foreground mt-3 text-xs">{t('dashboard.best.note')}</p>
+        </Section>
+        <Section
+          icon={<BarChart3 className="size-5" />}
+          title={t('dashboard.regional.title')}
+          subtitle={t('dashboard.regional.subtitle')}
+          actions={<MoreLink to="marketMap">{t('dashboard.regional.map')}</MoreLink>}
+        >
+          {topStates.length ? (
+            <ul className="flex flex-col gap-2">
+              {topStates.map((s) => (
+                <li key={s.state_code ?? s.state} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-sm">
+                  <span className="truncate font-medium">{s.state}</span>
+                  <span className="h-2.5 rounded-full bg-slate-100">
+                    <span className="block h-full rounded-full bg-[#0f9d6b]" style={{ width: `${(s.records / maxRecords) * 100}%` }} />
+                  </span>
+                  <span className="text-muted-foreground text-xs tabular-nums">
+                    {t('dashboard.regional.row', { markets: formatNumber(s.markets), crops: formatNumber(s.commodities) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground text-sm">{t('dashboard.regional.none')}</p>
+          )}
         </Section>
       </div>
     </>
@@ -156,10 +250,35 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
 }
 
 export function HomePage() {
+  const { t } = useTranslation()
+  const { location, regionName, dataVersion } = useMarket()
+  const [crop, setCrop] = useState<string | null>(null)
+  const overview = useApiQuery(
+    () => api.overview({ crop_id: crop, state_code: location.state_code, district: location.district }),
+    [crop, location.state_code, location.district, dataVersion],
+  )
+  const place = location.market_name ?? location.district ?? (location.state_code ? regionName(location.state_code) : t('location.allIndia'))
+
   return (
     <div className="flex flex-col gap-6">
-      <Hero />
-      <DataGate>{(active, version) => <Dashboard version={version} synthetic={active.source_type === 'synthetic'} />}</DataGate>
+      <section className="glass-dark flex items-center gap-4 rounded-3xl border p-4 text-white sm:p-5">
+        <FarmerAvatar decorative className="size-14 shrink-0 sm:size-16" />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t('dashboard.title')}</h1>
+          <p className="text-white/80">{t('dashboard.subtitle', { place })}</p>
+        </div>
+      </section>
+      <QueryView q={overview}>
+        {(o) =>
+          !o.has_data ? (
+            <NoDataYet />
+          ) : !o.area_has_data ? (
+            <EmptyState title={t('dashboard.areaEmpty.title', { place })} description={t('dashboard.areaEmpty.description')} />
+          ) : (
+            <Dashboard o={o} cropId={crop} setCrop={setCrop} />
+          )
+        }
+      </QueryView>
     </div>
   )
 }

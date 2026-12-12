@@ -1,5 +1,7 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { LoadingState } from '@/components/common/StateViews'
 import { ILLUSTRATIONS } from '@/lib/assets'
 import { MobileBottomNav } from './MobileBottomNav'
 import { Sidebar } from './Sidebar'
@@ -29,7 +31,9 @@ export function AppShell() {
       <div className="lg:pl-68 print:pl-0">
         <Topbar />
         <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:py-8">
-          <Outlet />
+          <Suspense fallback={<LoadingState />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <MobileBottomNav />

@@ -17,7 +17,8 @@ import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Table, Td, Th, num } from '@/components/ui/table'
 import { LOCATION_IDS, MARKET_IDS, SELL_DAY_OPTIONS, type CropId, type LocationId, type MarketId } from '@/config/catalog'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { api, describeError, type ApiErrorInfo } from '@/lib/api'
 import { formatCurrency, formatNumber } from '@/lib/format'
 import { loadPreferences } from '@/lib/preferences'
@@ -53,7 +54,7 @@ const ZERO: Scenario = { arrival: 0, demand: 0, storage: 0, transport: 0, applyT
 
 function Results({ r }: { r: SimulationResponse }) {
   const { t } = useTranslation()
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const orig = r.recommendation.original
   const sim = r.recommendation.simulated
   const netOf = (rec: typeof orig, m: MarketId) => rec.markets.find((x) => x.market === m)?.net_revenue ?? 0
@@ -285,7 +286,7 @@ function Content() {
 export function SimulationPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="simulation" />
+      <PageHeader navKey="simulation" actions={<DetailsToggle />} />
       <DataGate>{() => <Content />}</DataGate>
     </div>
   )

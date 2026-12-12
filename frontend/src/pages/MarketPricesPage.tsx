@@ -13,7 +13,8 @@ import { Section } from '@/components/common/Section'
 import { Segmented } from '@/components/ui/segmented'
 import { Table, Td, Th, num } from '@/components/ui/table'
 import type { CropId } from '@/config/catalog'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import type { Language } from '@/i18n'
 import { api } from '@/lib/api'
@@ -25,7 +26,7 @@ const PERIODS = [30, 90, 180, 365] as const
 function Content({ version, synthetic }: { version: number; synthetic: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
   const [days, setDays] = useState<number>(90)
   const prices = useApiQuery(() => api.prices(crop), [crop, version])
@@ -110,7 +111,7 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
 export function MarketPricesPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="marketPrices" />
+      <PageHeader navKey="marketPrices" actions={<DetailsToggle />} />
       <DataGate>{(a, v) => <Content version={v} synthetic={a.source_type === 'synthetic'} />}</DataGate>
     </div>
   )

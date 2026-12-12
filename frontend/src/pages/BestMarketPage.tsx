@@ -11,7 +11,8 @@ import { SellForm } from '@/components/common/SellForm'
 import { StatusBadge } from '@/components/common/Badges'
 import { EmptyState } from '@/components/common/StateViews'
 import { Table, Td, Th, num } from '@/components/ui/table'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
 import { formatCurrency, formatNumber } from '@/lib/format'
@@ -22,7 +23,7 @@ import type { RecommendationResponse } from '@/types/analytics'
 /** Comparison table + explanation for a ranked recommendation (also used by Reports/What-if). */
 export function RecommendationView({ r, simulated }: { r: RecommendationResponse; simulated?: boolean }) {
   const { t } = useTranslation()
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const best = r.markets[0]
   const ex = r.explanation
   const highest = r.markets.find((m) => m.market === ex.highest_price_market)!
@@ -169,7 +170,7 @@ export function BestMarketPage() {
   const req = sellRequestFromParams(params)
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="bestMarket" />
+      <PageHeader navKey="bestMarket" actions={<DetailsToggle />} />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <div>
           <SellForm key={req ? sellRequestToParams(req) : 'empty'} initial={req} onSubmitted={(r) => setParams(sellRequestToParams(r))} />

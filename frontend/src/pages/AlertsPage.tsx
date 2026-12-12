@@ -9,14 +9,15 @@ import { RulesList } from '@/components/common/RulesList'
 import { Section } from '@/components/common/Section'
 import { Segmented } from '@/components/ui/segmented'
 import { CROP_IDS, type CropId } from '@/config/catalog'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
 import type { Severity } from '@/types/analytics'
 
 function Content({ version }: { version: number }) {
   const { t } = useTranslation()
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const [crop, setCrop] = useState<CropId | 'all'>('all')
   const [severity, setSeverity] = useState<Severity | 'all'>('all')
   const q = useApiQuery(() => api.intelligence(), [version])
@@ -72,7 +73,7 @@ function Content({ version }: { version: number }) {
 export function AlertsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="alerts" />
+      <PageHeader navKey="alerts" actions={<DetailsToggle />} />
       <DataGate>{(_, v) => <Content version={v} />}</DataGate>
     </div>
   )

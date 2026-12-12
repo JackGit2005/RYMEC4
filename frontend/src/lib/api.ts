@@ -22,6 +22,38 @@ import type {
   SimulationRequest,
   SimulationResponse,
 } from '@/types/analytics'
+import type {
+  ChatContext,
+  ChatResponse,
+  ChatTurn,
+  CompareRequest,
+  CompareResult,
+  CropDetail,
+  CropList,
+  HistorySeries,
+  ImportResult,
+  Mandi,
+  MarketForecast,
+  Overview,
+  PricesResult,
+  Region,
+  SearchResult,
+  SignalRules,
+  SignalsResult,
+  SourcesResult,
+  SyncRun,
+} from '@/types/market'
+
+/** Area filter shared by the market-hub endpoints (null/undefined values are dropped). */
+export interface AreaFilter {
+  crop_id?: string | null
+  state_code?: string | null
+  district?: string | null
+  market_key?: string | null
+}
+
+const clean = (o: Record<string, unknown>) =>
+  Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && v !== ''))
 
 /** Shared Axios instance — every backend call goes through here. */
 export const apiClient = axios.create({
@@ -64,7 +96,8 @@ export function describeError(err: unknown): ApiErrorInfo {
   return { key: 'errors.unknown', serverMessage: err instanceof Error ? err.message : undefined }
 }
 
-const get = async <T,>(url: string, params?: Record<string, unknown>) => (await apiClient.get<T>(url, { params })).data
+const get = async <T,>(url: string, params?: object) =>
+  (await apiClient.get<T>(url, { params: params ? clean(params as Record<string, unknown>) : undefined, paramsSerializer: { indexes: null } })).data
 
 function uploadForm(file: File, options: ImportOptions, extra: Record<string, string> = {}) {
   const fd = new FormData()
@@ -103,6 +136,50 @@ export const api = {
   analytics: (commodity: CropId) => get<AnalyticsResponse>('/analytics', { commodity }),
   report: (commodity: CropId) => get<ReportSummary>('/reports/summary', { commodity }),
   reportCsvUrl: (commodity: CropId) => `${env.apiBaseUrl}/reports/summary.csv?commodity=${commodity}`,
+
+  // ---- Pan-India market hub ----
+  crops: () => get<CropList>('/crops'),
+  crop: (id: string) => get<CropDetail>(`/crops/${encodeURIComponent(id)}`),
+  regions: () => get<{ regions: Region[] }>('/regions'),
+  districts: (stateCode: string) =>
+    get<{ state_code: string; districts: { name: string; markets: number }[] }>(`/regions/${stateCode}/districts`),
+  pincode: (pin: string) =>
+    get<{ pincode: string; district: string; state: string; state_code: string | null; offices: string[] }>(`/regions/pincode/${pin}`),
+  mandis: (f: { state_code?: string | null; district?: string | null; q?: string; limit?: number } = {}) =>
+    get<{ mandis: Mandi[]; count: number }>('/mandis', f),
+  marketPrices: (f: AreaFilter & { variety?: string | null; on?: string | null; limit?: number }) =>
+    get<PricesResult>('/market-data/prices', f),
+  marketHistory: (crop_id: string, market_keys: string[], days = 180, variety?: string | null) =>
+    get<{ crop_id: string; series: HistorySeries[] }>('/market-data/history', { crop_id, market_keys, days, variety }),
+  marketSignals: (f: AreaFilter) => get<SignalsResult>('/market-data/signals', f),
+  marketForecast: (crop_id: string, market_key: string, horizon = 7) =>
+    get<MarketForecast>('/market-data/forecast', { crop_id, market_key, horizon }),
+  marketCompare: async (body: CompareRequest) => (await apiClient.post<CompareResult>('/market-data/compare', body)).data,
+  overview: (f: AreaFilter) => get<Overview>('/market-data/overview', f),
+  signalRules: () => get<SignalRules>('/market-data/rules'),
+  saveSignalRules: async (r: SignalRules) => (await apiClient.put<SignalRules>('/market-data/rules', r)).data,
+  search: (q: string) => get<SearchResult>('/search', { q, limit: 6 }),
+
+  // ---- Data sources ----
+  sources: () => get<SourcesResult>('/sources'),
+  syncRuns: () => get<{ runs: SyncRun[] }>('/sources/runs'),
+  syncNow: async (body: { source?: string; state?: string; commodity?: string; force?: boolean }) =>
+    (await apiClient.post<SyncRun>('/sources/sync', clean(body))).data,
+  importRecords: async (file: File, meta: { data_kind: 'observed' | 'synthetic'; source_note: string; price_unit: 'quintal' | 'kg' }) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    for (const [k, v] of Object.entries(meta)) fd.append(k, v)
+    return (await apiClient.post<ImportResult>('/sources/import', fd)).data
+  },
+  loadSyntheticRecords: async (days = 240) =>
+    (await apiClient.post<{ inserted: number }>('/sources/synthetic', { days })).data,
+  deleteRecords: async (kind: 'observed' | 'synthetic') =>
+    (await apiClient.delete<{ deleted: number }>(`/sources/records/${kind}`)).data,
+
+  // ---- Assistant ----
+  assistantStatus: () => get<{ ai_configured: boolean; provider: string; model: string | null }>('/assistant/status'),
+  chat: async (body: { message: string; language: string; history: ChatTurn[]; context: ChatContext }) =>
+    (await apiClient.post<ChatResponse>('/assistant/chat', body)).data,
 
   settings: () => get<Assumptions>('/settings'),
   saveSettings: async (a: Assumptions) => (await apiClient.put<Assumptions>('/settings', a)).data,

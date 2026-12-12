@@ -3,7 +3,7 @@ import { CheckCircle2, Globe, RotateCcw, Save, SlidersHorizontal } from 'lucide-
 import { useTranslation } from 'react-i18next'
 import { ApiErrorView } from '@/components/common/ApiErrorView'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
-import { ModeSwitcher } from '@/components/common/ModeSwitcher'
+import { SignalRulesForm } from '@/components/market/SignalRulesForm'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
@@ -160,17 +160,13 @@ export function SettingsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader navKey="settings" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Section icon={<Globe className="size-5" />} title={t('settings.languageTitle')} subtitle={t('settings.languageDescription')}>
-          <LanguageSwitcher tone="light" size="lg" />
-        </Section>
-        <Section title={t('settings.modeTitle')} subtitle={t('settings.modeDescription')}>
-          <ModeSwitcher tone="light" size="lg" />
-        </Section>
-      </div>
+      <Section icon={<Globe className="size-5" />} title={t('settings.languageTitle')} subtitle={t('settings.languageDescription')}>
+        <LanguageSwitcher tone="light" size="lg" />
+      </Section>
       <Section icon={<SlidersHorizontal className="size-5" />} title={t('settings.assumptionsTitle')} subtitle={t('settings.assumptionsDescription')}>
         <QueryView q={q}>{(a) => <AssumptionsForm initial={a} />}</QueryView>
       </Section>
+      <SignalRulesForm />
       <div className="grid gap-6 lg:grid-cols-2">
         <SystemStatusCard />
         <Section title={t('settings.configTitle')} subtitle={t('settings.configDescription')}>

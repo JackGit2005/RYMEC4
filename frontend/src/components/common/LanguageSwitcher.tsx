@@ -1,6 +1,6 @@
 import { Languages } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { SUPPORTED_LANGUAGES, setLanguage, type Language } from '@/i18n'
+import { LANGUAGE_NATIVE_NAMES, SUPPORTED_LANGUAGES, isLanguage, setLanguage, type Language } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 interface LanguageSwitcherProps {
@@ -10,47 +10,35 @@ interface LanguageSwitcherProps {
 }
 
 /**
- * English ⇄ ಕನ್ನಡ segmented switch. Each language name is always written in its own
- * script so a farmer can find their language whatever language is active.
+ * Language menu for all seven languages. Each option is written in its own script so a
+ * farmer can find their language whatever language is active. A native <select> opens
+ * the phone's own picker and is fully keyboard / screen-reader accessible.
  */
 export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: LanguageSwitcherProps) {
   const { t, i18n } = useTranslation()
-  const current = i18n.language as Language
-
+  const current = (isLanguage(i18n.language) ? i18n.language : 'en') as Language
   return (
-    <div
-      role="group"
-      aria-label={t('language.switcherLabel')}
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full p-1',
-        tone === 'dark' ? 'glass-dark border' : 'bg-muted border',
-        className,
-      )}
-    >
-      {size === 'lg' && <Languages className="text-muted-foreground mx-2 size-5" aria-hidden />}
-      {SUPPORTED_LANGUAGES.map((lng) => {
-        const active = current === lng
-        return (
-          <button
-            key={lng}
-            type="button"
-            lang={lng}
-            aria-pressed={active}
-            onClick={() => void setLanguage(lng)}
-            className={cn(
-              'rounded-full font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60',
-              size === 'lg' ? 'min-h-11 px-5 text-base' : 'min-h-9 px-3.5 text-sm',
-              active
-                ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
-                : tone === 'dark'
-                  ? 'text-white/85 hover:bg-white/10 hover:text-white'
-                  : 'text-card-foreground hover:bg-white',
-            )}
-          >
-            {t(`language.${lng}`)}
-          </button>
-        )
-      })}
-    </div>
+    <label className={cn('relative inline-flex items-center', className)}>
+      <span className="sr-only">{t('language.switcherLabel')}</span>
+      <Languages
+        className={cn('pointer-events-none absolute left-2.5 size-4', tone === 'dark' ? 'text-white/80' : 'text-muted-foreground')}
+        aria-hidden
+      />
+      <select
+        value={current}
+        onChange={(e) => isLanguage(e.target.value) && void setLanguage(e.target.value)}
+        className={cn(
+          'appearance-none rounded-xl border pr-3 pl-8 font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50',
+          size === 'lg' ? 'min-h-12 text-base' : 'min-h-10 text-sm',
+          tone === 'dark' ? 'border-white/15 bg-white/10 text-white [&>option]:text-slate-900' : 'bg-white/90 text-card-foreground',
+        )}
+      >
+        {SUPPORTED_LANGUAGES.map((lng) => (
+          <option key={lng} value={lng} lang={lng}>
+            {LANGUAGE_NATIVE_NAMES[lng]}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }

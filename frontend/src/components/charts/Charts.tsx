@@ -19,7 +19,7 @@ import {
 } from 'recharts'
 import { MARKET_COLORS, type MarketId } from '@/config/catalog'
 import type { Language } from '@/i18n'
-import { formatCurrency, formatNumber } from '@/lib/format'
+import { dateLocale, formatCurrency, formatNumber } from '@/lib/format'
 import type { ForecastPoint } from '@/types/analytics'
 
 /** Shared, recessive chart styling. */
@@ -31,7 +31,7 @@ const TOOLTIP_STYLE = {
 } as const
 
 const shortDate = (iso: string, lang: Language) =>
-  new Intl.DateTimeFormat(lang === 'kn' ? 'kn-IN' : 'en-IN', { day: 'numeric', month: 'short' }).format(new Date(iso))
+  new Intl.DateTimeFormat(dateLocale(lang), { day: 'numeric', month: 'short' }).format(new Date(iso))
 const rupees = (v: number) => `₹${formatNumber(v, 0)}`
 
 /** Recorded history (solid), prediction (dashed) and its likely range (band). Same price axis. */
@@ -195,6 +195,102 @@ export function PriceArrivalScatter({
             <Scatter key={s.market} name={t(`markets.${s.market}`)} data={s.points} fill={MARKET_COLORS[s.market]} fillOpacity={0.55} isAnimationActive={false} />
           ))}
         </ScatterChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** Fixed-order categorical palette for up to 6 markets (validated for colour-blind separation). Colour follows the market, not its rank. */
+export const SERIES_COLORS = ['#0f9d6b', '#2563eb', '#d97706', '#9333ea', '#db2777', '#0891b2'] as const
+
+/** One measure over time: a line for prices, bars for quantities. */
+export function TrendChart({
+  data,
+  kind,
+  label,
+  name,
+  format = 'rupees',
+  height = 220,
+}: {
+  data: { date: string; value: number | null }[]
+  kind: 'line' | 'bar'
+  label: string
+  name: string
+  format?: 'rupees' | 'qtl'
+  height?: number
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Language
+  const fmt = format === 'rupees' ? rupees : (v: number) => formatNumber(v, 0)
+  const tip = (v: unknown) => (format === 'rupees' ? formatCurrency(Number(v)) : `${formatNumber(Number(v), 0)} ${t('units.qtl')}`)
+  return (
+    <div role="img" aria-label={label} style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        {kind === 'line' ? (
+          <LineChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
+            <CartesianGrid {...GRID} />
+            <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
+            <YAxis {...AXIS} width={64} tickFormatter={fmt} domain={['auto', 'auto']} />
+            <Tooltip {...TOOLTIP_STYLE} labelFormatter={(d) => shortDate(String(d), lang)} formatter={(v) => [tip(v), name]} />
+            <Line dataKey="value" name={name} stroke={SERIES_COLORS[0]} strokeWidth={2} dot={false} connectNulls isAnimationActive={false} />
+          </LineChart>
+        ) : (
+          <BarChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
+            <CartesianGrid {...GRID} />
+            <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
+            <YAxis {...AXIS} width={64} tickFormatter={fmt} />
+            <Tooltip {...TOOLTIP_STYLE} cursor={{ fill: 'rgb(15 23 42 / 0.05)' }} labelFormatter={(d) => shortDate(String(d), lang)} formatter={(v) => [tip(v), name]} />
+            <Bar dataKey="value" name={name} fill={SERIES_COLORS[1]} radius={[4, 4, 0, 0]} maxBarSize={18} isAnimationActive={false} />
+          </BarChart>
+        )}
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** Several markets over time (price or arrivals), one line per market, colours in fixed order. */
+export function MultiSeriesChart({
+  points,
+  series,
+  format = 'rupees',
+  label,
+  height = 300,
+}: {
+  points: Record<string, number | string | null>[]
+  series: { key: string; name: string }[]
+  format?: 'rupees' | 'qtl'
+  label: string
+  height?: number
+}) {
+  const { t, i18n } = useTranslation()
+  const lang = i18n.language as Language
+  const fmt = format === 'rupees' ? rupees : (v: number) => formatNumber(v, 0)
+  return (
+    <div role="img" aria-label={label} style={{ height }}>
+      <ResponsiveContainer width="100%" height="100%">
+        <LineChart data={points} margin={{ top: 10, right: 12, bottom: 0, left: 4 }}>
+          <CartesianGrid {...GRID} />
+          <XAxis dataKey="date" {...AXIS} tickFormatter={(d) => shortDate(String(d), lang)} minTickGap={28} />
+          <YAxis {...AXIS} width={64} tickFormatter={fmt} domain={['auto', 'auto']} />
+          <Tooltip
+            {...TOOLTIP_STYLE}
+            labelFormatter={(d) => shortDate(String(d), lang)}
+            formatter={(v, name) => [format === 'rupees' ? formatCurrency(Number(v)) : `${formatNumber(Number(v), 0)} ${t('units.qtl')}`, name]}
+          />
+          {series.length > 1 && <Legend wrapperStyle={{ fontSize: 13 }} />}
+          {series.map((s, i) => (
+            <Line
+              key={s.key}
+              dataKey={s.key}
+              name={s.name}
+              stroke={SERIES_COLORS[i % SERIES_COLORS.length]}
+              strokeWidth={2}
+              dot={false}
+              connectNulls
+              isAnimationActive={false}
+            />
+          ))}
+        </LineChart>
       </ResponsiveContainer>
     </div>
   )

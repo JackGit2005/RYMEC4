@@ -12,7 +12,8 @@ import { Section } from '@/components/common/Section'
 import { Segmented } from '@/components/ui/segmented'
 import { Table, Td, Th, num } from '@/components/ui/table'
 import { MARKET_COLORS, type CropId, type MarketId } from '@/config/catalog'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import type { Language } from '@/i18n'
 import { api } from '@/lib/api'
@@ -113,7 +114,7 @@ function Accuracy({ f }: { f: ForecastResponse }) {
 function Content({ version }: { version: number }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const prefs = loadPreferences()
   const [crop, setCrop] = useState<CropId>(prefs.crops[0] ?? 'tomato')
   const [market, setMarket] = useState<MarketId>('hubballi')
@@ -240,7 +241,7 @@ function Content({ version }: { version: number }) {
 export function PricePredictionPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="pricePrediction" />
+      <PageHeader navKey="pricePrediction" actions={<DetailsToggle />} />
       <DataGate>{(_, v) => <Content version={v} />}</DataGate>
     </div>
   )

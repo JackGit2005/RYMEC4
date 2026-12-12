@@ -1,12 +1,22 @@
 import type { Language } from '@/i18n'
 
 /**
- * Numbers always use Indian digit grouping (₹2,45,000) and Latin digits in BOTH
+ * Numbers always use Indian digit grouping (₹2,45,000) and Latin digits in ALL
  * languages, so figures read identically whichever language is selected.
  * Only words and dates are localised.
  */
 const NUMBER_LOCALE = 'en-IN'
-const DATE_LOCALE: Record<Language, string> = { en: 'en-IN', kn: 'kn-IN' }
+const DATE_LOCALE: Record<Language, string> = {
+  en: 'en-IN',
+  kn: 'kn-IN',
+  hi: 'hi-IN',
+  mr: 'mr-IN',
+  te: 'te-IN',
+  ta: 'ta-IN',
+  ml: 'ml-IN',
+}
+
+export const dateLocale = (lang: string) => DATE_LOCALE[lang as Language] ?? 'en-IN'
 
 export function formatCurrency(value: number): string {
   return new Intl.NumberFormat(NUMBER_LOCALE, { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(value)

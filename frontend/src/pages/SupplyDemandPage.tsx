@@ -13,7 +13,8 @@ import { RulesList } from '@/components/common/RulesList'
 import { Section } from '@/components/common/Section'
 import { Table, Td, Th, num } from '@/components/ui/table'
 import type { CropId } from '@/config/catalog'
-import { useMode } from '@/context/ModeContext'
+import { useDetails } from '@/context/DetailsContext'
+import { DetailsToggle } from '@/components/common/DetailsToggle'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
@@ -21,7 +22,7 @@ import { loadPreferences } from '@/lib/preferences'
 
 function Content({ version }: { version: number }) {
   const { t } = useTranslation()
-  const { isAdvanced } = useMode()
+  const { showDetails: isAdvanced } = useDetails()
   const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
   const q = useApiQuery(() => api.intelligence(crop), [crop, version])
   return (
@@ -102,7 +103,7 @@ function Content({ version }: { version: number }) {
 export function SupplyDemandPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader navKey="supplyDemand" />
+      <PageHeader navKey="supplyDemand" actions={<DetailsToggle />} />
       <DataGate>{(_, v) => <Content version={v} />}</DataGate>
     </div>
   )

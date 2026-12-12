@@ -1,32 +1,40 @@
-import { useLocation } from 'react-router-dom'
+import { Settings } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
-import { ModeSwitcher } from '@/components/common/ModeSwitcher'
-import { matchNavItem } from '@/config/navigation'
+import { GlobalSearch } from '@/components/header/GlobalSearch'
+import { LocationSelector } from '@/components/header/LocationSelector'
+import { NotificationBell } from '@/components/header/NotificationBell'
 import { BrandMark } from './BrandMark'
 
+/** Logo (small screens), search, location, language, notifications, settings. One interface for everyone. */
 export function Topbar() {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
-  const current = matchNavItem(pathname)
-
   return (
-    <header className="glass-dark sticky top-0 z-20 print:hidden flex h-16 items-center gap-3 border-b px-4 sm:px-6 lg:h-20">
-      <div className="lg:hidden">
-        <BrandMark showTagline={false} />
-      </div>
-      <div className="hidden min-w-0 flex-1 lg:block">
-        <div className="text-sidebar-muted text-xs">{t('app.name')}</div>
-        <div className="truncate text-base font-semibold text-white">
-          {current ? t(`nav.items.${current.key}.label`) : t('notFound.title')}
+    <header className="glass-dark sticky top-0 z-20 border-b print:hidden">
+      <div className="flex h-14 items-center gap-1.5 px-3 sm:gap-2 sm:px-5 lg:h-16">
+        <div className="shrink-0 lg:hidden">
+          <BrandMark showTagline={false} compact />
         </div>
+        <GlobalSearch className="hidden max-w-md flex-1 md:block" />
+        <div className="flex-1 md:hidden" />
+        <LocationSelector />
+        <LanguageSwitcher className="hidden sm:inline-flex" />
+        <NotificationBell />
+        <Link
+          to="/settings"
+          aria-label={t('nav.items.settings.label')}
+          className="flex min-h-10 items-center rounded-xl px-2.5 text-white/90 outline-none hover:bg-white/10 focus-visible:ring-[3px] focus-visible:ring-sidebar-primary/50"
+        >
+          <Settings className="size-5" aria-hidden />
+        </Link>
+        <ApiStatusIndicator compact className="hidden sm:inline-flex" />
       </div>
-      <div className="flex-1 lg:hidden" />
-      <ModeSwitcher className="hidden md:inline-flex" />
-      <LanguageSwitcher />
-      <ApiStatusIndicator compact className="sm:hidden" />
-      <ApiStatusIndicator className="hidden border-l border-white/15 pl-4 sm:inline-flex" />
+      <div className="flex items-center gap-2 px-3 pb-2 md:hidden">
+        <GlobalSearch className="flex-1" />
+        <LanguageSwitcher className="sm:hidden" />
+      </div>
     </header>
   )
 }

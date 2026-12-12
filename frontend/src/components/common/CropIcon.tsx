@@ -9,7 +9,7 @@ const SYMBOLS: Record<CropId, string> = {
   sweet_potato:'🍠', cluster_beans:'🫘', snake_gourd:'🥒', ash_gourd:'🎃',
   amaranthus:'🥬', garlic:'🧄', ginger:'🫚', turnip:'🫜',
   banana:'🍌', mango:'🥭', papaya:'🍈', orange:'🍊', apple:'🍎', grapes:'🍇',
-  pomegranate:'ザ', guava:'🍐', pineapple:'🍍', watermelon:'🍉', lemon:'🍋', lime:'🍋',
+  pomegranate:'🔴', guava:'🍐', pineapple:'🍍', watermelon:'🍉', lemon:'🍋', lime:'🍋',
   chikoo:'🥝', jackfruit:'🍈', coconut:'🥥', tender_coconut:'🥥', sweet_lime:'🍊', amla:'🟢',
 }
 

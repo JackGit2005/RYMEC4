@@ -13,7 +13,7 @@ import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { Segmented } from '@/components/ui/segmented'
 import { Table, Td, Th, num } from '@/components/ui/table'
-import type { CropId } from '@/config/catalog'
+import type { AnalyticsCropId } from '@/config/catalog'
 import { useMode } from '@/context/ModeContext'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import type { Language } from '@/i18n'
@@ -27,7 +27,7 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
-  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops.find((item) => item === 'tomato' || item === 'onion') ?? 'tomato')
+  const [crop, setCrop] = useState<AnalyticsCropId>(() => loadPreferences().crops.find((item): item is AnalyticsCropId => item === 'tomato' || item === 'onion') ?? 'tomato')
   const [days, setDays] = useState<number>(90)
   const prices = useApiQuery(() => api.prices(crop), [crop, version])
   const history = useApiQuery(() => api.history(crop, days), [crop, days, version])

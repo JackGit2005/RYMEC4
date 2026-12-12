@@ -1,5 +1,5 @@
 /** Mirrors the backend analytics responses (backend/app/services/engine.py, api/routes/*). */
-import type { CropId, LocationId, MarketId } from '@/config/catalog'
+import type { AnalyticsCropId, CropId, LocationId, MarketId } from '@/config/catalog'
 
 export type SourceType = 'observed' | 'synthetic'
 
@@ -83,7 +83,7 @@ export interface ImportOptions {
 }
 
 export interface LatestPrice {
-  commodity: CropId
+  commodity: AnalyticsCropId
   market: MarketId
   date: string
   modal_price: number
@@ -103,7 +103,7 @@ export interface PricesResponse {
 
 export interface HistoryResponse {
   dataset: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   markets: MarketId[]
   points: ({ date: string } & Partial<Record<MarketId | `${MarketId}_arrival`, number | null>>)[]
 }
@@ -140,7 +140,7 @@ export type Limitation =
 
 export interface ForecastResponse {
   dataset: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   market: MarketId
   horizon: number
   last_observed_date: string
@@ -173,7 +173,7 @@ export interface CompareMarket {
 
 export interface CompareResponse {
   dataset: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   horizon: number
   markets: CompareMarket[]
 }
@@ -276,7 +276,7 @@ export interface RecommendationExplanation {
 
 export interface RecommendationResponse {
   dataset?: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   quantity_qtl: number
   origin: LocationId
   sell_in_days: number
@@ -349,7 +349,7 @@ export interface AnalyticsMarket {
 
 export interface AnalyticsResponse {
   dataset: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   markets: AnalyticsMarket[]
 }
 
@@ -372,7 +372,7 @@ export interface Catalog {
 export interface ReportSummary {
   generated_at: string
   dataset: DatasetInfo
-  commodity: CropId
+  commodity: AnalyticsCropId
   prices: LatestPrice[]
   forecasts: ({ market: MarketId; unavailable?: boolean } & Partial<{
     last_price: number

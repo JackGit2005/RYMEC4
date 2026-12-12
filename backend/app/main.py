@@ -4,6 +4,9 @@ Run locally:  uvicorn app.main:app --reload --port 8000
 Docs:         http://localhost:8000/docs
 """
 
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -29,7 +32,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        from sqlalchemy.orm import sessionmaker
+
+        from app.db.session import get_engine
+        from app.services.market import crop_master, sync
+
+        factory = sessionmaker(bind=get_engine(settings), expire_on_commit=False)
+        try:
+            with factory() as db:
+                crop_master.ensure_seeded(db)
+        except Exception:  # the database may be unreachable; /health reports it
+            logging.getLogger(__name__).exception("Crop master seeding failed")
+        sync.start_scheduler(settings, factory)
+        yield
+        sync.stop_scheduler()
+
     app = FastAPI(
+        lifespan=lifespan,
         title=APP_NAME,
         version=APP_VERSION,
         description=DESCRIPTION,

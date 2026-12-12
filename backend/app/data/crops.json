@@ -1463,7 +1463,9 @@
     "little gourd",
     "kundru",
     "tondli",
-    "ivy gourd"
+    "ivy gourd",
+    "thondekai",
+    "tondekai"
    ],
    "names": {
     "en": "Ivy Gourd",
@@ -1566,7 +1568,9 @@
    "aliases": [
     "elephant yam (suran)",
     "elephant yam",
-    "suran"
+    "suran",
+    "amphophalus",
+    "amorphophallus"
    ],
    "names": {
     "en": "Elephant Yam",
@@ -1610,7 +1614,8 @@
    ],
    "aliases": [
     "mushrooms",
-    "mushroom"
+    "mushroom",
+    "mashrooms"
    ],
    "names": {
     "en": "Mushroom",
@@ -2186,7 +2191,8 @@
     "dry chillies",
     "red chilli",
     "dry chilli",
-    "chilli red"
+    "chilli red",
+    "chili red"
    ],
    "names": {
     "en": "Red Chilli (dry)",

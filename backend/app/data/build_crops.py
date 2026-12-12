@@ -70,14 +70,14 @@ amaranthus|vegetables|2|year_round|amaranthus,chaulai|Amaranthus|ದಂಟಿನ
 cluster_beans|vegetables|5|kharif|cluster beans,gawar|Cluster Beans|ಗೋರಿಕಾಯಿ|ग्वार फली|गवार|గోరుచిక్కుడు|கொத்தவரங்காய்|കൊത്തമര
 ash_gourd|vegetables|30|kharif|ashgourd,ash gourd,petha|Ash Gourd|ಬೂದುಕುಂಬಳಕಾಯಿ|पेठा|कोहळा|బూడిద గుమ్మడి|சாம்பல் பூசணி|കുമ്പളങ്ങ
 snake_gourd|vegetables|5|kharif|snakeguard,snake gourd|Snake Gourd|ಪಡವಲಕಾಯಿ|चिचिंडा|पडवळ|పొట్లకాయ|புடலங்காய்|പടവലങ്ങ
-ivy_gourd|vegetables|5|year_round|little gourd (kundru),little gourd,kundru,tondli,ivy gourd|Ivy Gourd|ತೊಂಡೆಕಾಯಿ|कुंदरू|तोंडली|దొండకాయ|கோவைக்காய்|കോവയ്ക്ക
+ivy_gourd|vegetables|5|year_round|little gourd (kundru),little gourd,kundru,tondli,ivy gourd,thondekai,tondekai|Ivy Gourd|ತೊಂಡೆಕಾಯಿ|कुंदरू|तोंडली|దొండకాయ|கோவைக்காய்|കോവയ്ക്ക
 pointed_gourd|vegetables|5|kharif|pointed gourd (parval),pointed gourd,parval,parwal|Pointed Gourd||परवल|परवर|||
 sponge_gourd|vegetables|5|kharif|sponge gourd,nenua|Sponge Gourd||नेनुआ|घोसाळे|||
 tinda|vegetables|5|zaid|tinda,round gourd|Tinda||टिंडा|ढेमसे|||
 colocasia|vegetables|30|kharif|colacasia,colocasia,arvi,taro|Colocasia|ಕೆಸುವಿನ ಗಡ್ಡೆ|अरबी|अळू|చామదుంప|சேப்பங்கிழங்கு|ചേമ്പ്
-elephant_yam|vegetables|60|kharif|elephant yam (suran),elephant yam,suran|Elephant Yam|ಸುವರ್ಣಗಡ್ಡೆ|जिमीकंद|सुरण|కంద|சேனைக்கிழங்கு|ചേന
+elephant_yam|vegetables|60|kharif|elephant yam (suran),elephant yam,suran,amphophalus,amorphophallus|Elephant Yam|ಸುವರ್ಣಗಡ್ಡೆ|जिमीकंद|सुरण|కంద|சேனைக்கிழங்கு|ചേന
 knol_khol|vegetables|7|rabi|knool khol,knol khol,kohlrabi|Knol Khol|ನವಿಲುಕೋಸು|गांठ गोभी|नवलकोल|నూల్ కోల్|நூல்கோல்|
-mushroom|vegetables|3|year_round|mushrooms,mushroom|Mushroom|ಅಣಬೆ|मशरूम|मशरूम|పుట్టగొడుగులు|காளான்|കൂൺ
+mushroom|vegetables|3|year_round|mushrooms,mushroom,mashrooms|Mushroom|ಅಣಬೆ|मशरूम|मशरूम|పుట్టగొడుగులు|காளான்|കൂൺ
 mango|fruits|7|zaid|mango,mango (raw-ripe),mango(raw)|Mango|ಮಾವು|आम|आंबा|మామిడి|மாம்பழம்|മാങ്ങ
 banana|fruits|7|year_round|banana,banana - green,banana(green)|Banana|ಬಾಳೆಹಣ್ಣು|केला|केळी|అరటి|வாழைப்பழம்|വാഴപ്പഴം
 grapes|fruits|7|rabi|grapes|Grapes|ದ್ರಾಕ್ಷಿ|अंगूर|द्राक्षे|ద్రాక్ష|திராட்சை|മുന്തിരി
@@ -103,7 +103,7 @@ amla|fruits|10|rabi|amla(nelli kai),amla,nelli kai,indian gooseberry|Amla|ನೆ
 ber|fruits|7|rabi|ber(zizyphus/borehannu),ber,jujube,borehannu|Ber|ಬೋರೆಹಣ್ಣು|बेर|बोर|రేగు|இலந்தைப்பழம்|ഇലന്തപ്പഴം
 kinnow|fruits|21|rabi|kinnow|Kinnow||किन्नू|किन्नो|||
 turmeric|spices|365|kharif|turmeric,turmeric (raw),haldi|Turmeric|ಅರಿಶಿನ|हल्दी|हळद|పసుపు|மஞ்சள்|മഞ്ഞൾ
-red_chilli|spices|365|kharif,rabi|dry chillies,red chilli,dry chilli,chilli red|Red Chilli (dry)|ಒಣ ಮೆಣಸಿನಕಾಯಿ|लाल मिर्च|लाल मिरची|ఎండు మిర్చి|காய்ந்த மிளகாய்|ഉണക്കമുളക്
+red_chilli|spices|365|kharif,rabi|dry chillies,red chilli,dry chilli,chilli red,chili red|Red Chilli (dry)|ಒಣ ಮೆಣಸಿನಕಾಯಿ|लाल मिर्च|लाल मिरची|ఎండు మిర్చి|காய்ந்த மிளகாய்|ഉണക്കമുളക്
 black_pepper|spices|365|perennial|black pepper,pepper garbled,pepper ungarbled,pepper|Black Pepper|ಕಾಳುಮೆಣಸು|काली मिर्च|काळी मिरी|మిరియాలు|மிளகு|കുരുമുളക്
 cardamom|spices|365|perennial|cardamoms,cardamom,elaichi|Cardamom|ಏಲಕ್ಕಿ|इलायची|वेलची|యాలకులు|ஏலக்காய்|ഏലം
 coriander|spices|365|rabi|corriander seed,coriander seed,coriander,dhaniya|Coriander (seed)|ಕೊತ್ತಂಬರಿ ಬೀಜ|धनिया|धणे|ధనియాలు|கொத்தமல்லி விதை|മല്ലി

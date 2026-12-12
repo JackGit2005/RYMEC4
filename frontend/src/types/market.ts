@@ -79,6 +79,8 @@ export interface PriceRow {
   source: string
   data_kind: DataKind
   freshness: Freshness
+  /** Set when the price is over 10x above/below the same crop's median that day (shown as reported). */
+  price_flag?: 'unusual_high' | 'unusual_low' | null
 }
 
 export interface DataSummary {
@@ -93,6 +95,8 @@ export interface PricesResult {
   rows: PriceRow[]
   summary: DataSummary
   total: number
+  by_state?: { state_code: string | null; state: string; mandis: number; median_price: number | null; min_price: number | null; max_price: number | null }[]
+  unusual_prices?: number
 }
 
 export interface HistoryPoint {

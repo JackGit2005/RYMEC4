@@ -216,6 +216,14 @@
       "forecast": "Predicted price",
       "range": "Likely range (80%)",
       "lastRecord": "Last record"
+    },
+    "needsHistory": {
+      "title": "Not enough price history yet",
+      "body": "A forecast needs at least {{needed}} days of prices from this mandi; {{available}} stored so far. Each daily refresh adds one day.",
+      "load": "Load past prices for {{crop}} in {{state}}",
+      "loading": "Loading past prices… this can take a few minutes.",
+      "done": "Loaded {{fetched}} past records ({{inserted}} new).",
+      "oneDay": "Only one day of prices is stored so far, so there is no trend line yet."
     }
   },
   "bestMarket": {
@@ -643,7 +651,10 @@
       "date": "Reported",
       "units": "Prices in ₹ per quintal.",
       "truncated": "Showing {{shown}} of {{total}} rows — narrow the filters to see more.",
-      "compareTop": "Compare the top 3 mandis"
+      "compareTop": "Compare the top 3 mandis",
+      "unusualHigh": "Unusually high – check the source",
+      "unusualLow": "Unusually low – check the source",
+      "unusualNote": "{{count}} prices are more than 10× above or below the median for the same crop that day. They are shown exactly as reported, and marked."
     },
     "history": {
       "title": "Price history",
@@ -682,12 +693,20 @@
       "reasons": {
         "no_recent_price": "No recent price",
         "variety_not_reported": "Variety not reported"
-      }
+      },
+      "beforeTransport": "before transport"
     },
     "forecast": {
       "title": "7-day forecast",
       "subtitle": "Based on this mandi's past prices",
       "basis": "Variety {{variety}} · {{days}} days of history ({{filled}} gaps filled) · last report {{date}}."
+    },
+    "byState": {
+      "title": "{{crop}}: prices across states",
+      "subtitle": "Bar: middle (median) mandi price in each state's latest reports. Line: lowest to highest mandi. Unusual prices are left out.",
+      "median": "Median price",
+      "range": "Lowest – highest",
+      "mandis": "{{count}} mandis"
     }
   },
   "map": {

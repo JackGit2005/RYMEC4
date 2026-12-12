@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Download, FileText, Printer, Siren } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { StateRangeChart } from '@/components/charts/Charts'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
@@ -85,10 +86,14 @@ export function ReportsPage() {
                   </Button>
                 </EmptyState>
               )
-            const modal = mandis.map((m) => m.modal_price)
+            // Prices flagged as unusual (over 10x off the day's median) stay in the table but
+            // are left out of the summary figures, so one source error cannot distort them.
+            const usual = mandis.filter((m) => !m.price_flag)
+            const basis = usual.length ? usual : mandis
+            const modal = basis.map((m) => m.modal_price)
             const avg = modal.reduce((a, b) => a + b, 0) / modal.length
-            const hi = mandis[0]
-            const lo = mandis[mandis.length - 1]
+            const hi = basis.reduce((a, b) => (b.modal_price > a.modal_price ? b : a))
+            const lo = basis.reduce((a, b) => (b.modal_price < a.modal_price ? b : a))
             const fileName = `${cropId}-${(area.district ?? area.state_code ?? 'india').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-report.csv`
             return (
               <>
@@ -113,6 +118,13 @@ export function ReportsPage() {
                     <StatCard label={t('reports.highest')} value={formatCurrency(hi.modal_price)} hint={`${hi.market}, ${hi.state}`} />
                     <StatCard label={t('reports.lowest')} value={formatCurrency(lo.modal_price)} hint={`${lo.market}, ${lo.state}`} />
                   </div>
+                  {d.by_state && d.by_state.length > 1 && (
+                    <div className="mt-4">
+                      <h3 className="mb-1 font-semibold">{t('mandi.byState.title', { crop: cropName(cropId) })}</h3>
+                      <p className="text-muted-foreground mb-2 text-xs">{t('mandi.byState.subtitle')}</p>
+                      <StateRangeChart rows={d.by_state} label={t('mandi.byState.title', { crop: cropName(cropId) })} />
+                    </div>
+                  )}
                   <div className="mt-4 overflow-x-auto">
                     <Table>
                       <thead>

@@ -167,3 +167,41 @@
     }
   }
 }
+
+/* Printed reports: plain white paper, dark text, no shadows or blur, tables at full width. */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+  html {
+    font-size: 10.5pt;
+  }
+  body {
+    background: #fff !important;
+    color: #0f172a !important;
+  }
+  .glass,
+  .glass-dark {
+    background: #fff !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: #cbd5e1 !important;
+  }
+  .text-white,
+  .text-white\/80 {
+    color: #0f172a !important;
+  }
+  .overflow-x-auto,
+  .overflow-auto {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+  table {
+    font-size: 9pt;
+  }
+  tr,
+  section {
+    break-inside: avoid;
+  }
+}

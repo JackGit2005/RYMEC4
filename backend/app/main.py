@@ -43,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             with factory() as db:
                 crop_master.ensure_seeded(db)
+                crop_master.rematch_unmatched(db)
         except Exception:  # the database may be unreachable; /health reports it
             logging.getLogger(__name__).exception("Crop master seeding failed")
         sync.start_scheduler(settings, factory)

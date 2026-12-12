@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Calculator, History, LineChart } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { MultiSeriesChart, PriceForecastChart } from '@/components/charts/Charts'
@@ -6,6 +6,7 @@ import { ApiErrorView } from '@/components/common/ApiErrorView'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
 import { DataKindBadge } from '@/components/market/HubBits'
+import { LoadHistoryButton, NeedsHistory } from '@/components/market/LoadHistory'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,7 +22,18 @@ import type { CompareResult, MarketForecast, PriceRow } from '@/types/market'
 
 /** Panels shared by Mandi Prices, Best Market and Price Prediction (all crops, all mandis). */
 
-export function HistoryPanel({ cropId, keys, names }: { cropId: string; keys: string[]; names: Record<string, string> }) {
+export function HistoryPanel({
+  cropId,
+  keys,
+  names,
+  loadFor,
+}: {
+  cropId: string
+  keys: string[]
+  names: Record<string, string>
+  /** State to offer a "load past prices" button for when there is only one day of history. */
+  loadFor?: { stateCode: string | null; stateName: string }
+}) {
   const { t } = useTranslation()
   const { dataVersion } = useMarket()
   const [measure, setMeasure] = useState<'price' | 'arrivals'>('price')
@@ -75,6 +87,12 @@ export function HistoryPanel({ cropId, keys, names }: { cropId: string; keys: st
                 format={measure === 'price' ? 'rupees' : 'qtl'}
                 label={t('mandi.history.title')}
               />
+              {points.length <= 1 && (
+                <div className="mt-2 flex flex-col gap-2 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">
+                  <p>{t('prediction.needsHistory.oneDay')}</p>
+                  {loadFor && <LoadHistoryButton cropId={cropId} stateCode={loadFor.stateCode} stateName={loadFor.stateName} />}
+                </div>
+              )}
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
                 {shown.map((s) => (
                   <span key={s.market_key} className="text-muted-foreground">
@@ -114,7 +132,9 @@ export function ForecastPanel({ cropId, rows, showAccuracy, horizon = 7 }: { cro
         </NativeSelect>
       }
     >
-      {q.error ? (
+      {q.error && (q.error.code === 'insufficient_history' || q.error.code === 'no_series') ? (
+        <NeedsHistory error={q.error} cropId={cropId} row={options.find((o) => o.market_key === active) ?? options[0]} />
+      ) : q.error ? (
         <ApiErrorView error={q.error} onRetry={q.refetch} />
       ) : (
         <QueryView q={q} slow>
@@ -179,6 +199,18 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
       setBusy(false)
     }
   }
+
+  // Recalculate by itself shortly after any input changes, so prices appear without a click.
+  const runRef = useRef(run)
+  useLayoutEffect(() => {
+    runRef.current = run
+  })
+  const inputsKey = JSON.stringify([cropId, qty, rate, other, maxAge, distances, markets.map((m) => m.market_key)])
+  useEffect(() => {
+    if (!valid || !markets.length) return
+    const id = window.setTimeout(() => void runRef.current(), 450)
+    return () => window.clearTimeout(id)
+  }, [inputsKey, valid, markets.length])
 
   const name = (key: string) => result?.rows.find((r) => r.market_key === key)?.market ?? key
   return (
@@ -255,6 +287,11 @@ export function NetRevenuePanel({ cropId, rows, defaultQuantity }: { cropId: str
                       <>
                         <span className="font-bold">{formatCurrency(r.net)}</span>
                         {r.stale && <div className="text-xs text-amber-700">{t('mandi.net.stale')}</div>}
+                      </>
+                    ) : r?.available && r.gross !== undefined ? (
+                      <>
+                        <span className="text-slate-700">{formatCurrency((r.gross ?? 0) - (r.other_expenses_total ?? 0))}</span>
+                        <div className="text-muted-foreground text-xs">{t('mandi.net.beforeTransport')}</div>
                       </>
                     ) : (
                       '—'

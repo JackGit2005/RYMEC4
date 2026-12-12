@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Table2 } from 'lucide-react'
+import { AlertTriangle, BarChart3, Table2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { StateRangeChart } from '@/components/charts/Charts'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
 import { Section } from '@/components/common/Section'
@@ -103,6 +104,16 @@ export function MandiPricesPage() {
         </div>
       </div>
 
+      {cropId && prices.data?.by_state && prices.data.by_state.length > 1 && (
+        <Section
+          icon={<BarChart3 className="size-5" />}
+          title={t('mandi.byState.title', { crop: cropName(cropId) })}
+          subtitle={t('mandi.byState.subtitle')}
+        >
+          <StateRangeChart rows={prices.data.by_state} label={t('mandi.byState.title', { crop: cropName(cropId) })} />
+        </Section>
+      )}
+
       <Section
         icon={<Table2 className="size-5" />}
         title={cropId ? t('mandi.table.titleCrop', { crop: cropName(cropId) }) : t('mandi.table.title')}
@@ -159,7 +170,15 @@ export function MandiPricesPage() {
                           </Td>
                           <Td className={num}>{r.min_price !== null ? formatCurrency(r.min_price) : '—'}</Td>
                           <Td className={num}>{r.max_price !== null ? formatCurrency(r.max_price) : '—'}</Td>
-                          <Td className={`${num} font-bold`}>{formatCurrency(r.modal_price)}</Td>
+                          <Td className={`${num} font-bold`}>
+                            {formatCurrency(r.modal_price)}
+                            {r.price_flag && (
+                              <span className="mt-1 flex items-center justify-end gap-1 text-xs font-medium text-amber-800">
+                                <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
+                                {t(r.price_flag === 'unusual_high' ? 'mandi.table.unusualHigh' : 'mandi.table.unusualLow')}
+                              </span>
+                            )}
+                          </Td>
                           <Td className={num}>{r.arrival_qtl !== null ? `${formatNumber(r.arrival_qtl, 1)} ${t('units.qtl')}` : '—'}</Td>
                           <Td>
                             <div className="flex flex-col items-start gap-1">
@@ -173,6 +192,12 @@ export function MandiPricesPage() {
                     </tbody>
                   </Table>
                 </div>
+                {!!d.unusual_prices && (
+                  <p className="mt-2 flex items-start gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                    <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    {t('mandi.table.unusualNote', { count: d.unusual_prices })}
+                  </p>
+                )}
                 <p className="text-muted-foreground mt-2 text-xs">
                   {t('mandi.table.units')} {d.total > d.rows.length ? t('mandi.table.truncated', { shown: d.rows.length, total: d.total }) : ''}
                 </p>
@@ -183,7 +208,14 @@ export function MandiPricesPage() {
         </QueryView>
       </Section>
 
-      {cropId && selected.length > 0 && <HistoryPanel cropId={cropId} keys={selected} names={names} />}
+      {cropId && selected.length > 0 && (
+        <HistoryPanel
+          cropId={cropId}
+          keys={selected}
+          names={names}
+          loadFor={selectedRows[0] ? { stateCode: selectedRows[0].state_code, stateName: selectedRows[0].state } : undefined}
+        />
+      )}
       {cropId && selectedRows.length > 0 && <NetRevenuePanel key={selected.join('|')} cropId={cropId} rows={selectedRows} />}
       {cropId && rows.length > 0 && <ForecastPanel cropId={cropId} rows={selectedRows.length ? selectedRows : rows.slice(0, 20)} />}
       {cropId && rows.length > 0 && selected.length === 0 && (

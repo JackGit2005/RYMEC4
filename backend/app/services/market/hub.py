@@ -168,12 +168,65 @@ def latest_prices(
         .groupby(["market_key", "commodity", "variety", "grade"], as_index=False)
         .tail(1)
     )
-    df = df.sort_values(["arrival_date", "modal_price"], ascending=[False, False])
+    df = df.assign(price_flag=_price_flags(df))
+    if crop_id:
+        # One crop: best price first is what a seller looks for.
+        df = df.sort_values(["arrival_date", "modal_price"], ascending=[False, False])
+    else:
+        # All crops: highest price first would only list flowers, spices and source errors.
+        df = df.sort_values(
+            ["arrival_date", "commodity", "state", "market"], ascending=[False, True, True, True]
+        )
+    rows = []
+    for _, r in df.head(limit).iterrows():
+        out = _record_out(r)
+        out["price_flag"] = r["price_flag"]
+        rows.append(out)
     return {
-        "rows": [_record_out(r) for _, r in df.head(limit).iterrows()],
+        "rows": rows,
         "summary": _summary(df),
         "total": int(len(df)),
+        "by_state": _by_state(df) if crop_id else [],
+        "unusual_prices": int(df["price_flag"].notna().sum()),
     }
+
+
+UNUSUAL_PRICE_FACTOR = 10.0
+UNUSUAL_PRICE_MIN_REPORTS = 5
+
+
+def _price_flags(df: pd.DataFrame) -> pd.Series:
+    """Marks a reported modal price more than 10x above or below the median of the same commodity
+    on the same day (with at least 5 reports). The price is still shown as reported; the flag
+    only tells the reader to check it against the source."""
+    keys = ["commodity", "arrival_date"]
+    med = df.groupby(keys)["modal_price"].transform("median")
+    n = df.groupby(keys)["modal_price"].transform("count")
+    enough = n >= UNUSUAL_PRICE_MIN_REPORTS
+    flags = pd.Series([None] * len(df), index=df.index, dtype=object)
+    flags[enough & (df["modal_price"] > med * UNUSUAL_PRICE_FACTOR)] = "unusual_high"
+    flags[enough & (df["modal_price"] < med / UNUSUAL_PRICE_FACTOR)] = "unusual_low"
+    return flags
+
+
+def _by_state(df: pd.DataFrame) -> list[dict[str, Any]]:
+    """Latest modal prices of one crop summarised per state (unusual prices left out)."""
+    d = df[df["price_flag"].isna()]
+    if d.empty:
+        return []
+    g = d.groupby(["state_code", "state"], dropna=False)["modal_price"]
+    out = [
+        {
+            "state_code": _s(code),
+            "state": _s(name),
+            "mandis": int(d.loc[grp.index, "market_key"].nunique()),
+            "median_price": _f(grp.median()),
+            "min_price": _f(grp.min()),
+            "max_price": _f(grp.max()),
+        }
+        for (code, name), grp in g
+    ]
+    return sorted(out, key=lambda x: -(x["median_price"] or 0))
 
 
 def _series(df: pd.DataFrame, variety: str | None) -> tuple[pd.DataFrame, str]:

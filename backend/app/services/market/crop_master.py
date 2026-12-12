@@ -26,8 +26,18 @@ def seed_data() -> dict[str, Any]:
 
 
 def ensure_seeded(db: Session) -> int:
-    """Insert seed crops that are not in the table yet. Never overwrites edits made in the database."""
+    """Insert seed crops that are not in the table yet, and add seed aliases (Agmarknet spellings)
+    that an existing crop lacks. Never removes or changes anything edited in the database."""
     have = crop_repo.existing_ids(db)
+    seed = {c["id"]: c for c in seed_data()["crops"]}
+    added_alias = False
+    for row in crop_repo.all_crops(db, active_only=False):
+        extra = [a for a in seed.get(row.id, {}).get("aliases", []) if a not in (row.aliases or [])]
+        if extra:
+            row.aliases = [*(row.aliases or []), *extra]
+            added_alias = True
+    if added_alias:
+        db.commit()
     new = [
         CropMasterRow(
             id=c["id"],
@@ -45,6 +55,29 @@ def ensure_seeded(db: Session) -> int:
         crop_repo.add_all(db, new)
     invalidate()
     return len(new)
+
+
+def rematch_unmatched(db: Session) -> int:
+    """Give stored records whose commodity was not recognised a crop, if it is recognised now
+    (after new crops or aliases). Returns how many records were updated."""
+    from sqlalchemy import select, update
+
+    from app.db.models import MarketRecord
+
+    names = db.scalars(select(MarketRecord.commodity).where(MarketRecord.crop_id.is_(None)).distinct()).all()
+    changed = 0
+    for name in names:
+        cid = match(db, name)
+        if cid:
+            res = db.execute(
+                update(MarketRecord)
+                .where(MarketRecord.crop_id.is_(None), MarketRecord.commodity == name)
+                .values(crop_id=cid)
+            )
+            changed += res.rowcount or 0
+    if changed:
+        db.commit()
+    return changed
 
 
 def invalidate() -> None:

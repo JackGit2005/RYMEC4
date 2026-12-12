@@ -500,3 +500,99 @@ def test_rate_limiter():
     with pytest.raises(RateLimitedError):
         rl.check("a")
     rl.check("b")
+
+
+# ---- Real-data robustness (shapes seen in an actual Agmarknet daily snapshot) ------------------------
+
+
+def _import(client, csv_text: str):
+    r = client.post(
+        f"{API}/sources/import",
+        files={"file": ("a.csv", csv_text.encode())},
+        data={"data_kind": "observed", "source_note": "Agmarknet report download"},
+    )
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+SNAPSHOT_CSV = (
+    "State,District,Market,Commodity,Variety,Grade,Arrival_Date,Min Price,Max Price,Modal Price\n"
+    "Tamil Nadu,Madurai,Chokkikulam,Tomato,Deshi,FAQ,11/12/2026,1800,3600,3000\n"
+    "Tamil Nadu,Salem,Thathakapatti,Tomato,Deshi,FAQ,11/12/2026,1500,2200,2000\n"
+    "Tamil Nadu,Theni,Theni,Tomato,Deshi,FAQ,11/12/2026,1500,2000,1800\n"
+    "Kerala,Kottayam,Pampady,Tomato,Other,FAQ,11/12/2026,2600,4000,3500\n"
+    "Kerala,Alappuzha,Harippad,Tomato,Other,FAQ,11/12/2026,2600,3000,2800\n"
+    "Kerala,Alappuzha,Kayamkulam,Tomato,Other,FAQ,11/12/2026,290000,310000,300000\n"
+    "Tamil Nadu,Madurai,Chokkikulam,Chow Chow,Local,FAQ,11/12/2026,1000,1400,1200\n"
+    "Tamil Nadu,Madurai,Chokkikulam,Mashrooms,Local,FAQ,11/12/2026,10000,14000,12000\n"
+)
+
+
+def test_prices_with_unmatched_commodities_flags_and_state_summary(client):
+    _import(client, SNAPSHOT_CSV)
+    # All crops: an unmatched commodity (crop_id null) must not break the response, and the
+    # list is ordered by commodity rather than by highest price.
+    r = client.get(f"{API}/market-data/prices")
+    assert r.status_code == 200, r.text
+    rows = r.json()["rows"]
+    assert [x["commodity"] for x in rows][:2] == ["Chow Chow", "Mashrooms"]
+    assert rows[0]["crop_id"] is None
+    assert rows[1]["crop_id"] == "mushroom"  # Agmarknet spelling now recognised
+
+    t = client.get(f"{API}/market-data/prices", params={"crop_id": "tomato"}).json()
+    flagged = [x for x in t["rows"] if x["price_flag"]]
+    assert [(x["market"], x["price_flag"]) for x in flagged] == [("Kayamkulam", "unusual_high")]
+    assert flagged[0]["modal_price"] == 300000  # shown exactly as reported
+    assert t["unusual_prices"] == 1
+    by_state = {s["state_code"]: s for s in t["by_state"]}
+    assert by_state["KL"] == {
+        "state_code": "KL",
+        "state": "Kerala",
+        "mandis": 2,  # the unusual price is left out of the summary
+        "median_price": 3150.0,
+        "min_price": 2800.0,
+        "max_price": 3500.0,
+    }
+    assert by_state["TN"]["median_price"] == 2000.0 and by_state["TN"]["mandis"] == 3
+
+
+def test_seed_aliases_are_added_and_old_records_rematched(db):
+    from app.db.models import CropMasterRow, MarketRecord
+
+    row = db.get(CropMasterRow, "mushroom")
+    row.aliases = ["mushroom"]  # as stored by an older version
+    db.add(
+        MarketRecord(
+            source="ogd_current",
+            state="Tamil Nadu",
+            district="Madurai",
+            market="Chokkikulam",
+            market_key="tn|madurai|chokkikulam",
+            commodity="Mashrooms",
+            crop_id=None,
+            arrival_date=date(2026, 12, 11),
+            modal_price=12000,
+        )
+    )
+    db.commit()
+    crop_master.invalidate()
+    assert crop_master.match(db, "Mashrooms") is None
+    crop_master.ensure_seeded(db)
+    assert "mashrooms" in db.get(CropMasterRow, "mushroom").aliases
+    assert "mushroom" in db.get(CropMasterRow, "mushroom").aliases  # nothing removed
+    assert crop_master.rematch_unmatched(db) == 1
+    assert crop_master.rematch_unmatched(db) == 0
+
+
+def test_signals_cache_refreshes_when_records_change(client):
+    _import(client, SNAPSHOT_CSV)
+    first = client.get(f"{API}/market-data/signals", params={"crop_id": "tomato"}).json()
+    again = client.get(f"{API}/market-data/signals", params={"crop_id": "tomato"}).json()
+    assert first == again
+    _import(
+        client,
+        "State,District,Market,Commodity,Variety,Grade,Arrival_Date,Min Price,Max Price,Modal Price\n"
+        "Punjab,Ludhiana,Ludhiana,Tomato,Local,FAQ,11/12/2026,1000,1400,1200\n",
+    )
+    after = client.get(f"{API}/market-data/signals", params={"crop_id": "tomato"}).json()
+    assert len(after["markets"]) == len(first["markets"]) + 1

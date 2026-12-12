@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { FlaskConical } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -36,12 +36,13 @@ function SimulationForm({ cropId, mandis }: { cropId: string; mandis: PriceRow[]
   const [busy, setBusy] = useState(false)
   const valid = !!market && Number(qty) > 0 && Number(transport) >= 0 && Number(other) >= 0 && Number(flex) >= 0 && Number(flex) <= 3
 
+  const seq = useRef(0)
   async function run() {
+    const mine = ++seq.current
     setBusy(true)
     setError(null)
     try {
-      setResult(
-        await api.marketSimulate({
+      const r = await api.marketSimulate({
           crop_id: cropId,
           market_key: market,
           arrival_change_pct: change,
@@ -49,17 +50,38 @@ function SimulationForm({ cropId, mandis }: { cropId: string; mandis: PriceRow[]
           transport_cost_per_qtl: Number(transport),
           other_expenses_per_qtl: Number(other),
           assumed_flexibility: Number(flex),
-        }),
-      )
+        })
+      if (mine === seq.current) setResult(r)
     } catch (e) {
-      setError(describeError(e))
-      setResult(null)
+      if (mine === seq.current) {
+        setError(describeError(e))
+        setResult(null)
+      }
     } finally {
-      setBusy(false)
+      if (mine === seq.current) setBusy(false)
     }
   }
 
-  const curve = useMemo(() => result?.curve.map((c) => ({ date: `${c.arrival_change_pct > 0 ? '+' : ''}${c.arrival_change_pct}%`, value: c.price })) ?? [], [result])
+  // Recalculate shortly after any input changes, so moving the slider updates the result.
+  const runRef = useRef(run)
+  useLayoutEffect(() => {
+    runRef.current = run
+  })
+  const inputsKey = [market, change, qty, transport, other, flex].join('|')
+  useEffect(() => {
+    if (!valid) return
+    const id = window.setTimeout(() => void runRef.current(), 400)
+    return () => window.clearTimeout(id)
+  }, [inputsKey, valid])
+
+  const pctLabel = (c: number) => `${c > 0 ? '+' : ''}${c}%`
+  // The server's curve is every 10%; the scenario point (also from the server) is merged in so it sits on the line.
+  const curve = useMemo(() => {
+    if (!result) return []
+    const pts = new Map(result.curve.map((c) => [c.arrival_change_pct, c.price]))
+    pts.set(result.arrival_change_pct, result.scenario.price)
+    return [...pts.entries()].sort((a, b) => a[0] - b[0]).map(([c, v]) => ({ date: pctLabel(c), value: v }))
+  }, [result])
 
   return (
     <Section icon={<FlaskConical className="size-5" />} title={t('simulation.title')} subtitle={t('simulation.subtitle')}>
@@ -153,7 +175,18 @@ function SimulationForm({ cropId, mandis }: { cropId: string; mandis: PriceRow[]
               ? t('simulation.youLose', { amount: formatCurrency(-result.net_change) })
               : t('simulation.youGain', { amount: formatCurrency(result.net_change) })}
           </p>
-          <TrendChart data={curve} kind="line" label={t('simulation.curve')} name={t('simulation.price')} height={220} categoryAxis />
+          <TrendChart
+            data={curve}
+            kind="line"
+            label={t('simulation.curve')}
+            name={t('simulation.price')}
+            height={240}
+            categoryAxis
+            marks={[
+              { x: pctLabel(0), label: t('simulation.now'), color: '#475569' },
+              ...(result.arrival_change_pct !== 0 ? [{ x: pctLabel(result.arrival_change_pct), label: t('simulation.scenario'), color: '#7c3aed' }] : []),
+            ]}
+          />
           <p className="text-muted-foreground text-xs">
             {result.flexibility_basis === 'estimated_from_history'
               ? t('simulation.basisEstimated', { flex: result.flexibility, points: result.estimate.points, r2: result.estimate.r2 ?? 0 })

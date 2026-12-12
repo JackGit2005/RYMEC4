@@ -34,7 +34,7 @@ export const produceLabels = {
 
 export const produceUi = {
   en: {
-    title:'Live mandi prices',
+    title:'Live mandi prices',\n    vegetables:'Vegetables', fruits:'Fruits',
     subtitle:'Latest daily market-reported wholesale prices. Reports are updated periodically, not tick-by-tick.',
     crop:'Produce',
     state:'State',
@@ -52,7 +52,7 @@ export const produceUi = {
     searchPlaceholder:'Choose produce',
   },
   kn: {
-    title:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',
+    title:'ಲೈವ್ ಮಾರುಕಟ್ಟೆ ಬೆಲೆಗಳು',\n    vegetables:'ತರಕಾರಿಗಳು', fruits:'ಹಣ್ಣುಗಳು',
     subtitle:'ಮಾರುಕಟ್ಟೆಗಳು ವರದಿ ಮಾಡಿದ ಇತ್ತೀಚಿನ ದೈನಂದಿನ ಸಗಟು ಬೆಲೆಗಳು. ವರದಿಗಳು ಅವಧಿ ಅವಧಿಗೆ ನವೀಕರಿಸುತ್ತವೆ.',
     crop:'ಬೆಳೆ / ಉತ್ಪನ್ನ',
     state:'ರಾಜ್ಯ',

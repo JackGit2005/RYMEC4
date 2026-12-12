@@ -112,7 +112,8 @@ describe('AgriSense voice assistant panel', () => {
     expect(session).toHaveBeenCalledOnce()
     const opts = conv.startSession.mock.calls[0][0]
     expect(opts.conversationToken).toBe('tok-1')
-    expect(opts.overrides.agent).toEqual({ language: 'kn', firstMessage: kn.voiceAssistant.greeting })
+    // The greeting comes from the agent's language preset; overriding first_message is refused by ElevenLabs.
+    expect(opts.overrides.agent).toEqual({ language: 'kn' })
     expect(opts.dynamicVariables).toMatchObject({ current_page: 'mandiPrices', language: 'kn' })
     expect(Object.keys(opts.clientTools).sort()).toEqual([...DATA_TOOLS, ...NAV_TOOLS].sort())
     // No API key or secret ever passes through the browser.

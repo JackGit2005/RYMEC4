@@ -172,7 +172,9 @@ function VoicePanel() {
         connectionType: 'webrtc',
         clientTools,
         dynamicVariables: contextVars(),
-        overrides: { agent: { language: lang, firstMessage: t('voiceAssistant.greeting', { lng: lang }) } },
+        // Only the language is overridden: ElevenLabs refuses a first_message override for languages that
+        // have a preset, and each preset already holds this website's translated greeting.
+        overrides: { agent: { language: lang } },
       })
     } finally {
       setStarting(false)

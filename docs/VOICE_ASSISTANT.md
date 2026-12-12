@@ -39,7 +39,7 @@ Browser (VoiceAssistant.tsx)                     Backend (FastAPI)
 | System prompt | `docs/assistant-knowledge/AGrisense-agent-system-prompt.md` (text after the `---` line) |
 | Knowledge base | the 15 files in `docs/assistant-knowledge/` (except the system prompt), RAG on, multilingual embeddings |
 | Tools | 17 client tools (below) |
-| Client overrides allowed | agent language, first message |
+| Client overrides allowed | agent language only (the greeting comes from each language preset) |
 | Language presets | kn, hi, mr, te, ta, ml with the translated greeting from the website's locale files |
 | Voice | ElevenLabs default voice (no language-specific voice chosen yet, see manual steps) |
 

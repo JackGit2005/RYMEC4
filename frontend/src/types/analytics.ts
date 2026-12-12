@@ -83,7 +83,7 @@ export interface ImportOptions {
 }
 
 export interface LatestPrice {
-  commodity: AnalyticsCropId
+  commodity: CropId
   market: MarketId
   date: string
   modal_price: number

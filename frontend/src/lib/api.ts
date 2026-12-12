@@ -1,7 +1,7 @@
 import axios, { AxiosError } from 'axios'
 import i18n from 'i18next'
 import { env } from '@/config/env'
-import type { CropId, MarketId } from '@/config/catalog'
+import type { AnalyticsCropId, CropId, MarketId } from '@/config/catalog'
 import type { ApiErrorBody, HealthResponse } from '@/types/api'
 import type {
   AnalyticsResponse,
@@ -90,19 +90,19 @@ export const api = {
   cleanedCsvUrl: (id: number) => `${env.apiBaseUrl}/datasets/${id}/cleaned.csv`,
   templateCsvUrl: () => `${env.apiBaseUrl}/datasets/template.csv`,
 
-  prices: (commodity?: CropId) => get<PricesResponse>('/markets/prices', commodity ? { commodity } : undefined),
-  history: (commodity: CropId, days: number) => get<HistoryResponse>('/markets/history', { commodity, days }),
-  forecast: (commodity: CropId, market: MarketId, horizon: number) =>
+  prices: (commodity?: AnalyticsCropId) => get<PricesResponse>('/markets/prices', commodity ? { commodity } : undefined),
+  history: (commodity: AnalyticsCropId, days: number) => get<HistoryResponse>('/markets/history', { commodity, days }),
+  forecast: (commodity: AnalyticsCropId, market: MarketId, horizon: number) =>
     get<ForecastResponse>('/forecasts', { commodity, market, horizon }),
-  compare: (commodity: CropId, horizon: number) => get<CompareResponse>('/forecasts/compare', { commodity, horizon }),
-  intelligence: (commodity?: CropId) =>
+  compare: (commodity: AnalyticsCropId, horizon: number) => get<CompareResponse>('/forecasts/compare', { commodity, horizon }),
+  intelligence: (commodity?: AnalyticsCropId) =>
     get<IntelligenceResponse>('/intelligence', commodity ? { commodity } : undefined),
   recommend: async (body: RecommendationRequest) =>
     (await apiClient.post<RecommendationResponse>('/recommendations', body)).data,
   simulate: async (body: SimulationRequest) => (await apiClient.post<SimulationResponse>('/simulations', body)).data,
-  analytics: (commodity: CropId) => get<AnalyticsResponse>('/analytics', { commodity }),
-  report: (commodity: CropId) => get<ReportSummary>('/reports/summary', { commodity }),
-  reportCsvUrl: (commodity: CropId) => `${env.apiBaseUrl}/reports/summary.csv?commodity=${commodity}`,
+  analytics: (commodity: AnalyticsCropId) => get<AnalyticsResponse>('/analytics', { commodity }),
+  report: (commodity: AnalyticsCropId) => get<ReportSummary>('/reports/summary', { commodity }),
+  reportCsvUrl: (commodity: AnalyticsCropId) => `${env.apiBaseUrl}/reports/summary.csv?commodity=${commodity}`,
 
   settings: () => get<Assumptions>('/settings'),
   saveSettings: async (a: Assumptions) => (await apiClient.put<Assumptions>('/settings', a)).data,

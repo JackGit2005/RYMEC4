@@ -7,17 +7,15 @@ import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
 
 /**
- * Application frame: a white page with a few soft, blurred colour fields fixed behind
- * everything, so the frosted-glass panels have something to frost.
+ * Application frame: a rice-field photo fixed behind everything; the frosted white glass
+ * panels sit on top of it.
  */
 export function AppShell() {
   const { t } = useTranslation()
   return (
     <div className="relative min-h-svh">
       <div aria-hidden className="fixed inset-0 -z-10 overflow-hidden bg-white print:hidden">
-        <div className="absolute -top-40 -left-24 size-[36rem] rounded-full bg-[oklch(0.9_0.09_155/0.55)] blur-3xl" />
-        <div className="absolute top-[18%] -right-32 size-[34rem] rounded-full bg-[oklch(0.93_0.07_210/0.5)] blur-3xl" />
-        <div className="absolute bottom-[-18%] left-[28%] size-[38rem] rounded-full bg-[oklch(0.95_0.08_95/0.5)] blur-3xl" />
+        <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: "url('/backgrounds/rice-field.jpg')" }} />
       </div>
       <a
         href="#main"

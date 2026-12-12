@@ -124,7 +124,8 @@ class CropRequest(BaseModel):
     @field_validator("commodity")
     @classmethod
     def validate_commodity(cls, value: str) -> str:
-        _validate_crop(value)
+        if value not in CROP_IDS:
+            raise ValueError(f"Unknown crop '{value}'.")
         return value
 
 

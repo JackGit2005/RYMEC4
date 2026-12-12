@@ -629,7 +629,7 @@
       "internal_error": "The server had an unexpected problem.",
       "service_unavailable": "This service is not available right now.",
       "no_dataset": "No market data has been imported yet.",
-      "no_series": "The dataset has no records for this crop and market.",
+      "no_series": "The active dataset has no historical records for this crop and market. Import a verified CSV with price and arrival history for this produce to enable forecasts and analytics.",
       "dataset_not_found": "That dataset no longer exists.",
       "missing_columns": "Required columns are missing: {{missing}}.",
       "empty_file": "The file is empty.",

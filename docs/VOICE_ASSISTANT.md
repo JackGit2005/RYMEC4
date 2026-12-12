@@ -12,12 +12,17 @@ Browser (VoiceAssistant.tsx)                     Backend (FastAPI)
  2. POST /api/v1/voice/session  ───────────────▶  no ELEVENLABS_API_KEY  → {mode: "public", agent_id}
                                                   with ELEVENLABS_API_KEY → {mode: "token", conversation_token}
                                                   (the key is used only here, to get a short-lived token)
- 3. startSession({agentId | conversationToken, connectionType: "webrtc", clientTools, dynamicVariables, overrides})
-                                    ◀════════ voice call (WebRTC) with the ElevenLabs agent ═══════▶
+ 3. startSession({agentId + "websocket" | conversationToken + "webrtc", clientTools, dynamicVariables, overrides})
+                                    ◀════════ voice call with the ElevenLabs agent ═══════▶
  4. agent calls a client tool
     • data tool  → POST /api/v1/assistant/tools/{name}  (validated, rate limited, read-only)
     • navigation → React Router + MarketContext in the browser (fixed list of pages)
 ```
+
+The public agent uses a **WebSocket** call: the browser records the microphone itself and streams it to
+ElevenLabs. On a Windows PC the WebRTC call played the agent's voice but delivered 0 seconds of
+microphone audio (ElevenLabs log: `asr_usage.total_audio_input_seconds: 0`, user turns `user_turn_timeout`).
+Token mode stays on WebRTC, because a conversation token works only with WebRTC.
 
 * **Public mode (default, no key needed):** the AgriSense agent is public in ElevenLabs, so the
   browser connects with the agent ID alone. The agent ID is not a secret.

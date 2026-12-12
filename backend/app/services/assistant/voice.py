@@ -28,7 +28,7 @@ def public_config(settings: Settings) -> dict[str, object]:
     return {
         "voice_configured": settings.voice_configured,
         "mode": settings.voice_mode,
-        "connection_type": "webrtc",
+        "connection_type": "webrtc" if settings.voice_mode == "token" else "websocket",
         "languages": ["en", "kn", "hi", "mr", "te", "ta", "ml"],
     }
 
@@ -42,7 +42,9 @@ def conversation_token(settings: Settings, transport: httpx.BaseTransport | None
         # Public agent: no secret involved; the agent ID is public by design.
         return {
             "agent_id": settings.elevenlabs_agent_id.strip(),
-            "connection_type": "webrtc",
+            # WebSocket: the browser streams the microphone itself, which works on PCs where the
+            # WebRTC call played the agent's voice but sent no microphone audio.
+            "connection_type": "websocket",
             "mode": "public",
         }
     url = settings.elevenlabs_base_url.rstrip("/") + TOKEN_PATH

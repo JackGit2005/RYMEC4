@@ -215,10 +215,15 @@ function VoicePanel() {
         setMic('denied')
         return
       }
-      let auth: { conversationToken: string } | { agentId: string }
+      let auth: { conversationToken: string; connectionType: 'webrtc' } | { agentId: string; connectionType: 'websocket' | 'webrtc' }
       try {
         const session = await api.voiceSession()
-        auth = session.mode === 'public' ? { agentId: session.agent_id } : { conversationToken: session.conversation_token }
+        // Public agent: WebSocket, where the browser streams the microphone itself. Some Windows PCs played the
+        // agent's voice over WebRTC but sent ElevenLabs no microphone audio at all.
+        auth =
+          session.mode === 'public'
+            ? { agentId: session.agent_id, connectionType: session.connection_type === 'webrtc' ? 'webrtc' : 'websocket' }
+            : { conversationToken: session.conversation_token, connectionType: 'webrtc' }
       } catch (e) {
         const info = describeError(e)
         setProblem(info.serverMessage ?? t('voiceAssistant.errors.generic'))
@@ -230,7 +235,6 @@ function VoicePanel() {
       lastContext.current = ''
       conversation.startSession({
         ...auth,
-        connectionType: 'webrtc',
         inputDeviceId: micId || undefined,
         clientTools,
         dynamicVariables: contextVars(),

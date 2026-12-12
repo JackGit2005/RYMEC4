@@ -114,6 +114,7 @@ describe('AgriSense voice assistant panel', () => {
     expect(session).toHaveBeenCalledOnce()
     const opts = conv.startSession.mock.calls[0][0]
     expect(opts.conversationToken).toBe('tok-1')
+    expect(opts.connectionType).toBe('webrtc')
     // The greeting comes from the agent's language preset; overriding first_message is refused by ElevenLabs.
     expect(opts.overrides.agent).toEqual({ language: 'kn' })
     expect(opts.dynamicVariables).toMatchObject({ current_page: 'mandiPrices', language: 'kn' })
@@ -124,7 +125,7 @@ describe('AgriSense voice assistant panel', () => {
 
   it('connects to the public agent by its ID when the server has no ElevenLabs key', async () => {
     setMic(async () => ({ getTracks: () => [{ stop: vi.fn() }] }) as unknown as MediaStream)
-    vi.spyOn(api, 'voiceSession').mockResolvedValue({ mode: 'public', agent_id: 'agent_public1', connection_type: 'webrtc' })
+    vi.spyOn(api, 'voiceSession').mockResolvedValue({ mode: 'public', agent_id: 'agent_public1', connection_type: 'websocket' })
     renderAt('/')
     await openPanel()
     fireEvent.click(screen.getByRole('button', { name: new RegExp(en.voiceAssistant.start) }))
@@ -132,7 +133,8 @@ describe('AgriSense voice assistant panel', () => {
     const opts = conv.startSession.mock.calls[0][0]
     expect(opts.agentId).toBe('agent_public1')
     expect(opts.conversationToken).toBeUndefined()
-    expect(opts.connectionType).toBe('webrtc')
+    // WebSocket: the browser streams the microphone itself.
+    expect(opts.connectionType).toBe('websocket')
   })
 
   it('explains a blocked microphone and does not start a session', async () => {

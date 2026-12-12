@@ -51,7 +51,7 @@ def test_voice_session_public_agent_without_key(client, monkeypatch):
     assert r.status_code == 200, r.text
     assert r.json() == {
         "agent_id": "agent_9701m9p1k2n3ek1942dwszt6zng6",
-        "connection_type": "webrtc",
+        "connection_type": "websocket",
         "mode": "public",
     }
 

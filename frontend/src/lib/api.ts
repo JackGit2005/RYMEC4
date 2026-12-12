@@ -144,7 +144,7 @@ export const api = {
 
   // ---- AgriSense Voice Assistant (the ElevenLabs key never reaches the browser) ----
   voiceConfig: () =>
-    get<{ voice_configured: boolean; mode: 'token' | 'public' | 'off'; connection_type: 'webrtc'; languages: string[] }>(
+    get<{ voice_configured: boolean; mode: 'token' | 'public' | 'off'; connection_type: 'webrtc' | 'websocket'; languages: string[] }>(
       '/voice/config',
     ),
   /** 'token' mode: short-lived token for a private agent. 'public' mode: the public agent's ID (not a secret). */
@@ -152,7 +152,7 @@ export const api = {
     (
       await apiClient.post<
         | { mode: 'token'; conversation_token: string; connection_type: 'webrtc' }
-        | { mode: 'public'; agent_id: string; connection_type: 'webrtc' }
+        | { mode: 'public'; agent_id: string; connection_type: 'webrtc' | 'websocket' }
       >('/voice/session')
     ).data,
   /** Read-only data tool used by the voice agent; returns the server's JSON (ok: false for expected problems). */

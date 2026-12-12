@@ -13,7 +13,7 @@
 | 9 ElevenLabs | Done | Agent `agent_9701m9p1k2n3ek1942dwszt6zng6`, 17 tools, 15 KB docs, RAG, Claude Sonnet 5.5 |
 | 10 Security | Done | See `docs/VOICE_ASSISTANT.md` |
 | 11 UX | Done | |
-| 12 Tests | Done | Backend pytest all pass; frontend vitest 79 pass |
+| 12 Tests | Done | Backend pytest all pass; frontend vitest 82 pass |
 | 13 Docs | Done | README section, voice guide |
 
 ## Remaining (needs you)

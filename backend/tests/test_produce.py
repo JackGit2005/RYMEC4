@@ -38,31 +38,35 @@ def test_live_produce_prices_map_internal_crop_and_preserve_source(monkeypatch, 
     def fake_urlopen(request, timeout):
         captured["url"] = request.full_url
         captured["timeout"] = timeout
-        return FakeResponse({
-            "data": [{
-                "date": "2026-12-12",
-                "state": "Karnataka",
-                "district": "Dharwad",
-                "market": "APMC Hubballi",
-                "commodity": "Potato",
-                "variety": "Local",
-                "grade": "FAQ",
-                "min_price": 1200,
-                "max_price": 1800,
-                "modal_price": 1500,
-            }],
-            "meta": {
-                "total": 1,
-                "note": "Prices in rupees per quintal.",
-                "source": {
-                    "name": "Agmarknet daily market reports",
-                    "url": "https://www.data.gov.in/resource/example",
-                    "licence": "Government Open Data License - India",
-                    "attribution": "Mandi prices from Agmarknet.",
-                    "retrieved": "2026-12-12T10:00:00Z",
+        return FakeResponse(
+            {
+                "data": [
+                    {
+                        "date": "2026-12-12",
+                        "state": "Karnataka",
+                        "district": "Dharwad",
+                        "market": "APMC Hubballi",
+                        "commodity": "Potato",
+                        "variety": "Local",
+                        "grade": "FAQ",
+                        "min_price": 1200,
+                        "max_price": 1800,
+                        "modal_price": 1500,
+                    }
+                ],
+                "meta": {
+                    "total": 1,
+                    "note": "Prices in rupees per quintal.",
+                    "source": {
+                        "name": "Agmarknet daily market reports",
+                        "url": "https://www.data.gov.in/resource/example",
+                        "licence": "Government Open Data License - India",
+                        "attribution": "Mandi prices from Agmarknet.",
+                        "retrieved": "2026-12-12T10:00:00Z",
+                    },
                 },
-            },
-        })
+            }
+        )
 
     monkeypatch.setattr(produce, "urlopen", fake_urlopen)
     response = client.get(

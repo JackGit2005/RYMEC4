@@ -15,16 +15,16 @@ export function PageHeader({ navKey, actions }: PageHeaderProps) {
   const Icon = item.icon
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex items-start gap-4">
+      <div className="flex min-w-0 items-start gap-3">
         <div className="glass-dark text-sidebar-primary flex size-12 shrink-0 items-center justify-center rounded-2xl border">
           <Icon className="size-6" aria-hidden />
         </div>
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">{t(`nav.items.${navKey}.label`)}</h1>
+          <h1 className="text-2xl [overflow-wrap:anywhere] font-bold tracking-tight text-white sm:text-3xl">{t(`nav.items.${navKey}.label`)}</h1>
           <p className="mt-1 max-w-2xl text-base text-white/80">{t(`nav.items.${navKey}.description`)}</p>
         </div>
       </div>
-      {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }

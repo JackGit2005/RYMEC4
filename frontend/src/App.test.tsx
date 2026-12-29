@@ -262,3 +262,31 @@ describe('backend health', () => {
     expect(screen.getByText(kn.health.unreachable)).toBeInTheDocument()
   })
 })
+
+describe('farmer dashboard corrections', () => {
+  it('keeps AgriVoice unloaded before a user requests it', () => {
+    renderAt('/')
+    expect(screen.getByRole('button', { name: en.nav.voice })).toBeInTheDocument()
+    expect(document.querySelector('script[src*="convai-widget"]')).toBeNull()
+    expect(document.querySelector('elevenlabs-convai')).toBeNull()
+  })
+
+  it('exposes the complete mobile navigation and translated close action', async () => {
+    renderAt('/')
+    fireEvent.click(screen.getByRole('button', { name: en.nav.openMenu }))
+    const drawer = within(await screen.findByRole('dialog'))
+    expect(drawer.getAllByRole('link')).toHaveLength(NAV_ITEMS.length)
+    expect(drawer.getByRole('button', { name: en.nav.close })).toBeInTheDocument()
+  })
+
+  it('labels filled values separately and preserves the calendar date', () => {
+    const { container } = render(
+      <TooltipProvider>
+        <MarketPriceCard data={{ crop: 'tomato', market: 'hubballi', price: 2100, observedOn: '2026-12-10', imputed: true }} />
+      </TooltipProvider>,
+    )
+    expect(screen.getByText(en.priceCard.filled)).toBeInTheDocument()
+    expect(screen.queryByText(en.provenance.observed.label)).not.toBeInTheDocument()
+    expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-12-10')
+  })
+})

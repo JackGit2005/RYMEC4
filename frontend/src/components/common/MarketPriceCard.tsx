@@ -53,7 +53,7 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
   const style = trend ? TREND_STYLE[trend.trend] : null
 
   return (
-    <article className="glass flex flex-col gap-3 rounded-2xl p-4" aria-label={`${t(`crops.${data.crop}`)} — ${t(`markets.${data.market}`)}`}>
+    <article className="flex min-w-0 flex-col gap-3 rounded-xl border bg-white/85 p-3" aria-label={`${t(`crops.${data.crop}`)} — ${t(`markets.${data.market}`)}`}>
       <header className="flex items-center gap-3">
         <CropIcon crop={data.crop} className="size-11" />
         <div className="min-w-0 flex-1">
@@ -62,13 +62,14 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
         </div>
       </header>
       <div className="flex flex-wrap gap-1">
-        {/* Synthetic records are never labelled "observed". */}
-        <DataProvenanceBadge kind={data.isSynthetic ? 'synthetic' : 'observed'} />
+        {data.isSynthetic && <DataProvenanceBadge kind="synthetic" />}
+        {!data.isSynthetic && !data.imputed && <DataProvenanceBadge kind="observed" />}
+        {data.imputed && <span className="text-sm font-semibold text-amber-800">{t('priceCard.filled')}</span>}
       </div>
       <div>
         <div className="text-muted-foreground text-xs font-medium tracking-wide uppercase">{t('priceCard.latestPrice')}</div>
-        <div className="flex items-baseline gap-2">
-          <span className="text-3xl font-bold tabular-nums">{formatCurrency(data.price)}</span>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <span className="text-2xl font-bold tabular-nums">{formatCurrency(data.price)}</span>
           <span className="text-muted-foreground text-sm">{t('units.perQuintalShort')}</span>
         </div>
       </div>
@@ -81,15 +82,14 @@ export function MarketPriceCard({ data }: { data: MarketPrice }) {
       ) : (
         <div className="text-muted-foreground text-sm">{t('priceCard.noTrend')}</div>
       )}
-      <footer className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-sm">
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarDays className="size-4" aria-hidden />
-          {t('priceCard.observedOn', { date: formatDate(data.observedOn, lang) })}
+      <footer className="text-muted-foreground mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-sm">
+        <span className="inline-flex min-w-0 items-center gap-1.5">
+          <CalendarDays className="size-4 shrink-0" aria-hidden />
+          <time dateTime={data.observedOn}>{formatDate(data.observedOn, lang)}</time>
         </span>
         {data.arrivalQtl !== null && data.arrivalQtl !== undefined && (
           <span>{t('priceCard.arrivals', { qty: formatNumber(data.arrivalQtl, 0) })}</span>
         )}
-        {data.imputed && <span className="font-semibold text-amber-700">{t('priceCard.filled')}</span>}
       </footer>
     </article>
   )

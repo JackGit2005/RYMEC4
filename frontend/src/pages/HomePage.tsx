@@ -40,19 +40,19 @@ function Hero() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,oklch(0.2_0.06_155/0.82)_0%,oklch(0.22_0.06_155/0.65)_60%,oklch(0.2_0.06_155/0.55)_100%)] md:bg-[linear-gradient(90deg,oklch(0.18_0.06_155/0.9)_0%,oklch(0.2_0.06_155/0.72)_42%,oklch(0.2_0.06_155/0.08)_72%)]" />
       <FarmerFigure className="absolute right-[3%] bottom-0 -z-10 hidden h-[86%] max-h-[470px] md:block" />
       <img aria-hidden alt="" src={ILLUSTRATIONS.cropsForeground} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full select-none" />
-      <div className="grid gap-6 p-5 pb-16 sm:p-8 sm:pb-20 md:grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)] lg:p-10 lg:pb-24">
-        <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-4">
-            <FarmerAvatar decorative className="size-16 md:hidden" />
+      <div className="grid gap-6 p-4 pb-12 sm:p-7 sm:pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,0.63fr)] lg:p-8 lg:pb-16">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex items-center gap-3">
+            <FarmerAvatar decorative className="size-12 shrink-0 md:hidden" />
             <div>
-              <h1 id="hero-title" className="text-3xl font-extrabold tracking-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
+              <h1 id="hero-title" className="text-2xl font-extrabold tracking-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
                 {t('home.hero.greeting')}
               </h1>
-              <p className="text-sidebar-primary mt-2 text-xl font-semibold sm:text-2xl">{t('home.hero.subtitle')}</p>
+              <p className="text-sidebar-primary mt-1 text-lg font-semibold sm:text-2xl">{t('home.hero.subtitle')}</p>
             </div>
           </div>
-          <p className="max-w-xl text-base text-white/85 sm:text-lg">{t('home.hero.helper')}</p>
-          <div className="max-w-xl">
+          <p className="max-w-2xl text-base text-white/85 sm:text-lg">{t('home.hero.helper')}</p>
+          <div className="max-w-2xl">
             <SellForm />
           </div>
         </div>
@@ -74,15 +74,17 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="glass rounded-2xl p-1">
+        <div className="glass w-full rounded-2xl p-3 sm:max-w-xs">
           <CropPicker value={crop} onChange={setCrop} />
         </div>
       </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Section className="lg:col-span-2" icon={<Tag className="size-5" />} title={t('home.prices.title')} subtitle={t('home.prices.subtitle')} actions={<MoreLink to="marketPrices">{t('home.prices.viewAll')}</MoreLink>}>
+      <div className="grid gap-5 min-[88rem]:grid-cols-[minmax(0,1fr)_19rem]">
+        <Section className="@container" icon={<Tag className="size-5" />} title={t('home.prices.title')} subtitle={t('home.prices.subtitle')} actions={<MoreLink to="marketPrices">{t('home.prices.viewAll')}</MoreLink>}>
           <QueryView q={prices}>
-            {(d) => (
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {(d) => d.prices.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t('produce.noHistoricalPrices')}</p>
+            ) : (
+              <div className="grid gap-3 @min-[31rem]:grid-cols-2 @min-[42rem]:grid-cols-3">
                 {d.prices.map((p) => (
                   <MarketPriceCard key={`${p.commodity}-${p.market}`} data={toMarketPrice(p, synthetic)} />
                 ))}
@@ -92,7 +94,7 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
         </Section>
         <AssistantPanel insights={insights} loading={intel.loading} />
       </div>
-      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 min-[88rem]:grid-cols-3">
         <Section icon={<Store className="size-5" />} title={t('home.best.title')} subtitle={t('home.best.subtitle')}>
           {lastSearch ? (
             <div className="flex flex-col gap-3">
@@ -119,7 +121,7 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
             {(d) => (
               <ul className="flex flex-col gap-2">
                 {d.markets.map((m) => (
-                  <li key={m.market} className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2">
+                  <li key={m.market} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2">
                     <span className="font-medium">{t(`markets.${m.market}`)}</span>
                     {m.available && m.end ? (
                       <span className="flex items-center gap-2">
@@ -135,7 +137,7 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
             )}
           </QueryView>
         </Section>
-        <Section className="md:col-span-2 xl:col-span-1" icon={<Bell className="size-5" />} title={t('home.alerts.title')} subtitle={t('home.alerts.subtitle')} actions={<MoreLink to="alerts">{t('home.alerts.viewAll')}</MoreLink>}>
+        <Section className="md:col-span-2 min-[88rem]:col-span-1" icon={<Bell className="size-5" />} title={t('home.alerts.title')} subtitle={t('home.alerts.subtitle')} actions={<MoreLink to="alerts">{t('home.alerts.viewAll')}</MoreLink>}>
           <QueryView q={intel} slow>
             {() =>
               alerts.length ? (

@@ -17,6 +17,7 @@ export function LoadingState({ title, className }: { title?: string; className?:
 }
 
 interface EmptyStateProps {
+  heading?: 'h1' | 'h3'
   title: string
   description?: ReactNode
   className?: string
@@ -27,7 +28,7 @@ interface EmptyStateProps {
 }
 
 /** Shown when a request succeeded but there is nothing to display. */
-export function EmptyState({ title, description, className, icon, farmer, children }: EmptyStateProps) {
+export function EmptyState({ heading: Heading = 'h3', title, description, className, icon, farmer, children }: EmptyStateProps) {
   return (
     <div className={cn('flex flex-col items-center justify-center rounded-xl border border-dashed border-border px-6 py-10 text-center', className)}>
       {farmer ? (
@@ -37,7 +38,7 @@ export function EmptyState({ title, description, className, icon, farmer, childr
           {icon ?? <Inbox className="size-6" aria-hidden />}
         </div>
       )}
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <Heading className="text-lg font-semibold">{title}</Heading>
       {description && <div className="text-muted-foreground mt-1 max-w-md text-base">{description}</div>}
       {children && <div className="mt-5">{children}</div>}
     </div>

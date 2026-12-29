@@ -172,3 +172,13 @@ describe('preferences (device storage)', () => {
     })
   })
 })
+
+describe('market calendar dates', () => {
+  it('rejects missing, invalid and rolled-over dates in both languages', () => {
+    for (const lang of ['en', 'kn'] as const) {
+      expect(formatDate('', lang)).toBe('—')
+      expect(formatDate('2026-02-29', lang)).toBe('—')
+      expect(formatDate('bad-date', lang)).toBe('—')
+    }
+  })
+})

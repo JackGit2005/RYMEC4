@@ -9,7 +9,7 @@ export function NotFoundPage() {
   return (
     <Card>
       <CardContent>
-        <EmptyState farmer title={t('notFound.title')} description={t('notFound.description')}>
+        <EmptyState heading="h1" farmer title={t('notFound.title')} description={t('notFound.description')}>
           <Button asChild size="lg">
             <Link to="/">{t('notFound.back')}</Link>
           </Button>

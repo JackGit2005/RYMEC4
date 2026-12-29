@@ -23,7 +23,13 @@ export function formatPercent(fraction: number): string {
 
 export function formatDate(value: string | Date, lang: Language): string {
   const d = typeof value === 'string' ? new Date(value) : value
-  return new Intl.DateTimeFormat(DATE_LOCALE[lang], { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
+  if (!Number.isFinite(d.getTime())) return '—'
+  // A mandi calendar date must stay on the reported day in every viewer timezone.
+  const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  if (dateOnly && d.toISOString().slice(0, 10) !== value) return '—'
+  return new Intl.DateTimeFormat(DATE_LOCALE[lang], {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: dateOnly ? 'UTC' : undefined,
+  }).format(d)
 }
 
 export function formatDateTime(value: string | Date, lang: Language): string {

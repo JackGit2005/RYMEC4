@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ILLUSTRATIONS } from '@/lib/assets'
-import { AgriVoiceWidget } from './AgriVoiceWidget'
 import { MobileBottomNav } from './MobileBottomNav'
 import { Sidebar } from './Sidebar'
 import { Topbar } from './Topbar'
@@ -27,14 +26,13 @@ export function AppShell() {
         {t('app.skipToContent')}
       </a>
       <Sidebar />
-      <div className="lg:pl-68 print:pl-0">
+      <div className="min-[72rem]:pl-76 print:pl-0">
         <Topbar />
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 lg:py-8">
+        <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-6 min-[72rem]:py-7">
           <Outlet />
         </main>
       </div>
       <MobileBottomNav />
-      <AgriVoiceWidget />
     </div>
   )
 }

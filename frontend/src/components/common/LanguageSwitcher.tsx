@@ -39,7 +39,7 @@ export function LanguageSwitcher({ tone = 'dark', size = 'sm', className }: Lang
             onClick={() => void setLanguage(lng)}
             className={cn(
               'rounded-full font-semibold transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60',
-              size === 'lg' ? 'min-h-11 px-5 text-base' : 'min-h-9 px-3.5 text-sm',
+              size === 'lg' ? 'min-h-11 px-5 text-base' : 'min-h-10 px-2 sm:px-3.5 text-sm',
               active
                 ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm'
                 : tone === 'dark'

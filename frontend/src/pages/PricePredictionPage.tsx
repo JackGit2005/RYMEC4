@@ -110,7 +110,7 @@ function Accuracy({ f }: { f: ForecastResponse }) {
   )
 }
 
-function Content({ version }: { version: number }) {
+function Content({ version, synthetic }: { version: number; synthetic: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language as Language
   const { isAdvanced } = useMode()
@@ -149,7 +149,7 @@ function Content({ version }: { version: number }) {
                   subtitle={t('prediction.startsAfter', { date: formatDate(f.last_observed_date, lang) })}
                   actions={
                     <>
-                      <DataProvenanceBadge kind="observed" />
+                      <DataProvenanceBadge kind={synthetic ? 'synthetic' : 'observed'} />
                       <DataProvenanceBadge kind="forecast" />
                     </>
                   }
@@ -241,7 +241,7 @@ export function PricePredictionPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader navKey="pricePrediction" />
-      <DataGate>{(_, v) => <Content version={v} />}</DataGate>
+      <DataGate>{(dataset, v) => <Content version={v} synthetic={dataset.source_type === 'synthetic'} />}</DataGate>
     </div>
   )
 }

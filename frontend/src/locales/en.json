@@ -24,11 +24,18 @@
       "main": "Farmer menu",
       "tools": "Planning & data"
     },
+    "close": "Close",
+    "voice": "Open AgriVoice",
+    "voiceStart": "Start voice chat",
+    "voiceEnd": "End conversation",
+    "voiceMin": "Minimize",
+    "voiceInfo": "Voice chat uses ElevenLabs. Allow microphone access only if you want to talk.",
+    "voiceError": "Voice chat unavailable. Close and try again.",
     "openMenu": "Open menu",
     "menuTitle": "Menu",
     "more": "More",
     "items": {
-      "home": { "label": "Home", "technical": "Dashboard", "description": "Today's market situation and the quickest way to find the best market." },
+      "home": { "label": "Home", "technical": "Dashboard", "description": "Market prices and the quickest way to find the best market." },
       "myCrops": { "label": "My Crops", "technical": "Farmer preferences", "description": "Save the crops you grow, your usual quantity and your location." },
       "marketPrices": { "label": "Market Prices", "technical": "Market intelligence", "description": "Recorded prices and crop arrivals in each market." },
       "pricePrediction": { "label": "Price Prediction", "technical": "Price forecasting", "description": "Expected prices for the coming days, with how accurate the method has been." },
@@ -101,8 +108,8 @@
       "helper": "Tell us what you want to sell. We compare markets after transport costs, not just by price."
     },
     "prices": {
-      "title": "Today's market prices",
-      "subtitle": "Latest recorded price in each market",
+      "title": "Latest market prices",
+      "subtitle": "Check each market’s record date before selling.",
       "viewAll": "All prices"
     },
     "best": {
@@ -134,7 +141,7 @@
     "market": "Where are you now?",
     "marketPlaceholder": "Choose your town",
     "when": "When will you sell?",
-    "today": "Today (latest recorded price)",
+    "today": "Latest price on record",
     "inDays_one": "In {{count}} day (predicted price)",
     "inDays_other": "In {{count}} days (predicted price)",
     "submit": "Find Best Market"
@@ -195,7 +202,7 @@
     "saved": "Saved! Your crops will be filled in automatically.",
     "storedNote": "Saved only on this device. Nothing is sent to the server.",
     "selected": "Selected",
-    "todayTitle": "Your crops today",
+    "todayTitle": "Latest prices for your crops",
     "todayEmpty": "Choose your crops above to see their prices here."
   },
   "marketPrices": {
@@ -526,7 +533,7 @@
     "demoTitle": "Demo data",
     "demoText": "No real data yet? Create a synthetic dataset to try every feature. It is always labelled SYNTHETIC DEMO DATA and never presented as real prices.",
     "demoButton": "Create synthetic demo data",
-    "liveNote": "Live Agmarknet / eNAM connection is not available in this version. Download records from those portals and upload them here as CSV."
+    "liveNote": "For historical analysis, upload a CSV from Agmarknet or eNAM. Daily mandi reports are shown separately on Market Prices."
   },
   "advanced": {
     "statsTitle": "Price behaviour (last 90 days)",

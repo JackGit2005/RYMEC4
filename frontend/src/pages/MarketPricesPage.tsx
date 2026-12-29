@@ -6,7 +6,6 @@ import { ChangeText } from '@/components/common/Badges'
 import { CropPicker } from '@/components/common/CropPicker'
 import { ProduceMarketBoard } from '@/components/produce/ProduceMarketBoard'
 import { DataGate } from '@/components/common/DataGate'
-import { DataProvenanceBadge } from '@/components/common/DataProvenanceBadge'
 import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
 import { PageHeader } from '@/components/common/PageHeader'
 import { QueryView } from '@/components/common/QueryView'
@@ -45,7 +44,7 @@ function Content({ version, synthetic }: { version: number; synthetic: boolean }
           options={PERIODS.map((p) => ({ value: p, label: t('pickers.lastDays', { count: p }) }))}
         />
       </div>
-      <Section icon={<Tag className="size-5" />} title={t('marketPrices.latestTitle')} actions={<DataProvenanceBadge kind="observed" />}>
+      <Section icon={<Tag className="size-5" />} title={t('marketPrices.latestTitle')}>
         <QueryView q={prices}>
           {(d) =>
             d.prices.length === 0 ? (

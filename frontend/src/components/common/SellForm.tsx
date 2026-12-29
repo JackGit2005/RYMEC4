@@ -100,14 +100,14 @@ export function SellForm({
     <form
       onSubmit={onSubmit}
       noValidate
-      className="glass flex flex-col gap-4 rounded-2xl p-5 sm:p-6"
+      className="glass @container flex min-w-0 flex-col gap-4 rounded-2xl p-4 sm:p-5"
       aria-labelledby="sell-form-title"
     >
       <h2 id="sell-form-title" className="text-xl font-bold">
         {t('sellForm.title')}
       </h2>
 
-      <div className="grid gap-4">
+      <div className="grid gap-4 @min-[29rem]:grid-cols-2">
         <FormField
           id="sell-crop"
           label={t('sellForm.crop')}
@@ -151,51 +151,52 @@ export function SellForm({
         </FormField>
       </div>
 
-      <FormField
-        id="sell-market"
-        label={t('sellForm.market')}
-        error={tErr(errors.market)}
-      >
-        {(aria) => (
-          <NativeSelect
-            {...aria}
-            value={values.market}
-            onChange={(e) => update('market')(e.target.value)}
-          >
-            <option value="">
-              {t('sellForm.marketPlaceholder')}
-            </option>
-
-            {LOCATION_IDS.map((m) => (
-              <option key={m} value={m}>
-                {t(`locations.${m}`)}
+      <div className="grid gap-4 @min-[29rem]:grid-cols-2">
+        <FormField
+          id="sell-market"
+          label={t('sellForm.market')}
+          error={tErr(errors.market)}
+        >
+          {(aria) => (
+            <NativeSelect
+              {...aria}
+              value={values.market}
+              onChange={(e) => update('market')(e.target.value)}
+            >
+              <option value="">
+                {t('sellForm.marketPlaceholder')}
               </option>
-            ))}
-          </NativeSelect>
-        )}
-      </FormField>
 
-      <FormField
-        id="sell-days"
-        label={t('sellForm.when')}
-      >
-        {(aria) => (
-          <NativeSelect
-            {...aria}
-            value={values.days ?? '0'}
-            onChange={(e) => update('days')(e.target.value)}
-          >
-            {SELL_DAY_OPTIONS.map((d) => (
-              <option key={d} value={String(d)}>
-                {d === 0
-                  ? t('sellForm.today')
-                  : t('sellForm.inDays', { count: d })}
-              </option>
-            ))}
-          </NativeSelect>
-        )}
-      </FormField>
+              {LOCATION_IDS.map((m) => (
+                <option key={m} value={m}>
+                  {t(`locations.${m}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </FormField>
 
+        <FormField
+          id="sell-days"
+          label={t('sellForm.when')}
+        >
+          {(aria) => (
+            <NativeSelect
+              {...aria}
+              value={values.days ?? '0'}
+              onChange={(e) => update('days')(e.target.value)}
+            >
+              {SELL_DAY_OPTIONS.map((d) => (
+                <option key={d} value={String(d)}>
+                  {d === 0
+                    ? t('sellForm.today')
+                    : t('sellForm.inDays', { count: d })}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </FormField>
+      </div>
       <Button type="submit" size="xl" className="w-full">
         <Search />
         {t('sellForm.submit')}

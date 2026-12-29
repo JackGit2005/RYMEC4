@@ -19,7 +19,7 @@ import { api } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import { loadPreferences } from '@/lib/preferences'
 
-function Content({ version }: { version: number }) {
+function Content({ version, synthetic }: { version: number; synthetic: boolean }) {
   const { t } = useTranslation()
   const { isAdvanced } = useMode()
   const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
@@ -31,7 +31,7 @@ function Content({ version }: { version: number }) {
         {(d) => (
           <>
             <div className="grid gap-6 lg:grid-cols-2">
-              <Section icon={<BarChart3 className="size-5" />} title={t('supplyDemand.chartTitle')} subtitle={t('supplyDemand.explain')} actions={<DataProvenanceBadge kind="observed" />}>
+              <Section icon={<BarChart3 className="size-5" />} title={t('supplyDemand.chartTitle')} subtitle={t('supplyDemand.explain')} actions={<DataProvenanceBadge kind={synthetic ? 'synthetic' : 'observed'} />}>
                 <GroupedBars
                   label={t('supplyDemand.chartTitle')}
                   data={d.rows.map((r) => ({ name: t(`markets.${r.market}`), supply: r.supply_qtl_per_day, demand: r.demand_qtl_per_day }))}
@@ -103,7 +103,7 @@ export function SupplyDemandPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader navKey="supplyDemand" />
-      <DataGate>{(_, v) => <Content version={v} />}</DataGate>
+      <DataGate>{(dataset, v) => <Content version={v} synthetic={dataset.source_type === 'synthetic'} />}</DataGate>
     </div>
   )
 }

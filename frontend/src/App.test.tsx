@@ -65,19 +65,20 @@ afterEach(() => vi.restoreAllMocks())
 describe('navigation', () => {
   it('lists all 12 sections with working links', async () => {
     renderAt('/')
+    expect(await screen.findAllByText(en.status.apiOnline)).not.toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: en.nav.openMenu }))
     const nav = screen.getAllByRole('navigation', { name: en.nav.groups.main })[0]
     expect(NAV_ITEMS).toHaveLength(12)
     for (const item of NAV_ITEMS) {
       expect(within(nav).getByRole('link', { name: en.nav.items[item.key].label })).toHaveAttribute('href', item.path)
     }
-    expect(await screen.findAllByText(en.status.apiOnline)).not.toHaveLength(0)
   })
 
   it.each(['en', 'kn'] as const)('every page renders its heading in %s', async (lang) => {
     await act(() => i18n.changeLanguage(lang))
     for (const item of NAV_ITEMS) {
       const { unmount } = renderAt(item.path)
-      const expected = item.key === 'home' ? LOCALES[lang].home.hero.greeting : LOCALES[lang].nav.items[item.key].label
+      const expected = item.key === 'home' ? LOCALES[lang].app.name : LOCALES[lang].nav.items[item.key].label
       expect(screen.getByRole('heading', { level: 1, name: expected })).toBeInTheDocument()
       unmount()
     }
@@ -97,17 +98,21 @@ describe('navigation', () => {
 describe('language switcher', () => {
   it('switches the whole interface instantly and persists the choice', async () => {
     renderAt('/')
-    expect(screen.getByRole('heading', { level: 1, name: en.home.hero.greeting })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: en.app.name })).toBeInTheDocument()
     await act(async () => switchTo('ಕನ್ನಡ'))
-    expect(screen.getByRole('heading', { level: 1, name: kn.home.hero.greeting })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: kn.nav.items.alerts.label }).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { level: 1, name: kn.app.name })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: kn.home.hero.checkPrices })).toHaveAttribute('href', '/market-prices')
+    expect(screen.getByRole('link', { name: kn.home.hero.findMarket })).toHaveAttribute('href', '/best-market')
+    fireEvent.click(screen.getByRole('button', { name: kn.nav.openMenu }))
+    expect(screen.getByRole('link', { name: kn.nav.items.alerts.label })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: kn.nav.close }))
     expect(screen.getByRole('button', { name: new RegExp(kn.sellForm.submit) })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'ಕನ್ನಡ' })[0]).toHaveAttribute('aria-pressed', 'true')
     expect(document.documentElement.lang).toBe('kn')
     expect(window.localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe('kn')
     expect(detectInitialLanguage()).toBe('kn')
     await act(async () => switchTo('English'))
-    expect(screen.getByRole('heading', { level: 1, name: en.home.hero.greeting })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: en.app.name })).toBeInTheDocument()
   })
 })
 

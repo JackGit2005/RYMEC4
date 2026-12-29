@@ -11,7 +11,7 @@ export function BrandMark({ showTagline = true }: { showTagline?: boolean }) {
       </span>
       <div className="leading-tight">
         <div className="text-[15px] font-extrabold tracking-wide text-white">
-          AGRI <span className="text-sidebar-primary">INTELLIGENCE</span>
+          {t('app.name')}
         </div>
         {showTagline && <div className="text-sidebar-muted text-[10px] font-semibold tracking-[0.14em]">{t("app.tagline")}</div>}
       </div>

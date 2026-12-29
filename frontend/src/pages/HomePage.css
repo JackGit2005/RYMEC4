@@ -1,0 +1,187 @@
+@font-face {
+  font-family: Outfit;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/brand/outfit.woff2') format('woff2');
+}
+
+.agri-hero {
+  --inset: 5vw;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  color: white;
+  background: #333916;
+  font-family: Outfit, "Noto Sans Kannada Variable", sans-serif;
+}
+.agri-hero picture, .agri-hero::before, .agri-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.agri-hero picture { z-index: -3; }
+.agri-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 33%;
+  filter: saturate(.81);
+}
+.agri-hero::before {
+  content: "";
+  z-index: -2;
+  background: linear-gradient(to bottom, rgb(20 20 18 / 58%), transparent 27%, rgb(7 16 4 / 20%) 50%, rgb(6 12 4 / 44%));
+}
+.agri-hero::after {
+  content: "";
+  background: linear-gradient(to right, #fff1 1px, transparent 1px) left top / 18.5% 100%;
+}
+.agri-hero header {
+  display: flex;
+  align-items: center;
+  gap: 3.4vw;
+  min-height: max(64px, 9.6dvh);
+  padding: env(safe-area-inset-top) 3.4vw 0 4vw;
+  border-bottom: 1px solid #ffffff36;
+}
+.agri-logo {
+  display: flex;
+  align-items: center;
+  gap: .24em;
+  margin-right: auto;
+  font-size: clamp(21px, 2.15vw, 42px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+.agri-logo svg { width: 1.7em; }
+.agri-hero header > button svg { width: clamp(24px, 2.7vw, 48px); height: auto; stroke-width: 1.4; }
+.agri-languages {
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  padding: 0;
+  gap: 0;
+}
+.agri-languages button {
+  position: relative;
+  background: transparent;
+  color: white;
+  box-shadow: none;
+  font-size: clamp(16px, 1.42vw, 27px);
+  font-weight: 520;
+  min-height: 44px;
+  padding: 0 .65em;
+  text-shadow: 0 1px 5px #0008;
+}
+.agri-languages button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 1em;
+  top: calc(50% - .5em);
+  border-left: 1px solid white;
+}
+.agri-languages [aria-pressed=true] { text-decoration: underline; text-underline-offset: .45em; }
+.agri-intro {
+  margin: auto var(--inset) 0;
+  padding-top: 2rem;
+  text-shadow: 0 2px 12px #0005;
+}
+.agri-intro h1 {
+  width: fit-content;
+  font-size: min(15.9vw, 26dvh);
+  font-weight: 845;
+  line-height: .86;
+  letter-spacing: -.014em;
+  margin-left: -.025em;
+}
+.agri-intro p {
+  font-size: min(3.64vw, 5.9dvh);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+}
+.agri-hero #actions {
+  display: flex;
+  gap: 3.2vw;
+  align-items: center;
+  margin-top: 4.2dvh;
+  flex-wrap: wrap;
+}
+.agri-hero #actions a, .agri-voice button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 520;
+  line-height: 1.25;
+}
+.agri-hero #actions a:first-child {
+  font-size: clamp(18px, min(2.12vw, 3.5dvh), 38px);
+  gap: .55em;
+  padding: .54em .8em;
+  background: rgb(253 252 238 / 90%);
+  color: #141610;
+  border-radius: .16em;
+  text-shadow: none;
+}
+.agri-hero #actions svg { width: 1.22em; height: 1.22em; }
+.agri-hero #actions a:last-child {
+  font-size: clamp(17px, min(1.86vw, 3dvh), 34px);
+  text-decoration: underline;
+  text-underline-offset: .32em;
+  text-decoration-thickness: 1px;
+}
+.agri-voice {
+  align-self: flex-end;
+  padding: 5.6dvh 2.6vw max(4.6dvh, env(safe-area-inset-bottom));
+}
+.agri-voice button {
+  background: #fcf9ece0;
+  color: #13140e;
+  backdrop-filter: blur(8px);
+  font-size: clamp(16px, 1.58vw, 28px);
+  padding: .55em 1em;
+  gap: .8em;
+  border-radius: .6em;
+}
+.agri-voice button span { display: inline; border-left: 1px solid #16171280; padding-left: .8em; }
+.agri-voice button svg { color: inherit; width: 1.35em; height: 1.35em; fill: currentColor; }
+.agri-hero :is(button,a):focus-visible { outline: 3px solid white; outline-offset: 4px; box-shadow: 0 0 0 5px #15180a; }
+.agri-hero #actions a:first-child:hover, .agri-voice button:hover { background: white; }
+.agri-hero #actions a:last-child:hover { text-decoration-thickness: 2px; }
+@media (max-aspect-ratio: 1/1) {
+  .agri-hero { --inset: 6vw; }
+  .agri-hero img { object-position: 58% 40%; }
+  .agri-hero header { gap: 2vw; min-height: max(62px, 8.5dvh); padding-inline: 4vw 2vw; }
+  .agri-logo { font-size: clamp(19px, 5.5vw, 34px); }
+  .agri-languages button { font-size: clamp(14px, 3.65vw, 21px); }
+  .agri-intro h1 { font-size: 27.4vw; }
+  .agri-intro p { font-size: 7.8vw; }
+  .agri-hero #actions { align-items: flex-start; flex-direction: column; margin-top: 3.6dvh; gap: 1.15dvh; }
+  .agri-hero #actions a:first-child { font-size: clamp(18px, 5.8vw, 32px); padding: .55em .86em; }
+  .agri-hero #actions a:last-child { font-size: clamp(17px, 5.55vw, 29px); }
+  .agri-voice { align-self: center; padding: 17.7dvh 0 max(2.8dvh, env(safe-area-inset-bottom)); }
+  .agri-voice button { font-size: clamp(18px, 5.4vw, 28px); padding: .65em 2.18em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agri-hero img { animation: agri-settle 1.5s cubic-bezier(.2,.7,.2,1) both; }
+  @keyframes agri-settle { from { transform: scale(1.025); } to { transform: scale(1); } }
+  .agri-hero #actions svg { transition: transform 180ms ease-out; }
+  .agri-hero #actions a:hover svg { transform: translate(8%, -8%); }
+}
+.agri-dashboard #sell-quantity::placeholder { color: #49594e; opacity: 1; }
+.agri-dashboard form button[type="submit"] { background-color: #11603a; color: white; }
+.agri-dashboard form button[type="submit"]:hover { background-color: #09482a; }
+.agri-dashboard .glass > .border-dashed { border: 0; border-radius: 0; }
+.agri-dashboard a.bg-primary { background-color: #11603a; }
+.agri-dashboard a.bg-primary:hover { background-color: #09482a; }
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1) {
+  .agri-intro h1 { font-size: 22vw; }
+  .agri-intro p { font-size: 6.2vw; }
+  .agri-voice { padding-top: 10dvh; }
+}

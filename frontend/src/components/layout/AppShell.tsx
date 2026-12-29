@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useMatch } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ILLUSTRATIONS } from '@/lib/assets'
 import { MobileBottomNav } from './MobileBottomNav'
@@ -11,6 +11,7 @@ import { Topbar } from './Topbar'
  */
 export function AppShell() {
   const { t } = useTranslation()
+  if (useMatch('/')) return <Outlet />
   return (
     <div className="relative min-h-svh">
       <div aria-hidden className="fixed inset-0 -z-10 print:hidden">

@@ -1,13 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Bell, LineChart, Store, Tag } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bell, LineChart, Store, Tag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AlertCard } from '@/components/common/AlertCard'
 import { AssistantPanel, useInsights } from '@/components/common/AssistantPanel'
 import { ChangeText } from '@/components/common/Badges'
 import { CropPicker } from '@/components/common/CropPicker'
 import { DataGate } from '@/components/common/DataGate'
-import { FarmerAvatar, FarmerFigure } from '@/components/common/Illustrations'
+import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
+import { ModeSwitcher } from '@/components/common/ModeSwitcher'
+import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
+import { MobileMenu } from '@/components/layout/MobileBottomNav'
+import { AgriVoiceWidget } from '@/components/layout/AgriVoiceWidget'
 import { MarketPriceCard, toMarketPrice } from '@/components/common/MarketPriceCard'
 import { QueryView } from '@/components/common/QueryView'
 import { SellForm } from '@/components/common/SellForm'
@@ -17,7 +21,7 @@ import { type CropId } from '@/config/catalog'
 import { findNavItem, type NavKey } from '@/config/navigation'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
-import { ILLUSTRATIONS } from '@/lib/assets'
+import './HomePage.css'
 import { formatCurrency, formatNumber } from '@/lib/format'
 import { loadLastSellRequest, loadPreferences } from '@/lib/preferences'
 import { sellRequestToParams } from '@/lib/validation'
@@ -35,28 +39,33 @@ function MoreLink({ to, children }: { to: NavKey; children: ReactNode }) {
 function Hero() {
   const { t } = useTranslation()
   return (
-    <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/15 shadow-2xl" aria-labelledby="hero-title">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-cover bg-[70%_center]" style={{ backgroundImage: `url(${ILLUSTRATIONS.landscape})` }} />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,oklch(0.2_0.06_155/0.82)_0%,oklch(0.22_0.06_155/0.65)_60%,oklch(0.2_0.06_155/0.55)_100%)] md:bg-[linear-gradient(90deg,oklch(0.18_0.06_155/0.9)_0%,oklch(0.2_0.06_155/0.72)_42%,oklch(0.2_0.06_155/0.08)_72%)]" />
-      <FarmerFigure className="absolute right-[3%] bottom-0 -z-10 hidden h-[86%] max-h-[470px] md:block" />
-      <img aria-hidden alt="" src={ILLUSTRATIONS.cropsForeground} className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 w-full select-none" />
-      <div className="grid gap-6 p-4 pb-12 sm:p-7 sm:pb-16 md:grid-cols-[minmax(0,1fr)_minmax(0,0.63fr)] lg:p-8 lg:pb-16">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <FarmerAvatar decorative className="size-12 shrink-0 md:hidden" />
-            <div>
-              <h1 id="hero-title" className="text-2xl font-extrabold tracking-tight text-white drop-shadow sm:text-4xl lg:text-5xl">
-                {t('home.hero.greeting')}
-              </h1>
-              <p className="text-sidebar-primary mt-1 text-lg font-semibold sm:text-2xl">{t('home.hero.subtitle')}</p>
-            </div>
-          </div>
-          <p className="max-w-2xl text-base text-white/85 sm:text-lg">{t('home.hero.helper')}</p>
-          <div className="max-w-2xl">
-            <SellForm />
-          </div>
+    <section className="agri-hero" aria-labelledby="hero-title">
+      <picture aria-hidden="true">
+        <source media="(max-width: 768px)" srcSet="/brand/farmland-small.webp" />
+        <img src="/brand/farmland.webp" alt="" fetchPriority="high" />
+      </picture>
+      <a className="sr-only focus:not-sr-only focus:absolute focus:z-10" href="#actions">{t('app.skipToContent')}</a>
+      <header>
+        <Link className="agri-logo" to="/">
+          <svg viewBox="0 0 44 32" fill="currentColor" aria-hidden="true">
+            <path d="M17 27C12 12 28 4 42 2c-1 14-8 25-22 26l11-14zM14 29C6 30 2 24 1 17c8 0 14 3 13 12Z" />
+          </svg>
+          {t('app.name')}
+        </Link>
+        <LanguageSwitcher className="agri-languages" />
+        <MobileMenu />
+      </header>
+      <div className="agri-intro">
+        <h1 id="hero-title" lang="en">{t('app.name')}</h1>
+        <p>{t('home.hero.worth')}</p>
+        <div id="actions" tabIndex={-1}>
+          <Link to={findNavItem('marketPrices').path}>
+            {t('home.hero.checkPrices')} <ArrowUpRight aria-hidden="true" />
+          </Link>
+          <Link to={findNavItem('bestMarket').path}>{t('home.hero.findMarket')}</Link>
         </div>
       </div>
+      <div className="agri-voice"><AgriVoiceWidget /></div>
     </section>
   )
 }
@@ -159,9 +168,16 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
 
 export function HomePage() {
   return (
-    <div className="flex flex-col gap-6">
+    <main id="main">
       <Hero />
-      <DataGate>{(active, version) => <Dashboard version={version} synthetic={active.source_type === 'synthetic'} />}</DataGate>
-    </div>
+      <div className="agri-dashboard mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <ModeSwitcher />
+          <ApiStatusIndicator />
+        </div>
+        <SellForm />
+        <DataGate>{(active, version) => <Dashboard version={version} synthetic={active.source_type === 'synthetic'} />}</DataGate>
+      </div>
+    </main>
   )
 }

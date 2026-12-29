@@ -1,9 +1,9 @@
 {
   "app": {
-    "name": "AGRI INTELLIGENCE",
+    "name": "AGRI",
     "tagline": "SMART AGRICULTURE. SMARTER DECISIONS.",
     "skipToContent": "Skip to main content",
-    "logoAlt": "AGRI INTELLIGENCE logo"
+    "logoAlt": "AGRI logo"
   },
   "language": {
     "label": "Language",
@@ -105,6 +105,9 @@
     "hero": {
       "greeting": "Welcome, Farmer!",
       "subtitle": "Find the best market for your crops.",
+      "worth": "Know your crop’s worth.",
+      "checkPrices": "Check market prices",
+      "findMarket": "Find best market",
       "helper": "Tell us what you want to sell. We compare markets after transport costs, not just by price."
     },
     "prices": {

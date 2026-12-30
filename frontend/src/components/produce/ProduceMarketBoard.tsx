@@ -13,14 +13,7 @@ import { fetchProducePrices } from '@/lib/produceApi'
 import { formatCurrency, formatDate } from '@/lib/format'
 import type { CropId } from '@/config/catalog'
 import type { Language } from '@/i18n'
-
-const STATES = [
-  'Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana',
-  'Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur',
-  'Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana',
-  'Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman & Nicobar Islands','Chandigarh',
-  'Dadra & Nagar Haveli','Daman & Diu','Delhi','Jammu & Kashmir','Ladakh','Lakshadweep','Puducherry',
-]
+import { STATES } from '@/config/reportStates'
 
 export function ProduceMarketBoard() {
   const { t, i18n } = useTranslation()

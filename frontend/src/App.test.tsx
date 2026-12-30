@@ -7,6 +7,8 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { NAV_ITEMS } from '@/config/navigation'
 import i18n, { LANGUAGE_STORAGE_KEY, detectInitialLanguage } from '@/i18n'
 import { api } from '@/lib/api'
+import * as produce from '@/lib/produceApi'
+import archive from '@/pages/tomato-karnataka-2026-12-29.json'
 import en from '@/locales/en.json'
 import kn from '@/locales/kn.json'
 // Real responses captured from the backend running on SYNTHETIC demo data (see README → Testing).
@@ -55,6 +57,8 @@ function withData() {
 const switchTo = (label: 'English' | 'ಕನ್ನಡ') => fireEvent.click(screen.getAllByRole('button', { name: label })[0])
 
 beforeEach(() => {
+  vi.spyOn(produce, 'fetchProducePrices').mockResolvedValue({ ...archive, category: 'vegetable', commodity: 'tomato', data: [], total: 0 })
+  vi.spyOn(api, 'history').mockImplementation(never)
   vi.spyOn(api, 'health').mockResolvedValue(healthy)
   vi.spyOn(api, 'datasets').mockResolvedValue({ datasets: [], active_id: null })
   vi.spyOn(api, 'settings').mockImplementation(never)
@@ -163,6 +167,7 @@ describe('honest data display', () => {
   it('without data the home page offers real actions instead of invented prices', async () => {
     const created = vi.spyOn(api, 'createSynthetic').mockImplementation(never)
     renderAt('/')
+    fireEvent.click(screen.getByText(en.home.workspace.tools))
     expect(await screen.findByText(en.dataSource.noneTitle)).toBeInTheDocument()
     expect(screen.queryByText(/₹\s?\d/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: new RegExp(en.dataSource.goToData) })).toHaveAttribute('href', '/data')
@@ -233,6 +238,7 @@ describe('My Crops', () => {
 describe('view mode', () => {
   it('switches between Farmer and Advanced and remembers it', async () => {
     renderAt('/')
+    fireEvent.click(screen.getByText(en.home.workspace.tools))
     const adv = screen.getAllByRole('button', { name: en.mode.advanced })[0]
     await act(async () => fireEvent.click(adv))
     expect(adv).toHaveAttribute('aria-pressed', 'true')
@@ -293,5 +299,36 @@ describe('farmer dashboard corrections', () => {
     expect(screen.getByText(en.priceCard.filled)).toBeInTheDocument()
     expect(screen.queryByText(en.provenance.observed.label)).not.toBeInTheDocument()
     expect(container.querySelector('time')).toHaveAttribute('datetime', '2026-12-10')
+  })
+})
+
+describe('homepage market workspace', () => {
+  it('links the photo shortcuts to the sale form and resets stale report filters', async () => {
+    renderAt('/')
+    fireEvent.click(await screen.findByRole('button', { name: /View saved report/ }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(archive.data.length)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Grade' }), { target: { value: 'Local' } })
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    fireEvent.change(screen.getByRole('combobox', { name: 'District' }), { target: { value: 'Bengaluru South' } })
+    expect(screen.getByText('Ramanagara APMC', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    fireEvent.click(screen.getByRole('button', { name: 'Onion' }))
+    expect(screen.getByLabelText(en.sellForm.crop)).toHaveValue('onion')
+    expect(screen.queryByText('Ramanagara APMC', { selector: 'strong' })).toBeNull()
+    expect(screen.getByRole('combobox', { name: 'District' })).toHaveValue('')
+    fireEvent.change(screen.getByRole('combobox', { name: 'State' }), { target: { value: 'Kerala' } })
+    expect(produce.fetchProducePrices).toHaveBeenLastCalledWith('onion', 'Kerala')
+    expect(screen.queryByRole('button', { name: /View saved report/ })).toBeNull()
+  })
+
+  it('keeps archived prices out of active market results', async () => {
+    vi.mocked(produce.fetchProducePrices).mockResolvedValue({
+      ...archive, commodity: 'tomato', category: 'vegetable', data: [archive.data[1]], total: 1,
+    })
+    renderAt('/')
+    expect(await screen.findByText('Ramanagara APMC', { selector: 'strong' })).toBeInTheDocument()
+    expect(screen.queryByText('Gundlupet APMC')).toBeNull()
+    expect(screen.queryByRole('button', { name: /View saved report/ })).toBeNull()
+    expect(screen.getByText(en.home.workspace.noAlerts)).toBeInTheDocument()
   })
 })

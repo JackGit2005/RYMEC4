@@ -1,13 +1,13 @@
 
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Search } from 'lucide-react'
+import { Check, Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { FormField } from '@/components/ui/form-field'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
-import { ANALYTICS_CROP_IDS, LOCATION_IDS, SELL_DAY_OPTIONS, isAnalyticsCropId } from '@/config/catalog'
+import { ANALYTICS_CROP_IDS, LOCATION_IDS, SELL_DAY_OPTIONS, isAnalyticsCropId, type CropId } from '@/config/catalog'
 import { findNavItem } from '@/config/navigation'
 import { loadPreferences, saveLastSellRequest } from '@/lib/preferences'
 import {
@@ -27,7 +27,9 @@ import {
 export function SellForm({
   initial,
   onSubmitted,
+  onCropChange,
 }: {
+  onCropChange?: (crop: CropId | null) => void
   initial?: SellRequest
   onSubmitted?: (r: SellRequest) => void
 } = {}) {
@@ -62,6 +64,7 @@ export function SellForm({
   const update = (field: keyof SellFormInput) => (value: string) => {
     setValues((v) => ({ ...v, [field]: value }))
 
+    if (field === 'crop') onCropChange?.(isAnalyticsCropId(value) ? value : null)
     if (errors[field]) {
       setErrors((e) => ({ ...e, [field]: undefined }))
     }
@@ -104,8 +107,19 @@ export function SellForm({
       aria-labelledby="sell-form-title"
     >
       <h2 id="sell-form-title" className="text-xl font-bold">
-        {t('sellForm.title')}
+        {onCropChange ? t('home.workspace.plan') : t('sellForm.title')}
       </h2>
+      {onCropChange && (
+        <div className="harvest-strip" role="group" aria-label={t('home.workspace.shortcuts')}>
+          {(['tomato', 'onion', 'potato', 'mango', 'green_chilli', 'brinjal'] as const).map((id, j) => (
+            <button key={id} type="button" aria-pressed={values.crop === id} onClick={() => update('crop')(id)}>
+              <span aria-hidden="true" style={{ backgroundPosition: (j % 3) * 50 + '% ' + Math.floor(j / 3) * 100 + '%' }} />
+              {t(`crops.${id}`)}
+              {values.crop === id && <Check aria-hidden="true" />}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="grid gap-4 @min-[29rem]:grid-cols-2">
         <FormField
@@ -120,7 +134,7 @@ export function SellForm({
               onChange={(e) => update('crop')(e.target.value)}
             >
               <option value="">
-                {t('sellForm.cropPlaceholder')}
+                {t(onCropChange ? 'home.workspace.all' : 'sellForm.cropPlaceholder')}
               </option>
 
               {ANALYTICS_CROP_IDS.map((c) => (
@@ -189,8 +203,8 @@ export function SellForm({
               {SELL_DAY_OPTIONS.map((d) => (
                 <option key={d} value={String(d)}>
                   {d === 0
-                    ? t('sellForm.today')
-                    : t('sellForm.inDays', { count: d })}
+                    ? t(onCropChange ? 'home.workspace.latest' : 'sellForm.today')
+                    : t(onCropChange ? 'home.workspace.days' : 'sellForm.inDays', { count: d })}
                 </option>
               ))}
             </NativeSelect>

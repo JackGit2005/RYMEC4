@@ -1,0 +1,103 @@
+{
+  "commodity": "tomato",
+  "commodity_name": "Tomato",
+  "category": "vegetable",
+  "agmarknet_name": "Tomato",
+  "state": "Karnataka",
+  "data": [
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Belagavi",
+      "market": "Belgaum APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Large",
+      "min_price": 3000,
+      "max_price": 4000,
+      "modal_price": 3500
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Bengaluru South",
+      "market": "Ramanagara APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Local",
+      "min_price": 800,
+      "max_price": 1500,
+      "modal_price": 1000
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Chamarajanagar",
+      "market": "Chamarajanagar APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Local",
+      "min_price": 1600,
+      "max_price": 2200,
+      "modal_price": 1900
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Chamarajanagar",
+      "market": "Gundlupet APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Local",
+      "min_price": 1100,
+      "max_price": 1200,
+      "modal_price": 1100
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Chikkaballapur",
+      "market": "Bagepalli APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Small",
+      "min_price": 230,
+      "max_price": 1200,
+      "modal_price": 900
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Kolar",
+      "market": "Bangarpet APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Local",
+      "min_price": 300,
+      "max_price": 1000,
+      "modal_price": 700
+    },
+    {
+      "date": "2026-12-29",
+      "state": "Karnataka",
+      "district": "Kolar",
+      "market": "Srinivasapur APMC",
+      "commodity": "Tomato",
+      "variety": "Tomato",
+      "grade": "Local",
+      "min_price": 333,
+      "max_price": 866,
+      "modal_price": 533
+    }
+  ],
+  "total": 7,
+  "note": "Rupees a quintal (100 kg), as the market reported to Agmarknet: modal_price is the price most trades were made at. Not every market reports every day.",
+  "source": {
+    "name": "Current daily price of various commodities from various markets (Mandi)",
+    "url": "https://www.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070",
+    "licence": "Government Open Data License - India",
+    "attribution": "Mandi prices from Agmarknet, published on data.gov.in under the Government Open Data License - India.",
+    "retrieved": "2026-12-29T08:28:48Z",
+    "checked_at": "2026-12-29T16:59:48.227318+05:30"
+  }
+}

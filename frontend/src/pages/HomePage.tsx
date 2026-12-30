@@ -5,8 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { AlertCard } from '@/components/common/AlertCard'
 import { AssistantPanel, useInsights } from '@/components/common/AssistantPanel'
 import { ChangeText } from '@/components/common/Badges'
-import { CropPicker } from '@/components/common/CropPicker'
-import { DataGate } from '@/components/common/DataGate'
+import { MarketLinesChart } from '@/components/charts/Charts'
+import { useDatasets } from '@/context/DatasetContext'
+import { MandiReport } from './MandiReport'
+import { DataGate, NoDataPanel } from '@/components/common/DataGate'
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher'
 import { ModeSwitcher } from '@/components/common/ModeSwitcher'
 import { ApiStatusIndicator } from '@/components/common/ApiStatusIndicator'
@@ -22,6 +24,7 @@ import { findNavItem, type NavKey } from '@/config/navigation'
 import { useApiQuery } from '@/hooks/useApiQuery'
 import { api } from '@/lib/api'
 import './HomePage.css'
+import './Workspace.css'
 import { formatCurrency, formatNumber } from '@/lib/format'
 import { loadLastSellRequest, loadPreferences } from '@/lib/preferences'
 import { sellRequestToParams } from '@/lib/validation'
@@ -70,9 +73,9 @@ function Hero() {
   )
 }
 
-function Dashboard({ version, synthetic }: { version: number; synthetic: boolean }) {
+function Dashboard({ version, synthetic, crop }: { version: number; synthetic: boolean; crop: CropId }) {
   const { t } = useTranslation()
-  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
+  const history = useApiQuery(() => api.history(crop, 30), [crop, version])
   const prices = useApiQuery(() => api.prices(crop), [crop, version])
   const intel = useApiQuery(() => api.intelligence(), [version])
   const compare = useApiQuery(() => api.compare(crop, 7), [crop, version])
@@ -82,12 +85,41 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="glass w-full rounded-2xl p-3 sm:max-w-xs">
-          <CropPicker value={crop} onChange={setCrop} />
-        </div>
+      <div className="workspace-row">
+        <section>
+          <h3>{t('home.workspace.pastPrices')}</h3>
+          <QueryView q={history}>
+            {(d) => d.markets.some(m => d.points.filter(p => p[m] != null).length > 1) ? (
+              <>
+                <p>{t('marketPrices.historySubtitle')}</p>
+                <MarketLinesChart points={d.points} markets={d.markets} label={t('marketPrices.historyTitle')} height={230} />
+                <details>
+                  <summary>{t('marketPrices.tableTitle')}</summary>
+                  {d.points.map(p => <p key={p.date}>{p.date} · {d.markets.map(m =>
+                    t(`markets.${m}`) + ' ' + (p[m] == null ? '—' : formatCurrency(p[m]))
+                  ).join(' · ')}</p>)}
+                </details>
+              </>
+            ) : <p>{t('home.workspace.noHistory', { crop: t(`crops.${crop}`) })}</p>}
+          </QueryView>
+        </section>
+        <Section icon={<Bell className="size-5" />} title={t('home.alerts.title')} subtitle={t('home.alerts.subtitle')} actions={<MoreLink to="alerts">{t('home.alerts.viewAll')}</MoreLink>}>
+          <QueryView q={intel} slow>
+            {() =>
+              alerts.length ? (
+                <div className="flex flex-col gap-2">
+                  {alerts.slice(0, 3).map((a) => (
+                    <AlertCard key={a.id} alert={a} compact />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-base">{intel.data?.rows.some(r => r.commodity === crop) ? t('home.alerts.none') : t('home.workspace.noAlerts')}</p>
+              )
+            }
+          </QueryView>
+        </Section>
       </div>
-      <div className="grid gap-5 min-[88rem]:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid gap-4">
         <Section className="@container" icon={<Tag className="size-5" />} title={t('home.prices.title')} subtitle={t('home.prices.subtitle')} actions={<MoreLink to="marketPrices">{t('home.prices.viewAll')}</MoreLink>}>
           <QueryView q={prices}>
             {(d) => d.prices.length === 0 ? (
@@ -101,9 +133,12 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
             )}
           </QueryView>
         </Section>
-        <AssistantPanel insights={insights} loading={intel.loading} />
+        <details>
+          <summary>{t('assistant.title')}</summary>
+          <AssistantPanel insights={insights} loading={intel.loading} />
+        </details>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 min-[88rem]:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2">
         <Section icon={<Store className="size-5" />} title={t('home.best.title')} subtitle={t('home.best.subtitle')}>
           {lastSearch ? (
             <div className="flex flex-col gap-3">
@@ -146,37 +181,46 @@ function Dashboard({ version, synthetic }: { version: number; synthetic: boolean
             )}
           </QueryView>
         </Section>
-        <Section className="md:col-span-2 min-[88rem]:col-span-1" icon={<Bell className="size-5" />} title={t('home.alerts.title')} subtitle={t('home.alerts.subtitle')} actions={<MoreLink to="alerts">{t('home.alerts.viewAll')}</MoreLink>}>
-          <QueryView q={intel} slow>
-            {() =>
-              alerts.length ? (
-                <div className="flex flex-col gap-2">
-                  {alerts.slice(0, 3).map((a) => (
-                    <AlertCard key={a.id} alert={a} compact />
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground text-base">{t('home.alerts.none')}</p>
-              )
-            }
-          </QueryView>
-        </Section>
       </div>
     </>
   )
 }
 
 export function HomePage() {
+  const { t } = useTranslation()
+  const { active, loading, error } = useDatasets()
+  const [crop, setCrop] = useState<CropId>(() => loadPreferences().crops[0] ?? 'tomato')
+  const name = t(`crops.${crop}`)
   return (
     <main id="main">
       <Hero />
-      <div className="agri-dashboard mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ModeSwitcher />
-          <ApiStatusIndicator />
+      <div className="agri-dashboard">
+        <div className="workspace-wrap">
+          <SellForm onCropChange={id => setCrop(id ?? 'tomato')} />
+          <p className="workspace-note">{t('home.workspace.scope')}</p>
+          <MandiReport crop={crop} />
+          <div className="workspace-history">
+            {active && <p className="workspace-note">{t('home.workspace.historyScope', { crop: name })}</p>}
+            {!active && !loading && !error && (
+              <div className="workspace-row">
+                <section>
+                  <h3><LineChart aria-hidden="true" />{t('home.workspace.pastPrices')}</h3>
+                  <p>{t('home.workspace.noHistory', { crop: name })}</p>
+                </section>
+                <section>
+                  <h3><Bell aria-hidden="true" />{t('home.alerts.title')}</h3>
+                  <p>{t('home.workspace.noAlerts')}</p>
+                </section>
+              </div>
+            )}
+            {(active || loading || error) && <DataGate>{(dataset, version) => <Dashboard key={crop + version} crop={crop} version={version} synthetic={dataset.source_type === 'synthetic'} />}</DataGate>}
+          </div>
+          <details className="workspace-tools">
+            <summary>{t('home.workspace.tools')}</summary>
+            <div className="workspace-mode"><ModeSwitcher /><ApiStatusIndicator /></div>
+            {!active && !loading && !error && <NoDataPanel />}
+          </details>
         </div>
-        <SellForm />
-        <DataGate>{(active, version) => <Dashboard version={version} synthetic={active.source_type === 'synthetic'} />}</DataGate>
       </div>
     </main>
   )

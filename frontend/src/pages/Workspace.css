@@ -1,0 +1,245 @@
+.agri-dashboard {
+  --leaf: #164e35;
+  --border: #d4d6c6;
+  --muted-foreground: #526052;
+  --card-foreground: #1e3225;
+  --primary: #165439;
+  --primary-foreground: #fffef6;
+  --input: #a9b09f;
+  --ring: #3e6840;
+  --secondary: #e6ebda;
+  --secondary-foreground: #203721;
+  --sun-foreground: #2b240d;
+  color: #1b3024;
+  background: #f8f6ed;
+  font-family: Outfit, "Noto Sans Kannada Variable", sans-serif;
+  border-top: 5px solid #abb86b;
+}
+.workspace-wrap {
+  width: min(90%, 1370px);
+  margin-inline: auto;
+  padding: clamp(28px,3vw,48px) 0;
+}
+.workspace-wrap form > h2,.mandi-heading h2 {
+  font-weight: 590;
+  font-size: clamp(1.7rem,3.1vw,2.7rem);
+  line-height: 1.18;
+  letter-spacing: -.037em;
+}
+.workspace-wrap :is(button,select,summary) { cursor:pointer; }
+.workspace-wrap :is(button,a,summary,select,input):focus-visible { outline: 3px solid #92511a; outline-offset: 3px; }
+.workspace-wrap :disabled { cursor: default; color: #5c6557; opacity: 1; background: #efeee5; }
+.workspace-wrap :is(select,input) {
+  min-width:0;
+  background-color:#fffef8;
+  border:1px solid var(--input);
+  border-radius:8px;
+  box-shadow:none;
+  height:48px;
+  font-size:.95rem;
+  padding-left:12px;
+}
+.workspace-wrap label {color:#354a3c;font-size:.9rem;font-weight:550}
+.workspace-wrap form {
+  display:grid;
+  grid-template-columns:1fr 1fr 1.1fr 1.45fr auto;
+  gap:14px;
+  align-items:start;
+  border:0;
+  background:none;
+  color:inherit;
+  padding:0;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.workspace-wrap form > .grid {display:contents}
+.workspace-wrap form > .grid > div {min-width:0}
+.workspace-wrap form > h2,.harvest-strip {grid-column:1/-1}
+.workspace-wrap form button[type=submit] {
+  border-radius:8px;
+  font-size:.96rem;
+  height:48px;
+  min-height:48px;
+  margin-top:calc(1.35rem + 6px);
+  padding-inline:20px;
+  box-shadow:none;
+}
+.harvest-strip {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  background:#efedde;
+  border-radius:14px;
+  padding:6px;
+  margin:6px 0;
+}
+.harvest-strip button {
+  position:relative;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:9px;
+  border-radius:10px;
+  padding:10px 6px;
+  font-size:1rem;
+  font-weight:520;
+  overflow-wrap:anywhere;
+}
+.harvest-strip button[aria-pressed=true] {
+  background:#fffef7;
+  color:var(--leaf);
+  box-shadow:inset 0 0 0 2px var(--leaf);
+}
+.harvest-strip span {
+  flex:none;
+  width:clamp(52px,5.5vw,78px);
+  aspect-ratio:1;
+  background:url('/brand/produce.webp') no-repeat;
+  background-size:300% 200%;
+  clip-path:inset(0 2%);
+}
+.harvest-strip svg {
+  position:absolute;
+  top:7px;
+  right:7px;
+  width:19px;
+  height:19px;
+  padding:3px;
+  color:white;
+  background:var(--leaf);
+  border-radius:50%;
+}
+@media(hover:hover){
+  .harvest-strip button:hover {background:#fffdf3}
+  .mandi-report :is(a,button):hover {text-decoration:underline;text-underline-offset:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .harvest-strip span { transition:transform .2s ease-out }
+  .harvest-strip button[aria-pressed=true] span { transform:translateY(-3px) scale(1.07) }
+}
+.workspace-note,.mandi-report footer,.workspace-row p,.mandi-heading p {
+  color:var(--muted-foreground);
+  font-size:.92rem;
+  line-height:1.52;
+}
+.workspace-note {margin-top:12px;text-wrap:pretty}
+.mandi-report {
+  margin-block:clamp(24px,2.5vw,38px);
+  padding-block:clamp(24px,2.5vw,36px) 0;
+  border-top:1px solid #9ca894;
+}
+.mandi-heading,.mandi-report footer,.archive-label,.mandi-status,.workspace-mode {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:8px 16px;
+}
+.mandi-heading h2 span { color:#537153;font-weight:430 }
+.mandi-report :is(button,a),.workspace-wrap summary {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-weight:550;
+  font-size:.94rem;
+  color:var(--leaf);
+  min-height:44px;
+}
+.mandi-report svg { width:20px; height:20px; flex:none }
+.mandi-controls {display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+.mandi-controls label {display:grid;gap:6px;min-width:0}
+.mandi-controls label > div {min-width:0}
+.mandi-status,.archive-label {
+  color:#fffef6;
+  background:#163f2c;
+  border-radius:10px;
+  padding:16px 22px;
+  font-size:1.04rem;
+}
+.mandi-status > svg { color:#ddea9f }
+.mandi-status p { text-wrap:balance; flex:1; min-width:min(230px,100%) }
+.mandi-status button,.archive-label button {
+  color:#f1f6bb;
+  text-decoration:underline;
+  text-underline-offset:4px;
+}
+.archive-label{margin-bottom:10px;padding-block:6px}
+.mandi-report li {
+  display:grid;
+  grid-template-columns:1.25fr 1.6fr minmax(140px,.8fr) minmax(135px,.6fr);
+  align-items:center;
+  gap:22px;
+  padding:14px 0;
+  border-top:1px solid var(--border);
+  font-variant-numeric:tabular-nums;
+}
+.mandi-report li strong {font-weight:590}
+.mandi-report :is(time,small) {font-size:.86rem;color:var(--muted-foreground);display:block}
+.price-figure,.mandi-report time { text-align:right }
+.price-figure strong {font-size:1.24rem}
+.price-track {background:#dedfcd;height:10px;border-radius:2px}
+.price-track span {display:block;background:#377252;height:100%;border-radius:inherit}
+.mandi-report footer { margin-top:12px;gap:4px 16px }
+.mandi-report footer p {flex:1 1 480px}
+.workspace-history { border-top:1px solid var(--border); display:grid;gap:20px }
+.workspace-history > div,.workspace-row > * { min-width:0 }
+.workspace-row {display:grid;grid-template-columns:1fr 1fr;gap:32px;padding-top:24px}
+.workspace-row > :last-child {border-left:1px solid var(--border);padding-left:32px}
+.workspace-row > section > h3 {display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.35rem;margin-bottom:8px}
+.workspace-row > section > h3 svg {color:var(--leaf)}
+.workspace-history [data-slot=card] {background:none;box-shadow:none;backdrop-filter:none;border:none;padding-block:0;gap:10px}
+.workspace-history [data-slot=card] > div {padding-inline:0}
+.workspace-history [role=note] .bg-amber-500 {background:#874500;color:white}
+.workspace-history .opacity-75 {opacity:1}
+.workspace-history .recharts-surface text {fill:#46594a}
+.workspace-history .recharts-legend-item-text {color:#304935!important}
+.workspace-tools > .glass {background:#edeede;box-shadow:none;border-radius:12px}
+.workspace-tools > .glass > .border-dashed {padding:14px;align-items:start;text-align:left}
+.workspace-tools > .glass > .border-dashed > :first-child {display:none}
+.workspace-tools > .glass > .border-dashed > .mt-5 {margin-top:10px}
+.workspace-tools > .glass button,.workspace-tools > .glass a {font-size:.9rem;min-height:44px;height:auto;white-space:normal}
+.workspace-tools {margin-top:18px}
+.workspace-wrap summary {display:list-item;line-height:44px}
+.workspace-mode {background:#1e3f2d;color:white;padding:12px 18px;border-radius:10px}
+.workspace-wrap :lang(kn):is(h2,h3,label,button){letter-spacing:0;line-height:1.6}
+@media(min-width:661px){
+  .mandi-controls:has(label:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:1190px){
+  .harvest-strip button{flex-direction:column;gap:0}
+  .workspace-wrap form{grid-template-columns:1fr 1fr 1fr 1.25fr}
+  .workspace-wrap form button[type=submit]{margin-top:0;grid-column:1/-1;justify-self:end}
+}
+@media(max-width:930px){
+  .workspace-wrap form{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-row{grid-template-columns:1fr;gap:20px}
+  .workspace-row > :last-child{border:0;padding-left:0}
+  .mandi-report li{grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+  .price-track{grid-row:2;grid-column:1/-1;height:6px}
+}
+@media(max-width:660px){
+  .workspace-wrap{width:auto;margin-inline:16px;padding:22px 0}
+  .harvest-strip{grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;margin:0}
+  .harvest-strip button{font-size:.86rem;padding:6px 1px}
+  .harvest-strip span{width:52px}
+  .harvest-strip svg{top:4px;right:4px;width:16px;height:16px}
+  .workspace-wrap form{gap:12px 10px}
+  .workspace-wrap form button[type=submit]{width:100%}
+  .workspace-wrap :is(select,input){padding-left:9px;font-size:16px}
+  .workspace-wrap select{padding-right:32px}
+  .workspace-wrap select+svg{right:8px}
+  .workspace-wrap label{font-size:.83rem}
+  .workspace-wrap form > .grid > div{gap:6px}
+  .workspace-wrap form > .grid > div p{font-size:.81rem}
+  .mandi-heading{gap:0 10px}
+  .mandi-heading h2{font-size:1.43rem}
+  .mandi-controls{grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+  .mandi-controls label:last-child:nth-child(3){grid-column:1/-1}
+  .mandi-status,.archive-label{padding:16px;gap:4px;font-size:.98rem}
+  .mandi-status svg{display:none}
+  .mandi-report li{grid-template-columns:1fr auto}
+  .mandi-report time{grid-row:2;text-align:left}
+  .price-track{grid-row:3}
+  .mandi-report :is(time,small){font-size:.8rem}
+  .workspace-tools > .glass > .border-dashed{padding:10px}
+  .workspace-tools > .glass .mt-5,.workspace-tools > .glass :is(a,button){width:100%}
+}
